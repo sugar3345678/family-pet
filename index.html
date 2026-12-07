@@ -11,6 +11,16 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
   <style>
+    @font-face {
+  font-family: "BpmfKids";
+  src: url("./bopomofo.ttf") format("truetype");
+  font-display: swap;
+}
+#kid-view {
+  font-family: "BpmfKids", -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+  letter-spacing: 0.06em;
+  font-synthesis: none; /* 防止 iPad 自動加粗把細小的注音糊掉 */
+}
     body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
     @keyframes breathe { 0%, 100% { transform: translateY(0px) scaleY(1); } 50% { transform: translateY(-4px) scaleY(1.02); } }
     @keyframes walkBody { 0%, 100% { transform: translateY(0px) rotate(-2deg); } 50% { transform: translateY(-9px) rotate(2deg); } }
