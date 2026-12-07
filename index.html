@@ -983,12 +983,12 @@
     // ================= 10 秒全家具互動引擎 =================
     function getInteractionPetLayout(f, pos, roomScale) {
       const s = roomScale || 0.8;
-      if (f.svg === "pink_bed" || f.svg === "race_bed") {
-        // 3D 床鋪枕頭在右上方、棉被在左下方：水平鏡像翻轉讓頭朝右上枕在枕頭上，並順著床墊斜角(-28deg)鑽進 3D 棉被裡
+      iif (f.svg === "pink_bed" || f.svg === "race_bed") {
+        // flipX 維持 1，把 scaleX(-1) 放最後，避免父層翻轉把位移與旋轉方向反過來
         return {
           pose: "pet-sleeping",
-          flipX: -1,
-          transform: `translate(${(14 * s).toFixed(1)}px, ${(-14 * s).toFixed(1)}px) rotate(-28deg) scale(0.84)`,
+          flipX: 1,
+          transform: `translate(${(16 * s).toFixed(1)}px, ${(-18 * s).toFixed(1)}px) rotate(-26deg) scaleX(-1) scale(0.75)`,
           sleeping: true,
           inFurniture: true
         };
