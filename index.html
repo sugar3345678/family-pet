@@ -46,7 +46,6 @@
 
   <!-- ================= 小孩端介面 (iPad mini) ================= -->
   <div id="kid-view" class="hidden max-w-4xl mx-auto p-3 sm:p-4">
-    <!-- 頂部切換雙寶與金幣 -->
     <div class="flex items-center justify-between gap-2 mb-3">
       <div class="flex gap-2">
         <button onclick="switchKid('sister')" id="btn-kid-sister" class="flex items-center gap-1.5 px-4 py-2 rounded-2xl font-black text-base sm:text-lg shadow-sm border-2 transition-all">
@@ -68,17 +67,14 @@
     <div class="bg-white rounded-3xl p-2.5 sm:p-3 shadow-md border-2 border-amber-100 mb-4">
       <div id="pet-room" onclick="commandPetWalk(event)" class="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden cursor-pointer border-2 border-amber-200 select-none">
         <div id="room-wall" class="absolute inset-x-0 top-0 h-[55%] transition-all duration-700">
-          <!-- 左側木門 -->
           <div class="absolute bottom-0 left-[6%] w-16 sm:w-20 h-32 sm:h-36 bg-amber-700/80 border-4 border-amber-900/40 rounded-t-lg shadow-inner pointer-events-none">
             <div class="m-1.5 h-12 border-2 border-amber-900/30 rounded bg-amber-600/40"></div>
             <div class="m-1.5 h-12 border-2 border-amber-900/30 rounded bg-amber-600/40"></div>
             <div class="absolute right-2 top-1/2 w-2.5 h-2.5 rounded-full bg-amber-300 shadow"></div>
           </div>
-          <!-- 中間可愛小黑板 -->
           <div class="absolute top-6 left-[34%] bg-emerald-800 border-4 border-amber-600 rounded-lg px-3 py-1.5 shadow text-white font-black text-xs sm:text-sm pointer-events-none">
             Hi~! ✨
           </div>
-          <!-- 右側窗戶與窗簾 -->
           <div class="absolute top-4 right-[6%] w-24 sm:w-32 h-28 sm:h-32 bg-sky-200 border-4 border-amber-100 rounded-xl overflow-hidden shadow-inner pointer-events-none">
             <div class="absolute inset-x-0 bottom-0 h-8 bg-emerald-400/80 rounded-t-full"></div>
             <div class="absolute top-2 right-3 w-5 h-5 bg-yellow-300 rounded-full"></div>
@@ -90,17 +86,14 @@
         </div>
         <div class="absolute inset-x-0 top-[55%] h-2.5 bg-amber-100 border-y border-amber-300 z-[5] pointer-events-none"></div>
         <div id="room-floor" class="absolute inset-x-0 bottom-0 h-[45%] wood-floor transition-all duration-700"></div>
-        <!-- 房子與進化階段標籤 -->
         <div id="room-badge" class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-black text-slate-700 shadow z-10">
           🏡 Lv.1 溫馨點點屋
         </div>
         <div id="stage-badge" class="absolute top-2.5 right-2.5 bg-amber-400/95 text-amber-950 px-3 py-1 rounded-full text-xs font-black shadow z-10">
           🍼 寶寶期
         </div>
-        <!-- 家具擺放圖層 -->
         <div id="room-furniture-layer" class="absolute inset-0 pointer-events-none z-10"></div>
 
-        <!-- 放大版可自由走動寵物 -->
         <div id="pet-mover" class="absolute z-20 -translate-x-1/2 -translate-y-1/2" style="left: 50%; top: 70%;">
           <div id="pet-speech" class="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap bg-white/95 text-amber-900 font-bold text-xs px-3 py-1 rounded-full shadow border border-amber-200 pointer-events-none">
             點地板叫我走過去！
@@ -152,12 +145,10 @@
       <button onclick="setKidTab('shop')" id="tab-btn-shop" class="py-2.5 rounded-2xl font-black text-sm sm:text-base shadow-sm border-2 transition">🎁 獎勵店</button>
     </div>
 
-    <!-- 分頁 1：任務清單 -->
     <div id="kid-tasks-section">
       <div id="kid-task-grid" class="grid grid-cols-2 gap-3 sm:gap-4"></div>
     </div>
 
-    <!-- 分頁 2：獨立衣櫃與專屬精品服飾店 -->
     <div id="kid-wardrobe-section" class="hidden space-y-4">
       <div class="bg-gradient-to-r from-pink-50 via-white to-sky-50 rounded-3xl p-4 border-2 border-amber-200 shadow-sm flex flex-col sm:flex-row items-center gap-4">
         <div id="wardrobe-preview" class="w-40 h-44 flex-shrink-0 flex items-center justify-center bg-white/80 rounded-2xl border-2 border-dashed border-amber-300 shadow-inner"></div>
@@ -181,7 +172,6 @@
       <div id="kid-clothes-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
     </div>
 
-    <!-- 分頁 3：專屬家具商店與佈置 -->
     <div id="kid-furniture-section" class="hidden space-y-3">
       <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-2xl border border-amber-100">
         <span class="font-black text-base text-slate-700" id="furniture-title">🛋️ 專屬家具店</span>
@@ -190,13 +180,12 @@
       <div id="kid-furniture-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
     </div>
 
-    <!-- 分頁 4：實體獎勵商店 -->
     <div id="kid-shop-section" class="hidden">
       <div id="kid-shop-grid" class="grid grid-cols-2 gap-3 sm:gap-4"></div>
     </div>
   </div>
 
-  <!-- ================= 家長端介面 (Android 手機) ================= -->
+  <!-- ================= 家長端介面 (Android 手機 / APK) ================= -->
   <div id="parent-view" class="hidden max-w-lg mx-auto p-4">
     <div id="parent-lock" class="bg-white rounded-3xl p-6 shadow-md text-center mt-10">
       <div class="text-4xl mb-2">🔐</div>
@@ -226,30 +215,53 @@
         <div id="parent-pending-list" class="space-y-3"></div>
       </div>
 
-      <!-- 調整小孩金幣 -->
+      <!-- 修改小孩金幣、等級與經驗值 -->
       <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
-        <h2 class="font-black text-base mb-3">🪙 修改小孩金幣</h2>
+        <h2 class="font-black text-base mb-3">🪙 修改金幣、等級與經驗值</h2>
         <div class="space-y-3">
-          <div class="flex items-center justify-between bg-pink-50/70 p-3 rounded-2xl border border-pink-100">
-            <div class="font-black text-sm text-slate-700 flex items-center gap-1.5">
-              <span class="text-xl">🐰</span> 宸希
+          <!-- 宸希 -->
+          <div class="bg-pink-50/70 p-3 rounded-2xl border border-pink-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="font-black text-sm text-slate-700 flex items-center gap-1.5"><span class="text-xl">🐰</span> 宸希</div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="adjustCoins('sister', -10)" class="bg-white border border-slate-200 text-slate-600 font-black px-2 py-1 rounded-xl text-xs active:scale-95">-10</button>
+                <input id="edit-coins-sister" type="number" inputmode="numeric" class="w-16 text-center font-black text-sm border-2 border-amber-300 rounded-xl py-1 bg-white" />
+                <button onclick="adjustCoins('sister', 10)" class="bg-white border border-slate-200 text-slate-600 font-black px-2 py-1 rounded-xl text-xs active:scale-95">+10</button>
+                <button onclick="setExactCoins('sister')" class="bg-amber-500 text-white font-black px-2.5 py-1 rounded-xl text-xs active:scale-95">存金幣</button>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="adjustCoins('sister', -10)" class="bg-white border border-slate-200 text-slate-600 font-black px-2.5 py-1.5 rounded-xl text-xs active:scale-95">-10</button>
-              <input id="edit-coins-sister" type="number" inputmode="numeric" class="w-20 text-center font-black text-base border-2 border-amber-300 rounded-xl py-1 bg-white focus:outline-none" />
-              <button onclick="adjustCoins('sister', 10)" class="bg-white border border-slate-200 text-slate-600 font-black px-2.5 py-1.5 rounded-xl text-xs active:scale-95">+10</button>
-              <button onclick="setExactCoins('sister')" class="bg-amber-500 text-white font-black px-3 py-1.5 rounded-xl text-xs shadow-sm active:scale-95">儲存</button>
+            <div class="flex items-center justify-between pt-1.5 border-t border-pink-100 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-slate-500">Lv.</span>
+                <input id="edit-lv-sister" type="number" min="1" inputmode="numeric" class="w-12 text-center font-black border border-indigo-200 rounded-lg py-1 bg-white" />
+                <span class="font-bold text-slate-500 ml-1">EXP</span>
+                <input id="edit-exp-sister" type="number" min="0" inputmode="numeric" class="w-16 text-center font-black border border-indigo-200 rounded-lg py-1 bg-white" />
+                <span id="max-exp-sister" class="text-slate-400 font-bold">/100</span>
+              </div>
+              <button onclick="saveKidLevelExp('sister')" class="bg-indigo-500 text-white font-black px-2.5 py-1 rounded-xl text-xs active:scale-95">存等級</button>
             </div>
           </div>
-          <div class="flex items-center justify-between bg-orange-50/70 p-3 rounded-2xl border border-orange-100">
-            <div class="font-black text-sm text-slate-700 flex items-center gap-1.5">
-              <span class="text-xl">🐯</span> 翔岳
+
+          <!-- 翔岳 -->
+          <div class="bg-orange-50/70 p-3 rounded-2xl border border-orange-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="font-black text-sm text-slate-700 flex items-center gap-1.5"><span class="text-xl">🐯</span> 翔岳</div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="adjustCoins('brother', -10)" class="bg-white border border-slate-200 text-slate-600 font-black px-2 py-1 rounded-xl text-xs active:scale-95">-10</button>
+                <input id="edit-coins-brother" type="number" inputmode="numeric" class="w-16 text-center font-black text-sm border-2 border-amber-300 rounded-xl py-1 bg-white" />
+                <button onclick="adjustCoins('brother', 10)" class="bg-white border border-slate-200 text-slate-600 font-black px-2 py-1 rounded-xl text-xs active:scale-95">+10</button>
+                <button onclick="setExactCoins('brother')" class="bg-amber-500 text-white font-black px-2.5 py-1 rounded-xl text-xs active:scale-95">存金幣</button>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="adjustCoins('brother', -10)" class="bg-white border border-slate-200 text-slate-600 font-black px-2.5 py-1.5 rounded-xl text-xs active:scale-95">-10</button>
-              <input id="edit-coins-brother" type="number" inputmode="numeric" class="w-20 text-center font-black text-base border-2 border-amber-300 rounded-xl py-1 bg-white focus:outline-none" />
-              <button onclick="adjustCoins('brother', 10)" class="bg-white border border-slate-200 text-slate-600 font-black px-2.5 py-1.5 rounded-xl text-xs active:scale-95">+10</button>
-              <button onclick="setExactCoins('brother')" class="bg-amber-500 text-white font-black px-3 py-1.5 rounded-xl text-xs shadow-sm active:scale-95">儲存</button>
+            <div class="flex items-center justify-between pt-1.5 border-t border-orange-100 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-slate-500">Lv.</span>
+                <input id="edit-lv-brother" type="number" min="1" inputmode="numeric" class="w-12 text-center font-black border border-indigo-200 rounded-lg py-1 bg-white" />
+                <span class="font-bold text-slate-500 ml-1">EXP</span>
+                <input id="edit-exp-brother" type="number" min="0" inputmode="numeric" class="w-16 text-center font-black border border-indigo-200 rounded-lg py-1 bg-white" />
+                <span id="max-exp-brother" class="text-slate-400 font-bold">/100</span>
+              </div>
+              <button onclick="saveKidLevelExp('brother')" class="bg-indigo-500 text-white font-black px-2.5 py-1 rounded-xl text-xs active:scale-95">存等級</button>
             </div>
           </div>
         </div>
@@ -320,7 +332,12 @@
       document.getElementById("demo-banner").classList.remove("hidden");
     }
 
-    // ================= 寵物 4 階段成長進化設定 =================
+    // ================= 漸進式升級經驗值公式 =================
+    // Lv.1->2: 100, Lv.2->3: 200, Lv.3->4: 300 ... 越後面需要越多經驗
+    function getMaxExp(level) {
+      return Math.max(1, Number(level || 1)) * 100;
+    }
+
     function getEvolutionInfo(petType, level) {
       const isBunny = petType === "bunny";
       if (level >= 10) return { stage: 4, scale: 1.15, badge: "👑 傳說王者期", title: isBunny ? "夢幻公主兔" : "傳說虎王", nextLv: null };
@@ -329,7 +346,6 @@
       return { stage: 1, scale: 0.80, badge: "🍼 可愛寶寶期", title: isBunny ? "甜心兔寶寶" : "元氣虎寶寶", nextLv: 3 };
     }
 
-    // ================= 房子升級目錄 =================
     const HOUSE_LEVELS = [
       { level: 1, name: "溫馨點點屋", icon: "🏡", cost: 0, wall: "bg-lime-100 wall-dots" },
       { level: 2, name: "陽光花園屋", icon: "🌻", cost: 80, wall: "bg-sky-100 wall-stripes" },
@@ -478,8 +494,8 @@
       pin: "1234",
       discordWebhook: "",
       kids: {
-        sister: { name: "宸希", petName: "甜心兔", petType: "bunny", coins: 80, level: 1, exp: 20, hunger: 85, houseLevel: 1, ownedClothes: [], equipped: { hat: null, face: null, outfit: null, hand: null }, ownedFurniture: [], placedFurniture: [] },
-        brother: { name: "翔岳", petName: "元氣虎", petType: "tiger", coins: 80, level: 1, exp: 10, hunger: 80, houseLevel: 1, ownedClothes: [], equipped: { hat: null, face: null, outfit: null, hand: null }, ownedFurniture: [], placedFurniture: [] }
+        sister: { name: "宸希", petName: "甜心兔", petType: "bunny", coins: 80, level: 1, exp: 0, hunger: 85, houseLevel: 1, ownedClothes: [], equipped: { hat: null, face: null, outfit: null, hand: null }, ownedFurniture: [], placedFurniture: [] },
+        brother: { name: "翔岳", petName: "元氣虎", petType: "tiger", coins: 80, level: 1, exp: 0, hunger: 80, houseLevel: 1, ownedClothes: [], equipped: { hat: null, face: null, outfit: null, hand: null }, ownedFurniture: [], placedFurniture: [] }
       },
       tasks: [
         { id: "t1", icon: "🧸", title: "把玩具收好", coins: 15, target: "both", status: { sister: "todo", brother: "todo" } },
@@ -512,6 +528,8 @@
       state.kids.brother.petType = "tiger";
       ["sister", "brother"].forEach(k => {
         const kid = state.kids[k];
+        if (!kid.level || kid.level < 1) kid.level = 1;
+        if (typeof kid.exp !== "number" || kid.exp < 0) kid.exp = 0;
         if (!kid.houseLevel) kid.houseLevel = 1;
         if (!kid.ownedClothes) kid.ownedClothes = [];
         if (!kid.equipped) kid.equipped = { hat: null, face: null, outfit: null, hand: null };
@@ -543,7 +561,7 @@
 
     async function saveState() {
       if (isFirebaseReady) await setDoc(familyDocRef, state);
-      else { localStorage.setItem("joon_home_state_v5", JSON.stringify(state)); renderAll(); }
+      else { localStorage.setItem("joon_home_state_v6", JSON.stringify(state)); renderAll(); }
     }
 
     async function sendDiscord(msg) {
@@ -734,6 +752,8 @@
     function renderKidView() {
       const kid = state.kids[currentKid];
       const evo = getEvolutionInfo(kid.petType, kid.level);
+      const maxExp = getMaxExp(kid.level);
+      const expPct = Math.min(100, Math.round((kid.exp / maxExp) * 100));
 
       if (kid.coins > lastCoins[currentKid]) {
         confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
@@ -784,8 +804,8 @@
       document.getElementById("pet-hunger-text").textContent = `${kid.hunger}%`;
       document.getElementById("pet-hunger-bar").style.width = `${kid.hunger}%`;
       document.getElementById("pet-hunger-bar").className = `h-full transition-all duration-500 ${kid.hunger < 40 ? "bg-rose-400" : "bg-emerald-400"}`;
-      document.getElementById("pet-exp-text").textContent = `${kid.exp}/100`;
-      document.getElementById("pet-exp-bar").style.width = `${kid.exp}%`;
+      document.getElementById("pet-exp-text").textContent = `${kid.exp}/${maxExp}`;
+      document.getElementById("pet-exp-bar").style.width = `${expPct}%`;
       const petSvgHtml = getPetSVG(currentKid);
       document.getElementById("pet-avatar").innerHTML = petSvgHtml;
       document.getElementById("wardrobe-preview").innerHTML = petSvgHtml;
@@ -882,7 +902,7 @@
                   <span class="text-3xl">${t.icon}</span>
                   <div>
                     <div class="font-black text-sm"><span class="text-amber-700">${state.kids[kidId].name}</span> 完成了【${t.title}】</div>
-                    <div class="text-xs text-slate-500">獎勵 +${t.coins} 金幣</div>
+                    <div class="text-xs text-slate-500">獎勵 +${t.coins} 金幣 / +20 經驗</div>
                   </div>
                 </div>
                 <div class="flex gap-1.5">
@@ -910,11 +930,17 @@
       document.getElementById("pending-count").textContent = count;
       if (count === 0) pendingList.innerHTML = `<p class="text-center text-slate-400 text-sm py-3">目前沒有待審核項目 ☕</p>`;
 
-      // 同步金幣輸入框（避免正在輸入時被覆蓋）
-      const sisInput = document.getElementById("edit-coins-sister");
-      if (sisInput && document.activeElement !== sisInput) sisInput.value = state.kids.sister.coins;
-      const broInput = document.getElementById("edit-coins-brother");
-      if (broInput && document.activeElement !== broInput) broInput.value = state.kids.brother.coins;
+      // 同步金幣、等級、經驗輸入框
+      ["sister", "brother"].forEach(k => {
+        const cEl = document.getElementById(`edit-coins-${k}`);
+        if (cEl && document.activeElement !== cEl) cEl.value = state.kids[k].coins;
+        const lvEl = document.getElementById(`edit-lv-${k}`);
+        if (lvEl && document.activeElement !== lvEl) lvEl.value = state.kids[k].level;
+        const expEl = document.getElementById(`edit-exp-${k}`);
+        if (expEl && document.activeElement !== expEl) expEl.value = state.kids[k].exp;
+        const maxEl = document.getElementById(`max-exp-${k}`);
+        if (maxEl) maxEl.textContent = `/${getMaxExp(state.kids[k].level)}`;
+      });
 
       document.getElementById("parent-all-tasks").innerHTML = state.tasks.map(t => `
         <button onclick="deleteTask('${t.id}')" class="bg-slate-100 hover:bg-rose-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-full">
@@ -943,9 +969,14 @@
       const kid = state.kids[currentKid];
       if (kid.coins < 10) return speak("金幣不夠喔，快去做任務賺金幣吧！");
       const oldStage = getEvolutionInfo(kid.petType, kid.level).stage;
-      kid.coins -= 10; kid.hunger = Math.min(100, kid.hunger + 25); kid.exp += 25;
-      if (kid.exp >= 100) {
-        kid.level++; kid.exp -= 100;
+      kid.coins -= 10; kid.hunger = Math.min(100, kid.hunger + 25); kid.exp += 15;
+      let leveledUp = false;
+      while (kid.exp >= getMaxExp(kid.level)) {
+        kid.exp -= getMaxExp(kid.level);
+        kid.level++;
+        leveledUp = true;
+      }
+      if (leveledUp) {
         const newEvo = getEvolutionInfo(kid.petType, kid.level);
         if (newEvo.stage > oldStage) {
           confetti({ particleCount: 150, spread: 90 });
@@ -1049,11 +1080,26 @@
         alert(`已將${state.kids[kidId].name}的金幣修改為 ${state.kids[kidId].coins} 🪙`);
       } catch (e) { alert("儲存失敗：\n" + e.message); }
     };
+    window.saveKidLevelExp = async (kidId) => {
+      try {
+        const lv = Math.max(1, Math.floor(Number(document.getElementById(`edit-lv-${kidId}`).value) || 1));
+        const exp = Math.max(0, Math.floor(Number(document.getElementById(`edit-exp-${kidId}`).value) || 0));
+        state.kids[kidId].level = lv;
+        state.kids[kidId].exp = exp;
+        await saveState();
+        alert(`已將${state.kids[kidId].name}調整為 Lv.${lv}（經驗值 ${exp} / ${getMaxExp(lv)}）`);
+      } catch (e) { alert("儲存失敗：\n" + e.message); }
+    };
     window.approveTask = async (taskId, kidId, ok) => {
       const task = state.tasks.find(t => t.id === taskId); if (!task) return;
       if (ok) {
-        task.status[kidId] = "done"; state.kids[kidId].coins += Number(task.coins); state.kids[kidId].exp += 20;
-        if (state.kids[kidId].exp >= 100) { state.kids[kidId].level++; state.kids[kidId].exp -= 100; }
+        task.status[kidId] = "done";
+        state.kids[kidId].coins += Number(task.coins);
+        state.kids[kidId].exp += 20;
+        while (state.kids[kidId].exp >= getMaxExp(state.kids[kidId].level)) {
+          state.kids[kidId].exp -= getMaxExp(state.kids[kidId].level);
+          state.kids[kidId].level++;
+        }
       } else task.status[kidId] = "todo";
       await saveState();
     };
@@ -1098,7 +1144,7 @@
     if (isFirebaseReady) {
       onSnapshot(familyDocRef, (snap) => { if (snap.exists()) { state = snap.data(); renderAll(); } else saveState(); });
     } else {
-      const saved = localStorage.getItem("joon_home_state_v5");
+      const saved = localStorage.getItem("joon_home_state_v6");
       if (saved) state = JSON.parse(saved);
       renderAll();
     }
