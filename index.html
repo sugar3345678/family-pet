@@ -12,13 +12,30 @@
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
-    @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
-    @keyframes walkHop { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
-    @keyframes bouncePop { 0% { transform: scale(1); } 40% { transform: scale(1.22) rotate(-5deg); } 70% { transform: scale(0.92) rotate(5deg); } 100% { transform: scale(1); } }
-    .pet-idle { animation: float 2.8s ease-in-out infinite; }
-    .pet-walking { animation: walkHop 0.45s ease-in-out infinite; }
+    /* 寵物待機與走路手腳動畫 */
+    @keyframes breathe { 0%, 100% { transform: translateY(0px) scaleY(1); } 50% { transform: translateY(-4px) scaleY(1.02); } }
+    @keyframes walkBody { 0%, 100% { transform: translateY(0px) rotate(-2deg); } 50% { transform: translateY(-9px) rotate(2deg); } }
+    @keyframes swingL { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
+    @keyframes swingR { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(-18deg); } }
+    @keyframes bouncePop { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-4deg); } 70% { transform: scale(0.94) rotate(4deg); } 100% { transform: scale(1); } }
+    .pet-idle .pet-rig { animation: breathe 2.4s ease-in-out infinite; transform-origin: 70px 140px; }
+    .pet-walking .pet-rig { animation: walkBody 0.42s ease-in-out infinite; transform-origin: 70px 140px; }
+    .pet-walking .limb-l { animation: swingL 0.42s ease-in-out infinite; transform-origin: 55px 115px; }
+    .pet-walking .limb-r { animation: swingR 0.42s ease-in-out infinite; transform-origin: 85px 115px; }
+    .pet-walking .arm-l { animation: swingR 0.42s ease-in-out infinite; transform-origin: 46px 96px; }
+    .pet-walking .arm-r { animation: swingL 0.42s ease-in-out infinite; transform-origin: 94px 96px; }
     .pet-pop { animation: bouncePop 0.5s ease; }
     #pet-mover { transition: left 2.2s ease-in-out, top 2.2s ease-in-out; }
+    /* 溫馨木質地板與壁紙紋理 */
+    .wood-floor {
+      background-color: #D99B52;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(120,53,15,0.22) 0px, rgba(120,53,15,0.22) 2px, transparent 2px, transparent 22px),
+        repeating-linear-gradient(90deg, rgba(120,53,15,0.12) 0px, rgba(120,53,15,0.12) 2px, transparent 2px, transparent 90px);
+    }
+    .wall-dots { background-image: radial-gradient(rgba(255,255,255,0.55) 18%, transparent 19%), radial-gradient(rgba(255,220,100,0.35) 14%, transparent 15%); background-size: 46px 46px; background-position: 0 0, 23px 23px; }
+    .wall-stripes { background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.28) 0px, rgba(255,255,255,0.28) 18px, transparent 18px, transparent 36px); }
+    .wall-stars { background-image: radial-gradient(rgba(255,255,255,0.8) 2px, transparent 3px), radial-gradient(rgba(253,224,71,0.7) 2px, transparent 3px); background-size: 50px 50px; background-position: 0 0, 25px 25px; }
   </style>
 </head>
 <body class="bg-amber-50 min-h-screen text-slate-800 pb-12">
@@ -28,15 +45,15 @@
   </div>
 
   <!-- ================= 小孩端介面 (iPad mini) ================= -->
-  <div id="kid-view" class="hidden max-w-3xl mx-auto p-3 sm:p-4">
+  <div id="kid-view" class="hidden max-w-4xl mx-auto p-3 sm:p-4">
     <!-- 頂部切換雙寶與金幣 -->
     <div class="flex items-center justify-between gap-2 mb-3">
       <div class="flex gap-2">
         <button onclick="switchKid('sister')" id="btn-kid-sister" class="flex items-center gap-1.5 px-4 py-2 rounded-2xl font-black text-base sm:text-lg shadow-sm border-2 transition-all">
-          <span class="text-2xl">👧</span> 姊姊
+          <span class="text-2xl">🐰</span> 姊姊
         </button>
         <button onclick="switchKid('brother')" id="btn-kid-brother" class="flex items-center gap-1.5 px-4 py-2 rounded-2xl font-black text-base sm:text-lg shadow-sm border-2 transition-all">
-          <span class="text-2xl">👦</span> 弟弟
+          <span class="text-2xl">🐯</span> 弟弟
         </button>
       </div>
       <div class="flex items-center gap-2">
@@ -47,27 +64,50 @@
       </div>
     </div>
 
-    <!-- 互動家園舞台 (寵物會在裡面走來走去！) -->
-    <div class="bg-white rounded-3xl p-3 shadow-md border-2 border-amber-100 mb-4">
-      <div id="pet-room" onclick="commandPetWalk(event)" class="relative w-full h-64 sm:h-72 rounded-2xl overflow-hidden cursor-pointer border-2 border-slate-100 select-none">
-        <!-- 牆壁與窗戶背景 (隨房子等級變化) -->
-        <div id="room-wall" class="absolute inset-x-0 top-0 h-[58%] transition-colors duration-700"></div>
-        <!-- 地板背景 (隨房子等級變化) -->
-        <div id="room-floor" class="absolute inset-x-0 bottom-0 h-[42%] transition-colors duration-700 border-t-4 border-black/5"></div>
+    <!-- 2.5D 溫馨寵物房間 (含壁紙、木門、小黑板、拉簾窗、木地板) -->
+    <div class="bg-white rounded-3xl p-2.5 sm:p-3 shadow-md border-2 border-amber-100 mb-4">
+      <div id="pet-room" onclick="commandPetWalk(event)" class="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden cursor-pointer border-2 border-amber-200 select-none">
+        <!-- 牆壁層 -->
+        <div id="room-wall" class="absolute inset-x-0 top-0 h-[55%] transition-all duration-700">
+          <!-- 左側木門 -->
+          <div class="absolute bottom-0 left-[6%] w-16 sm:w-20 h-32 sm:h-36 bg-amber-700/80 border-4 border-amber-900/40 rounded-t-lg shadow-inner pointer-events-none">
+            <div class="m-1.5 h-12 border-2 border-amber-900/30 rounded bg-amber-600/40"></div>
+            <div class="m-1.5 h-12 border-2 border-amber-900/30 rounded bg-amber-600/40"></div>
+            <div class="absolute right-2 top-1/2 w-2.5 h-2.5 rounded-full bg-amber-300 shadow"></div>
+          </div>
+          <!-- 中間可愛小黑板 -->
+          <div class="absolute top-6 left-[34%] bg-emerald-800 border-4 border-amber-600 rounded-lg px-3 py-1.5 shadow text-white font-black text-xs sm:text-sm pointer-events-none">
+            Hi~! ✨
+          </div>
+          <!-- 右側窗戶與窗簾 -->
+          <div class="absolute top-4 right-[6%] w-24 sm:w-32 h-28 sm:h-32 bg-sky-200 border-4 border-amber-100 rounded-xl overflow-hidden shadow-inner pointer-events-none">
+            <div class="absolute inset-x-0 bottom-0 h-8 bg-emerald-400/80 rounded-t-full"></div>
+            <div class="absolute top-2 right-3 w-5 h-5 bg-yellow-300 rounded-full"></div>
+            <div class="absolute inset-y-0 left-1/2 w-1 bg-amber-100"></div>
+            <div class="absolute inset-x-0 top-1/2 h-1 bg-amber-100"></div>
+            <!-- 窗簾 -->
+            <div class="absolute top-0 left-0 w-7 h-full bg-amber-300/90 rounded-br-3xl border-r-2 border-amber-400"></div>
+            <div class="absolute top-0 right-0 w-7 h-full bg-amber-300/90 rounded-bl-3xl border-l-2 border-amber-400"></div>
+          </div>
+        </div>
+        <!-- 踢腳線 -->
+        <div class="absolute inset-x-0 top-[55%] h-2.5 bg-amber-100 border-y border-amber-300 z-[5] pointer-events-none"></div>
+        <!-- 木質地板層 -->
+        <div id="room-floor" class="absolute inset-x-0 bottom-0 h-[45%] wood-floor transition-all duration-700"></div>
         <!-- 房子等級標籤 -->
-        <div id="room-badge" class="absolute top-2.5 left-2.5 bg-white/85 backdrop-blur px-3 py-1 rounded-full text-xs font-black text-slate-700 shadow-sm z-10">
-          ⛺ Lv.1 溫馨小帳篷
+        <div id="room-badge" class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-black text-slate-700 shadow z-10">
+          🏡 Lv.1 溫馨木屋
         </div>
         <!-- 家具擺放圖層 -->
         <div id="room-furniture-layer" class="absolute inset-0 pointer-events-none z-10"></div>
 
-        <!-- 自由走動的寵物本體 -->
-        <div id="pet-mover" class="absolute z-20 -translate-x-1/2 -translate-y-1/2" style="left: 50%; top: 72%;">
-          <div id="pet-speech" class="absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap bg-white/95 text-amber-900 font-bold text-xs px-3 py-1 rounded-full shadow border border-amber-200 pointer-events-none">
-            點地板叫我過去！
+        <!-- 放大版可自由走動寵物 -->
+        <div id="pet-mover" class="absolute z-20 -translate-x-1/2 -translate-y-1/2" style="left: 50%; top: 70%;">
+          <div id="pet-speech" class="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap bg-white/95 text-amber-900 font-bold text-xs px-3 py-1 rounded-full shadow border border-amber-200 pointer-events-none">
+            點地板叫我走過去！
           </div>
           <div id="pet-flipper" class="transition-transform duration-300">
-            <div id="pet-avatar" onclick="event.stopPropagation(); petInteract()" class="w-28 h-28 sm:w-32 sm:h-32 pet-idle cursor-pointer"></div>
+            <div id="pet-avatar" onclick="event.stopPropagation(); petInteract()" class="w-36 h-40 sm:w-44 sm:h-48 pet-idle cursor-pointer"></div>
           </div>
         </div>
       </div>
@@ -85,7 +125,7 @@
           </div>
           <div>
             <div class="flex justify-between text-xs font-bold mb-1">
-              <span>⭐ <span id="pet-name">雲朵龍</span> Lv.<span id="pet-level">1</span></span><span id="pet-exp-text">0/100</span>
+              <span>⭐ <span id="pet-name">甜心兔</span> Lv.<span id="pet-level">1</span></span><span id="pet-exp-text">0/100</span>
             </div>
             <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
               <div id="pet-exp-bar" class="bg-indigo-400 h-full transition-all duration-500" style="width: 0%"></div>
@@ -103,11 +143,12 @@
       </div>
     </div>
 
-    <!-- 3 大功能分頁按鈕 -->
-    <div class="grid grid-cols-3 gap-2 mb-4">
-      <button onclick="setKidTab('tasks')" id="tab-btn-tasks" class="py-3 rounded-2xl font-black text-base shadow-sm border-2 transition">📋 任務</button>
-      <button onclick="setKidTab('wardrobe')" id="tab-btn-wardrobe" class="py-3 rounded-2xl font-black text-base shadow-sm border-2 transition">👗 換裝家具</button>
-      <button onclick="setKidTab('shop')" id="tab-btn-shop" class="py-3 rounded-2xl font-black text-base shadow-sm border-2 transition">🎁 獎勵店</button>
+    <!-- 4 大功能分頁按鈕 -->
+    <div class="grid grid-cols-4 gap-2 mb-4">
+      <button onclick="setKidTab('tasks')" id="tab-btn-tasks" class="py-2.5 rounded-2xl font-black text-sm sm:text-base shadow-sm border-2 transition">📋 任務</button>
+      <button onclick="setKidTab('wardrobe')" id="tab-btn-wardrobe" class="py-2.5 rounded-2xl font-black text-sm sm:text-base shadow-sm border-2 transition">👗 衣櫃換裝</button>
+      <button onclick="setKidTab('furniture')" id="tab-btn-furniture" class="py-2.5 rounded-2xl font-black text-sm sm:text-base shadow-sm border-2 transition">🛋️ 買家具</button>
+      <button onclick="setKidTab('shop')" id="tab-btn-shop" class="py-2.5 rounded-2xl font-black text-sm sm:text-base shadow-sm border-2 transition">🎁 獎勵店</button>
     </div>
 
     <!-- 分頁 1：任務清單 -->
@@ -115,19 +156,44 @@
       <div id="kid-task-grid" class="grid grid-cols-2 gap-3 sm:gap-4"></div>
     </div>
 
-    <!-- 分頁 2：衣服換裝 & 家具佈置 -->
-    <div id="kid-wardrobe-section" class="hidden space-y-5">
-      <div>
-        <h3 class="font-black text-lg text-slate-700 mb-2">👒 寵物衣服與配件</h3>
-        <div id="kid-clothes-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+    <!-- 分頁 2：獨立衣櫃與專屬精品服飾店 -->
+    <div id="kid-wardrobe-section" class="hidden space-y-4">
+      <!-- 試衣鏡預覽區 -->
+      <div class="bg-gradient-to-r from-pink-50 via-white to-sky-50 rounded-3xl p-4 border-2 border-amber-200 shadow-sm flex flex-col sm:flex-row items-center gap-4">
+        <div id="wardrobe-preview" class="w-40 h-44 flex-shrink-0 flex items-center justify-center bg-white/80 rounded-2xl border-2 border-dashed border-amber-300 shadow-inner"></div>
+        <div class="flex-1 w-full">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-black text-lg text-slate-800" id="wardrobe-title">🐰 甜心兔的專屬衣櫃</h3>
+            <button onclick="clearAllClothes()" class="text-xs font-bold bg-rose-100 text-rose-600 px-3 py-1 rounded-full">全部脫掉</button>
+          </div>
+          <!-- 切換「我的衣櫃」vs「服飾商店」 -->
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <button onclick="setWardrobeMode('closet')" id="wmode-closet" class="py-2 rounded-xl font-black text-sm border-2 transition">🚪 我的衣櫃</button>
+            <button onclick="setWardrobeMode('buy')" id="wmode-buy" class="py-2 rounded-xl font-black text-sm border-2 transition">🛍️ 買新衣服</button>
+          </div>
+          <!-- 4 大部位篩選 -->
+          <div class="grid grid-cols-4 gap-1.5">
+            <button onclick="setWardrobeSlot('hat')" id="wslot-hat" class="py-1.5 rounded-xl font-black text-xs sm:text-sm border transition">👑 頭冠帽</button>
+            <button onclick="setWardrobeSlot('face')" id="wslot-face" class="py-1.5 rounded-xl font-black text-xs sm:text-sm border transition">🕶️ 眼鏡臉</button>
+            <button onclick="setWardrobeSlot('outfit')" id="wslot-outfit" class="py-1.5 rounded-xl font-black text-xs sm:text-sm border transition">👗 衣服裝</button>
+            <button onclick="setWardrobeSlot('hand')" id="wslot-hand" class="py-1.5 rounded-xl font-black text-xs sm:text-sm border transition">✨ 手持翅</button>
+          </div>
+        </div>
       </div>
-      <div>
-        <h3 class="font-black text-lg text-slate-700 mb-2">🛋️ 家園家具佈置</h3>
-        <div id="kid-furniture-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
-      </div>
+      <!-- 服飾網格 -->
+      <div id="kid-clothes-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
     </div>
 
-    <!-- 分頁 3：實體獎勵商店 -->
+    <!-- 分頁 3：專屬家具商店與佈置 -->
+    <div id="kid-furniture-section" class="hidden space-y-3">
+      <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-2xl border border-amber-100">
+        <span class="font-black text-base text-slate-700" id="furniture-title">🛋️ 專屬家具店</span>
+        <span class="text-xs font-bold text-slate-400">買完可隨時擺進房間或收起</span>
+      </div>
+      <div id="kid-furniture-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+    </div>
+
+    <!-- 分頁 4：實體獎勵商店 -->
     <div id="kid-shop-section" class="hidden">
       <div id="kid-shop-grid" class="grid grid-cols-2 gap-3 sm:gap-4"></div>
     </div>
@@ -149,7 +215,7 @@
       <div class="flex items-center justify-between bg-slate-800 text-white p-4 rounded-3xl shadow">
         <div>
           <h1 class="font-black text-lg">👨‍👩‍👧‍👦 家長審核中心</h1>
-          <p class="text-xs text-slate-300" id="sync-status">雲端即時連線中</p>
+          <p class="text-xs text-slate-300">雲端即時連線中</p>
         </div>
         <button onclick="resetDailyTasks()" class="bg-amber-500 text-slate-950 font-black text-xs px-3 py-2 rounded-xl">🔄 重置今日任務</button>
       </div>
@@ -178,9 +244,9 @@
           <div class="grid grid-cols-2 gap-2">
             <input id="new-task-coins" type="number" value="15" min="5" step="5" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold" placeholder="獎勵金幣" />
             <select id="new-task-target" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold bg-slate-50">
-              <option value="both">👧👦 姊弟都要做</option>
-              <option value="sister">👧 只給姊姊</option>
-              <option value="brother">👦 只給弟弟</option>
+              <option value="both">🐰🐯 姊弟都要做</option>
+              <option value="sister">🐰 只給姊姊</option>
+              <option value="brother">🐯 只給弟弟</option>
             </select>
           </div>
           <button onclick="addNewTask()" class="w-full bg-emerald-500 text-white font-black py-2.5 rounded-xl shadow-sm">發佈任務</button>
@@ -191,7 +257,7 @@
         </div>
       </div>
 
-      <!-- 通知與設定 -->
+      <!-- 通知與測試 -->
       <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
         <h2 class="font-black text-base">⚙️ 通知與測試</h2>
         <div>
@@ -201,10 +267,11 @@
             <button onclick="saveSettings()" class="bg-slate-800 text-white text-xs font-bold px-4 rounded-xl">儲存</button>
           </div>
         </div>
-        <div class="flex gap-2 pt-2">
-          <button onclick="decreaseHunger()" class="flex-1 bg-orange-100 text-orange-700 font-bold text-xs py-2.5 rounded-xl">⏳ 模擬經過半天 (扣飽食度)</button>
-          <button onclick="location.href='?role=kid'" class="flex-1 bg-sky-100 text-sky-700 font-bold text-xs py-2.5 rounded-xl">👀 切換小孩畫面</button>
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <button onclick="decreaseHunger()" class="bg-orange-100 text-orange-700 font-bold text-xs py-2.5 rounded-xl">⏳ 模擬經過半天</button>
+          <button onclick="bonusCoins()" class="bg-emerald-100 text-emerald-700 font-bold text-xs py-2.5 rounded-xl">🎁 發零用金 (+50🪙)</button>
         </div>
+        <button onclick="location.href='?role=kid'" class="w-full bg-sky-100 text-sky-700 font-bold text-xs py-2.5 rounded-xl">👀 切換小孩畫面</button>
       </div>
     </div>
   </div>
@@ -217,15 +284,7 @@
     // =====================================================================
     // 【重要】請把你的 Firebase 設定貼回這裡！
     // =====================================================================
-   const firebaseConfig = {
-  apiKey: "AIzaSyCc4hebr1OC59CfdMq4Pf7kFBCv4IDyir8",
-  authDomain: "family-pet-98c45.firebaseapp.com",
-  projectId: "family-pet-98c45",
-  storageBucket: "family-pet-98c45.firebasestorage.app",
-  messagingSenderId: "845768701053",
-  appId: "1:845768701053:web:42c7b8d35d7388b15c6d14",
-  measurementId: "G-GT78550ZJV"
-};
+    import { firebaseConfig } from "./config.js";
 
     const isFirebaseReady = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
     let db = null, familyDocRef = null;
@@ -238,41 +297,167 @@
       document.getElementById("demo-banner").classList.remove("hidden");
     }
 
-    // ================= 靜態商品與房子等級目錄 =================
+    // ================= 房子升級目錄 =================
     const HOUSE_LEVELS = [
-      { level: 1, name: "溫馨小帳篷", icon: "⛺", cost: 0, wall: "bg-gradient-to-b from-amber-100 to-amber-50", floor: "bg-amber-200/80" },
-      { level: 2, name: "陽光花園屋", icon: "🏡", cost: 60, wall: "bg-gradient-to-b from-sky-200 to-emerald-50", floor: "bg-amber-300/70" },
-      { level: 3, name: "夢幻糖果城堡", icon: "🏰", cost: 120, wall: "bg-gradient-to-b from-pink-200 via-purple-100 to-rose-50", floor: "bg-rose-200/80" },
-      { level: 4, name: "星空雲端宮殿", icon: "✨", cost: 200, wall: "bg-gradient-to-b from-indigo-900 via-purple-800 to-indigo-400", floor: "bg-indigo-200/90" }
+      { level: 1, name: "溫馨點點屋", icon: "🏡", cost: 0, wall: "bg-lime-100 wall-dots" },
+      { level: 2, name: "陽光花園屋", icon: "🌻", cost: 80, wall: "bg-sky-100 wall-stripes" },
+      { level: 3, name: "夢幻糖果城堡", icon: "🏰", cost: 160, wall: "bg-pink-200 wall-dots" },
+      { level: 4, name: "星空雲端宮殿", icon: "✨", cost: 260, wall: "bg-indigo-900 wall-stars" }
     ];
 
-    const CLOTHES_CATALOG = [
-      { id: "crown", name: "國王皇冠", icon: "👑", slot: "hat", cost: 25 },
-      { id: "bow", name: "可愛蝴蝶結", icon: "🎀", slot: "hat", cost: 20 },
-      { id: "cap", name: "帥氣鴨舌帽", icon: "🧢", slot: "hat", cost: 20 },
-      { id: "glasses", name: "酷炫墨鏡", icon: "🕶️", slot: "glasses", cost: 30 },
-      { id: "scarf", name: "紅色圍巾", icon: "🧣", slot: "body", cost: 25 },
-      { id: "cape", name: "超人披風", icon: "🦸", slot: "body", cost: 40 },
-      { id: "dress", name: "夢幻公主裙", icon: "👗", slot: "body", cost: 40 }
+    // ================= 姊姊(甜心兔) 專屬 60 項商品 =================
+    // 42 件服飾配件 + 18 件專屬家具 = 60 項
+    const BUNNY_CLOTHES = [
+      // 頭冠與帽飾 (12)
+      { id: "b_h1", slot: "hat", name: "鑽石公主皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#38BDF8" },
+      { id: "b_h2", slot: "hat", name: "粉紅大蝴蝶結", icon: "🎀", cost: 20, style: "bow", c1: "#F472B6", c2: "#EC4899" },
+      { id: "b_h3", slot: "hat", name: "冰雪女王皇冠", icon: "❄️", cost: 45, style: "tiara", c1: "#7DD3FC", c2: "#E0F2FE" },
+      { id: "b_h4", slot: "hat", name: "草莓貝雷帽", icon: "🍓", cost: 25, style: "beret", c1: "#FB7185", c2: "#22C55E" },
+      { id: "b_h5", slot: "hat", name: "花仙子花環", icon: "🌸", cost: 35, style: "halo", c1: "#F9A8D4", c2: "#FDE047" },
+      { id: "b_h6", slot: "hat", name: "獨角獸角髮箍", icon: "🦄", cost: 40, style: "unicorn", c1: "#E879F9", c2: "#38BDF8" },
+      { id: "b_h7", slot: "hat", name: "紫羅蘭魔女帽", icon: "🧙‍♀️", cost: 40, style: "witch", c1: "#9333EA", c2: "#FACC15" },
+      { id: "b_h8", slot: "hat", name: "向日葵草帽", icon: "👒", cost: 25, style: "sunhat", c1: "#FDE68A", c2: "#F59E0B" },
+      { id: "b_h9", slot: "hat", name: "甜心珍珠皇冠", icon: "💎", cost: 50, style: "crown", c1: "#F472B6", c2: "#FFFFFF" },
+      { id: "b_h10", slot: "hat", name: "天空藍蝴蝶結", icon: "🩵", cost: 20, style: "bow", c1: "#38BDF8", c2: "#0284C7" },
+      { id: "b_h11", slot: "hat", name: "小紅帽頭巾", icon: "🍒", cost: 30, style: "beret", c1: "#EF4444", c2: "#FCA5A5" },
+      { id: "b_h12", slot: "hat", name: "黃金天使光環", icon: "😇", cost: 55, style: "halo", c1: "#FACC15", c2: "#FEF08A" },
+      // 臉部與眼鏡 (8)
+      { id: "b_f1", slot: "face", name: "粉紅愛心墨鏡", icon: "🩷", cost: 25, style: "heartg", c1: "#EC4899", c2: "#FBCFE8" },
+      { id: "b_f2", slot: "face", name: "星星圓框眼鏡", icon: "⭐", cost: 25, style: "roundg", c1: "#F59E0B", c2: "#FEF08A" },
+      { id: "b_f3", slot: "face", name: "紫色夢幻眼鏡", icon: "👓", cost: 20, style: "roundg", c1: "#A855F7", c2: "#F3E8FF" },
+      { id: "b_f4", slot: "face", name: "蝴蝶舞會面具", icon: "🦋", cost: 40, style: "mask", c1: "#C084FC", c2: "#F472B6" },
+      { id: "b_f5", slot: "face", name: "紅寶石愛心鏡", icon: "❤️", cost: 30, style: "heartg", c1: "#E11D48", c2: "#FDA4AF" },
+      { id: "b_f6", slot: "face", name: "閃亮臉頰星星", icon: "✨", cost: 15, style: "blush", c1: "#FACC15", c2: "#F472B6" },
+      { id: "b_f7", slot: "face", name: "薄荷綠太陽鏡", icon: "🕶️", cost: 25, style: "sung", c1: "#14B8A6", c2: "#99F6E4" },
+      { id: "b_f8", slot: "face", name: "櫻花愛心臉貼", icon: "🌸", cost: 15, style: "blush", c1: "#FB7185", c2: "#FBCFE8" },
+      // 衣服與洋裝 (12)
+      { id: "b_o1", slot: "outfit", name: "粉紅公主蓬蓬裙", icon: "👗", cost: 35, style: "dress", c1: "#F472B6", c2: "#FBCFE8" },
+      { id: "b_o2", slot: "outfit", name: "冰雪藍禮服", icon: "❄️", cost: 50, style: "dress", c1: "#38BDF8", c2: "#E0F2FE" },
+      { id: "b_o3", slot: "outfit", name: "紫羅蘭仙女裙", icon: "🪻", cost: 45, style: "dress", c1: "#A855F7", c2: "#E9D5FF" },
+      { id: "b_o4", slot: "outfit", name: "草莓甜點圍裙", icon: "🍰", cost: 30, style: "apron", c1: "#FB7185", c2: "#FFFFFF" },
+      { id: "b_o5", slot: "outfit", name: "櫻花小和服", icon: "👘", cost: 50, style: "kimono", c1: "#FDA4AF", c2: "#E11D48" },
+      { id: "b_o6", slot: "outfit", name: "學院水手服", icon: "🎀", cost: 35, style: "sailor", c1: "#3B82F6", c2: "#FFFFFF" },
+      { id: "b_o7", slot: "outfit", name: "黃色小鴨雨衣", icon: "🐥", cost: 30, style: "hoodie", c1: "#FACC15", c2: "#FEF08A" },
+      { id: "b_o8", slot: "outfit", name: "芭蕾天鵝舞裙", icon: "🩰", cost: 45, style: "dress", c1: "#FFFFFF", c2: "#F9A8D4" },
+      { id: "b_o9", slot: "outfit", name: "小紅帽紅斗篷", icon: "🧣", cost: 40, style: "cape", c1: "#EF4444", c2: "#FDE68A" },
+      { id: "b_o10", slot: "outfit", name: "薄荷糖果毛衣", icon: "🧶", cost: 25, style: "hoodie", c1: "#2DD4BF", c2: "#CCFBF1" },
+      { id: "b_o11", slot: "outfit", name: "向日葵洋裝", icon: "🌻", cost: 35, style: "dress", c1: "#F59E0B", c2: "#FEF3C7" },
+      { id: "b_o12", slot: "outfit", name: "星空夢幻禮服", icon: "🌌", cost: 60, style: "dress", c1: "#4F46E5", c2: "#FDE047" },
+      // 手持與翅膀 (10)
+      { id: "b_x1", slot: "hand", name: "愛心魔法棒", icon: "🪄", cost: 35, style: "wand", c1: "#F472B6", c2: "#FACC15" },
+      { id: "b_x2", slot: "hand", name: "粉紅仙女翅膀", icon: "🧚‍♀️", cost: 50, style: "wings", c1: "#F9A8D4", c2: "#FDE047" },
+      { id: "b_x3", slot: "hand", name: "天使純白翅膀", icon: "🪽", cost: 55, style: "wings", c1: "#FFFFFF", c2: "#BAE6FD" },
+      { id: "b_x4", slot: "hand", name: "草莓冰淇淋", icon: "🍦", cost: 20, style: "icecream", c1: "#FB7185", c2: "#FDE68A" },
+      { id: "b_x5", slot: "hand", name: "彩虹氣球", icon: "🎈", cost: 25, style: "balloon", c1: "#EC4899", c2: "#38BDF8" },
+      { id: "b_x6", slot: "hand", name: "大棒棒糖", icon: "🍭", cost: 20, style: "lollipop", c1: "#F472B6", c2: "#FFFFFF" },
+      { id: "b_x7", slot: "hand", name: "夢幻紫蝴蝶翅", icon: "🦋", cost: 55, style: "wings", c1: "#C084FC", c2: "#F472B6" },
+      { id: "b_x8", slot: "hand", name: "玫瑰花束", icon: "💐", cost: 30, style: "flower", c1: "#E11D48", c2: "#22C55E" },
+      { id: "b_x9", slot: "hand", name: "冰雪魔法杖", icon: "❄️", cost: 45, style: "wand", c1: "#38BDF8", c2: "#E0F2FE" },
+      { id: "b_x10", slot: "hand", name: "甜心小提包", icon: "👜", cost: 30, style: "bag", c1: "#EC4899", c2: "#FACC15" }
     ];
 
-    const FURNITURE_CATALOG = [
-      { id: "plant", name: "幸運盆栽", icon: "🪴", cost: 20, pos: "left: 8%; top: 44%; font-size: 2.8rem;" },
-      { id: "lamp", name: "星星立燈", icon: "💡", cost: 25, pos: "left: 82%; top: 14%; font-size: 2.3rem;" },
-      { id: "bed", name: "雲朵小床", icon: "🛏️", cost: 40, pos: "left: 16%; top: 56%; font-size: 3.3rem;" },
-      { id: "sofa", name: "軟綿綿沙發", icon: "🛋️", cost: 45, pos: "left: 68%; top: 52%; font-size: 3.3rem;" },
-      { id: "tv", name: "迷你電視", icon: "📺", cost: 50, pos: "left: 44%; top: 36%; font-size: 2.8rem;" },
-      { id: "bear", name: "大熊玩偶", icon: "🧸", cost: 35, pos: "left: 84%; top: 62%; font-size: 2.8rem;" },
-      { id: "rug", name: "彩虹地毯", icon: "🌈", cost: 30, pos: "left: 42%; top: 70%; font-size: 3.2rem; opacity: 0.75;" },
-      { id: "piano", name: "小鋼琴", icon: "🎹", cost: 60, pos: "left: 26%; top: 38%; font-size: 2.6rem;" }
+    const BUNNY_FURNITURE = [
+      { id: "bf1", name: "粉紅公主床", icon: "🛏️", cost: 45, pos: "left: 8%; top: 56%; font-size: 3.4rem;" },
+      { id: "bf2", name: "草莓軟沙發", icon: "🛋️", cost: 45, pos: "left: 68%; top: 54%; font-size: 3.4rem;" },
+      { id: "bf3", name: "櫻花大盆栽", icon: "🌸", cost: 25, pos: "left: 24%; top: 44%; font-size: 2.6rem;" },
+      { id: "bf4", name: "夢幻梳妝鏡", icon: "🪞", cost: 35, pos: "left: 56%; top: 34%; font-size: 2.7rem;" },
+      { id: "bf5", name: "粉紅小鋼琴", icon: "🎹", cost: 60, pos: "left: 34%; top: 42%; font-size: 2.8rem;" },
+      { id: "bf6", name: "彩虹雲朵地毯", icon: "🌈", cost: 30, pos: "left: 44%; top: 74%; font-size: 3.3rem; opacity:0.8;" },
+      { id: "bf7", name: "泰迪大熊熊", icon: "🧸", cost: 35, pos: "left: 84%; top: 64%; font-size: 2.9rem;" },
+      { id: "bf8", name: "旋轉木馬擺飾", icon: "🎠", cost: 55, pos: "left: 16%; top: 72%; font-size: 2.8rem;" },
+      { id: "bf9", name: "草莓下午茶", icon: "🍰", cost: 25, pos: "left: 52%; top: 62%; font-size: 2.2rem;" },
+      { id: "bf10", name: "水晶愛心吊燈", icon: "🎐", cost: 40, pos: "left: 48%; top: 4%; font-size: 2.4rem;" },
+      { id: "bf11", name: "夢幻泡泡浴缸", icon: "🛁", cost: 50, pos: "left: 74%; top: 72%; font-size: 2.9rem;" },
+      { id: "bf12", name: "獨角獸搖搖馬", icon: "🦄", cost: 50, pos: "left: 26%; top: 68%; font-size: 2.7rem;" },
+      { id: "bf13", name: "花朵小壁鐘", icon: "⏰", cost: 20, pos: "left: 26%; top: 12%; font-size: 2rem;" },
+      { id: "bf14", name: "童話故事書架", icon: "📚", cost: 30, pos: "left: 62%; top: 44%; font-size: 2.4rem;" },
+      { id: "bf15", name: "愛心抱枕堆", icon: "🩷", cost: 20, pos: "left: 88%; top: 52%; font-size: 2.1rem;" },
+      { id: "bf16", name: "蝴蝶結電視", icon: "📺", cost: 45, pos: "left: 45%; top: 42%; font-size: 2.6rem;" },
+      { id: "bf17", name: "玫瑰花瓶", icon: "💐", cost: 25, pos: "left: 39%; top: 52%; font-size: 2.2rem;" },
+      { id: "bf18", name: "星星小夜燈", icon: "🌟", cost: 30, pos: "left: 62%; top: 10%; font-size: 2.2rem;" }
     ];
+
+    // ================= 弟弟(元氣虎) 專屬 60 項商品 =================
+    // 42 件服飾配件 + 18 件專屬家具 = 60 項
+    const TIGER_CLOTHES = [
+      // 頭冠與帽飾 (12)
+      { id: "t_h1", slot: "hat", name: "黃金虎王皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#EF4444" },
+      { id: "t_h2", slot: "hat", name: "帥氣紅色棒球帽", icon: "🧢", cost: 20, style: "cap", c1: "#EF4444", c2: "#1E293B" },
+      { id: "t_h3", slot: "hat", name: "暴龍造型頭套", icon: "🦖", cost: 40, style: "dino", c1: "#22C55E", c2: "#FACC15" },
+      { id: "t_h4", slot: "hat", name: "太空人頭盔", icon: "👩‍🚀", cost: 50, style: "helmet", c1: "#F8FAFC", c2: "#38BDF8" },
+      { id: "t_h5", slot: "hat", name: "銀色騎士鐵盔", icon: "⚔️", cost: 45, style: "knight", c1: "#94A3B8", c2: "#EF4444" },
+      { id: "t_h6", slot: "hat", name: "海盜船長帽", icon: "🏴‍☠️", cost: 40, style: "pirate", c1: "#1E293B", c2: "#FACC15" },
+      { id: "t_h7", slot: "hat", name: "消防英雄頭盔", icon: "🚒", cost: 35, style: "cap", c1: "#DC2626", c2: "#FACC15" },
+      { id: "t_h8", slot: "hat", name: "藍色閃電棒球帽", icon: "⚡", cost: 20, style: "cap", c1: "#2563EB", c2: "#FACC15" },
+      { id: "t_h9", slot: "hat", name: "西部牛仔帽", icon: "🤠", cost: 30, style: "sunhat", c1: "#92400E", c2: "#F59E0B" },
+      { id: "t_h10", slot: "hat", name: "忍者護額頭帶", icon: "🥷", cost: 30, style: "headband", c1: "#1E293B", c2: "#CBD5E1" },
+      { id: "t_h11", slot: "hat", name: "賽車冠軍安全帽", icon: "🏎️", cost: 45, style: "helmet", c1: "#EF4444", c2: "#FACC15" },
+      { id: "t_h12", slot: "hat", name: "暗黑魔導帽", icon: "🎩", cost: 45, style: "witch", c1: "#1E3A8A", c2: "#38BDF8" },
+      // 臉部與眼鏡 (8)
+      { id: "t_f1", slot: "face", name: "酷炫黑超墨鏡", icon: "🕶️", cost: 25, style: "sung", c1: "#0F172A", c2: "#38BDF8" },
+      { id: "t_f2", slot: "face", name: "紅色超人眼罩", icon: "🦸", cost: 30, style: "mask", c1: "#EF4444", c2: "#FACC15" },
+      { id: "t_f3", slot: "face", name: "未來雷射護目鏡", icon: "🥽", cost: 40, style: "visor", c1: "#06B6D4", c2: "#22D3EE" },
+      { id: "t_f4", slot: "face", name: "海盜獨眼罩", icon: "🏴‍☠️", cost: 25, style: "eyepatch", c1: "#0F172A", c2: "#64748B" },
+      { id: "t_f5", slot: "face", name: "飛行員防風鏡", icon: "✈️", cost: 30, style: "roundg", c1: "#B45309", c2: "#7DD3FC" },
+      { id: "t_f6", slot: "face", name: "帥氣閃電臉貼", icon: "⚡", cost: 15, style: "blush", c1: "#FACC15", c2: "#EF4444" },
+      { id: "t_f7", slot: "face", name: "藍色英雄面罩", icon: "🔵", cost: 30, style: "mask", c1: "#2563EB", c2: "#93C5FD" },
+      { id: "t_f8", slot: "face", name: "火焰紅太陽鏡", icon: "🔥", cost: 30, style: "sung", c1: "#DC2626", c2: "#F97316" },
+      // 衣服與套裝 (12)
+      { id: "t_o1", slot: "outfit", name: "超人紅披風裝", icon: "🦸", cost: 40, style: "cape", c1: "#EF4444", c2: "#2563EB" },
+      { id: "t_o2", slot: "outfit", name: "綠色恐龍連身衣", icon: "🦖", cost: 45, style: "hoodie", c1: "#22C55E", c2: "#FEF08A" },
+      { id: "t_o3", slot: "outfit", name: "銀色騎士鎧甲", icon: "🛡️", cost: 55, style: "armor", c1: "#94A3B8", c2: "#FACC15" },
+      { id: "t_o4", slot: "outfit", name: "白色太空探險服", icon: "🚀", cost: 55, style: "armor", c1: "#F8FAFC", c2: "#3B82F6" },
+      { id: "t_o5", slot: "outfit", name: "極速賽車服", icon: "🏎️", cost: 45, style: "hoodie", c1: "#DC2626", c2: "#FFFFFF" },
+      { id: "t_o6", slot: "outfit", name: "深藍忍者服", icon: "🥷", cost: 45, style: "kimono", c1: "#1E293B", c2: "#EF4444" },
+      { id: "t_o7", slot: "outfit", name: "冠軍籃球球衣", icon: "🏀", cost: 30, style: "jersey", c1: "#EA580C", c2: "#FACC15" },
+      { id: "t_o8", slot: "outfit", name: "海盜船長大衣", icon: "⚓", cost: 45, style: "cape", c1: "#0F172A", c2: "#FACC15" },
+      { id: "t_o9", slot: "outfit", name: "消防員戰袍", icon: "🚒", cost: 40, style: "hoodie", c1: "#B91C1C", c2: "#FDE047" },
+      { id: "t_o10", slot: "outfit", name: "小紳士燕尾服", icon: "🤵", cost: 50, style: "tuxedo", c1: "#1E293B", c2: "#FFFFFF" },
+      { id: "t_o11", slot: "outfit", name: "森林探險背心", icon: "🧭", cost: 30, style: "apron", c1: "#65A30D", c2: "#FEF3C7" },
+      { id: "t_o12", slot: "outfit", name: "黃金龍紋戰甲", icon: "🐉", cost: 65, style: "armor", c1: "#D97706", c2: "#FEF08A" },
+      // 手持與配件 (10)
+      { id: "t_x1", slot: "hand", name: "藍色光劍", icon: "⚔️", cost: 40, style: "sword", c1: "#38BDF8", c2: "#1E293B" },
+      { id: "t_x2", slot: "hand", name: "黃金勇者寶劍", icon: "🗡️", cost: 45, style: "sword", c1: "#FACC15", c2: "#B45309" },
+      { id: "t_x3", slot: "hand", name: "星辰騎士盾牌", icon: "🛡️", cost: 40, style: "shield", c1: "#2563EB", c2: "#FACC15" },
+      { id: "t_x4", slot: "hand", name: "火箭噴射背包", icon: "🚀", cost: 55, style: "jetpack", c1: "#EF4444", c2: "#CBD5E1" },
+      { id: "t_x5", slot: "hand", name: "酷炫飛龍翅膀", icon: "🐲", cost: 60, style: "wings", c1: "#16A34A", c2: "#FACC15" },
+      { id: "t_x6", slot: "hand", name: "橘色籃球", icon: "🏀", cost: 20, style: "ball", c1: "#F97316", c2: "#1E293B" },
+      { id: "t_x7", slot: "hand", name: "世界盃足球", icon: "⚽", cost: 20, style: "ball", c1: "#FFFFFF", c2: "#0F172A" },
+      { id: "t_x8", slot: "hand", name: "火焰光劍", icon: "🔥", cost: 45, style: "sword", c1: "#EF4444", c2: "#FDE047" },
+      { id: "t_x9", slot: "hand", name: "搖滾電吉他", icon: "🎸", cost: 35, style: "guitar", c1: "#DC2626", c2: "#F8FAFC" },
+      { id: "t_x10", slot: "hand", name: "能量雷射盾", icon: "💠", cost: 50, style: "shield", c1: "#06B6D4", c2: "#E0F2FE" }
+    ];
+
+    const TIGER_FURNITURE = [
+      { id: "tf1", name: "極速賽車床", icon: "🏎️", cost: 50, pos: "left: 8%; top: 62%; font-size: 3.4rem;" },
+      { id: "tf2", name: "藍白酷沙發", icon: "🛋️", cost: 45, pos: "left: 68%; top: 54%; font-size: 3.4rem;" },
+      { id: "tf3", name: "大暴龍公仔", icon: "🦖", cost: 40, pos: "left: 82%; top: 62%; font-size: 3.1rem;" },
+      { id: "tf4", name: "太空火箭模型", icon: "🚀", cost: 55, pos: "left: 24%; top: 44%; font-size: 3rem;" },
+      { id: "tf5", name: "電玩大電視", icon: "🎮", cost: 50, pos: "left: 44%; top: 42%; font-size: 2.8rem;" },
+      { id: "tf6", name: "室內籃球架", icon: "🏀", cost: 40, pos: "left: 60%; top: 38%; font-size: 2.7rem;" },
+      { id: "tf7", name: "星球宇宙地毯", icon: "🪐", cost: 35, pos: "left: 44%; top: 74%; font-size: 3.2rem; opacity:0.85;" },
+      { id: "tf8", name: "變形機器人", icon: "🤖", cost: 45, pos: "left: 74%; top: 72%; font-size: 2.8rem;" },
+      { id: "tf9", name: "探險小帳篷", icon: "⛺", cost: 45, pos: "left: 14%; top: 72%; font-size: 2.9rem;" },
+      { id: "tf10", name: "消防車收藏", icon: "🚒", cost: 35, pos: "left: 28%; top: 74%; font-size: 2.6rem;" },
+      { id: "tf11", name: "冠軍獎盃櫃", icon: "🏆", cost: 50, pos: "left: 34%; top: 46%; font-size: 2.4rem;" },
+      { id: "tf12", name: "地球儀書桌", icon: "🌍", cost: 30, pos: "left: 55%; top: 56%; font-size: 2.4rem;" },
+      { id: "tf13", name: "仙人掌盆栽", icon: "🌵", cost: 20, pos: "left: 88%; top: 50%; font-size: 2.4rem;" },
+      { id: "tf14", name: "搖滾爵士鼓", icon: "🥁", cost: 45, pos: "left: 60%; top: 68%; font-size: 2.6rem;" },
+      { id: "tf15", name: "飛碟太空吊燈", icon: "🛸", cost: 45, pos: "left: 48%; top: 4%; font-size: 2.5rem;" },
+      { id: "tf16", name: "恐龍蛋化石", icon: "🥚", cost: 25, pos: "left: 36%; top: 64%; font-size: 2.1rem;" },
+      { id: "tf17", name: "交通紅綠燈", icon: "🚦", cost: 25, pos: "left: 26%; top: 12%; font-size: 2rem;" },
+      { id: "tf18", name: "極限滑板架", icon: "🛹", cost: 30, pos: "left: 64%; top: 14%; font-size: 2.2rem;" }
+    ];
+
+    const getClothesCatalog = (kidId) => kidId === "sister" ? BUNNY_CLOTHES : TIGER_CLOTHES;
+    const getFurnitureCatalog = (kidId) => kidId === "sister" ? BUNNY_FURNITURE : TIGER_FURNITURE;
 
     const defaultData = {
       pin: "1234",
       discordWebhook: "",
       kids: {
-        sister: { name: "姊姊", petName: "雲朵龍", petType: "dragon", coins: 50, level: 1, exp: 20, hunger: 85, houseLevel: 1, ownedClothes: [], equipped: { hat: null, glasses: null, body: null }, ownedFurniture: [], placedFurniture: [] },
-        brother: { name: "弟弟", petName: "星光狐", petType: "fox", coins: 50, level: 1, exp: 10, hunger: 80, houseLevel: 1, ownedClothes: [], equipped: { hat: null, glasses: null, body: null }, ownedFurniture: [], placedFurniture: [] }
+        sister: { name: "姊姊", petName: "甜心兔", petType: "bunny", coins: 80, level: 1, exp: 20, hunger: 85, houseLevel: 1, ownedClothes: [], equipped: { hat: null, face: null, outfit: null, hand: null }, ownedFurniture: [], placedFurniture: [] },
+        brother: { name: "弟弟", petName: "元氣虎", petType: "tiger", coins: 80, level: 1, exp: 10, hunger: 80, houseLevel: 1, ownedClothes: [], equipped: { hat: null, face: null, outfit: null, hand: null }, ownedFurniture: [], placedFurniture: [] }
       },
       tasks: [
         { id: "t1", icon: "🧸", title: "把玩具收好", coins: 15, target: "both", status: { sister: "todo", brother: "todo" } },
@@ -293,22 +478,27 @@
     let state = JSON.parse(JSON.stringify(defaultData));
     let currentKid = "sister";
     let currentTab = "tasks";
-    let lastCoins = { sister: 50, brother: 50 };
-    let petX = 50, petY = 72, walkTimer = null;
+    let wardrobeMode = "buy"; // "closet" or "buy"
+    let wardrobeSlot = "hat"; // "hat", "face", "outfit", "hand"
+    let lastCoins = { sister: 80, brother: 80 };
+    let petX = 50, petY = 70, walkTimer = null;
 
-    // 確保舊版 Firebase 資料自動補齊新欄位
+    // 自動無縫相容並升級舊資料為「甜心兔」與「元氣虎」
     function normalizeState() {
+      state.kids.sister.petType = "bunny";
+      if (!state.kids.sister.petName || state.kids.sister.petName === "雲朵龍") state.kids.sister.petName = "甜心兔";
+      state.kids.brother.petType = "tiger";
+      if (!state.kids.brother.petName || state.kids.brother.petName === "星光狐") state.kids.brother.petName = "元氣虎";
       ["sister", "brother"].forEach(k => {
         const kid = state.kids[k];
         if (!kid.houseLevel) kid.houseLevel = 1;
         if (!kid.ownedClothes) kid.ownedClothes = [];
-        if (!kid.equipped) kid.equipped = { hat: null, glasses: null, body: null };
+        if (!kid.equipped) kid.equipped = { hat: null, face: null, outfit: null, hand: null };
         if (!kid.ownedFurniture) kid.ownedFurniture = [];
         if (!kid.placedFurniture) kid.placedFurniture = [];
       });
     }
 
-    // 語音朗讀
     window.speak = (text) => {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
@@ -317,7 +507,7 @@
       window.speechSynthesis.speak(utter);
     };
 
-    const playTone = (freq = 523, duration = 0.15) => {
+    const playTone = (freq = 523, duration = 0.14) => {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
@@ -331,104 +521,174 @@
     };
 
     async function saveState() {
-      if (isFirebaseReady) {
-        await setDoc(familyDocRef, state);
-      } else {
-        localStorage.setItem("joon_home_state_v2", JSON.stringify(state));
-        renderAll();
-      }
+      if (isFirebaseReady) await setDoc(familyDocRef, state);
+      else { localStorage.setItem("joon_home_state_v3", JSON.stringify(state)); renderAll(); }
     }
 
     async function sendDiscord(msg) {
       if (!state.discordWebhook) return;
-      try {
-        await fetch(state.discordWebhook, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ content: msg })
-        });
-      } catch (e) {}
+      try { await fetch(state.discordWebhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: msg }) }); } catch (e) {}
     }
 
-    // ================= 寵物自由走動引擎 =================
+    // ================= 寵物自由散步引擎 =================
     function movePetTo(targetX, targetY) {
       const mover = document.getElementById("pet-mover");
       const flipper = document.getElementById("pet-flipper");
       const avatar = document.getElementById("pet-avatar");
       if (!mover) return;
-
-      // 根據移動方向翻轉面向
       flipper.style.transform = targetX < petX ? "scaleX(-1)" : "scaleX(1)";
-      petX = targetX;
-      petY = targetY;
-
-      avatar.classList.remove("pet-idle");
-      avatar.classList.add("pet-walking");
-      mover.style.left = `${petX}%`;
-      mover.style.top = `${petY}%`;
-
+      petX = targetX; petY = targetY;
+      avatar.classList.remove("pet-idle"); avatar.classList.add("pet-walking");
+      mover.style.left = `${petX}%`; mover.style.top = `${petY}%`;
       clearTimeout(walkTimer);
-      walkTimer = setTimeout(() => {
-        avatar.classList.remove("pet-walking");
-        avatar.classList.add("pet-idle");
-      }, 2200);
+      walkTimer = setTimeout(() => { avatar.classList.remove("pet-walking"); avatar.classList.add("pet-idle"); }, 2200);
     }
 
-    // 每 4.5 秒自動在家園散步
     setInterval(() => {
       if (document.getElementById("kid-view").classList.contains("hidden")) return;
-      const randX = Math.floor(Math.random() * 68) + 16; // 16% ~ 84%
-      const randY = Math.floor(Math.random() * 24) + 60; // 60% ~ 84% (地板範圍)
-      movePetTo(randX, randY);
-    }, 4500);
+      movePetTo(Math.floor(Math.random() * 68) + 16, Math.floor(Math.random() * 20) + 60);
+    }, 4800);
 
-    // 點擊房間地板直接叫寵物走過去
     window.commandPetWalk = (e) => {
-      const room = document.getElementById("pet-room");
-      const rect = room.getBoundingClientRect();
+      const rect = document.getElementById("pet-room").getBoundingClientRect();
       const xPct = Math.max(12, Math.min(88, ((e.clientX - rect.left) / rect.width) * 100));
-      const yPct = Math.max(56, Math.min(86, ((e.clientY - rect.top) / rect.height) * 100));
+      const yPct = Math.max(58, Math.min(84, ((e.clientY - rect.top) / rect.height) * 100));
       playTone(440, 0.08);
       movePetTo(xPct, yPct);
     };
 
-    // ================= 繪製含衣服配件的 SVG 寵物 =================
-    function getPetSVG(kid) {
-      const isHungry = kid.hunger < 40;
-      const color = kid.petType === "dragon" ? "#38BDF8" : "#FB923C";
-      const belly = kid.petType === "dragon" ? "#E0F2FE" : "#FFEDD5";
-      const mouth = isHungry ? "M 42 66 Q 50 58 58 66" : "M 42 62 Q 50 70 58 62";
+    // ================= 高質感 SVG 寵物＋動態服裝渲染引擎 =================
+    function renderAccessorySVG(item, layer) {
+      if (!item) return "";
+      const { style, c1, c2 } = item;
+      // 背後配件 (翅膀、噴射背包、披風)
+      if (layer === "back") {
+        if (style === "wings") return `<path d="M52,96 Q12,62 18,108 Q26,124 54,114 Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/><path d="M88,96 Q128,62 122,108 Q114,124 86,114 Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/>`;
+        if (style === "jetpack") return `<rect x="40" y="92" width="16" height="28" rx="6" fill="${c2}" stroke="#475569" stroke-width="2"/><rect x="84" y="92" width="16" height="28" rx="6" fill="${c2}" stroke="#475569" stroke-width="2"/><polygon points="44,120 48,136 52,120" fill="${c1}"/><polygon points="88,120 92,136 96,120" fill="${c1}"/>`;
+        if (style === "cape") return `<path d="M46,90 L22,138 Q70,146 118,138 L94,90 Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/>`;
+        return "";
+      }
+      // 身體服裝
+      if (layer === "outfit") {
+        if (style === "dress") return `<path d="M48,92 L30,132 Q70,142 110,132 L92,92 Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/><path d="M48,92 Q70,104 92,92" fill="none" stroke="${c2}" stroke-width="4"/><circle cx="70" cy="100" r="4" fill="${c2}"/>`;
+        if (style === "apron") return `<rect x="46" y="92" width="48" height="36" rx="10" fill="${c1}"/><rect x="52" y="96" width="36" height="28" rx="6" fill="${c2}"/><circle cx="70" cy="110" r="4" fill="${c1}"/>`;
+        if (style === "kimono") return `<path d="M45,92 L38,132 L102,132 L95,92 Z" fill="${c1}"/><path d="M52,92 L78,126 M88,92 L62,126" stroke="${c2}" stroke-width="4"/><rect x="42" y="110" width="56" height="9" rx="3" fill="${c2}"/>`;
+        if (style === "sailor") return `<rect x="46" y="92" width="48" height="34" rx="10" fill="${c2}" stroke="${c1}" stroke-width="2"/><polygon points="48,92 70,110 92,92" fill="${c1}"/><circle cx="70" cy="106" r="4.5" fill="#EF4444"/>`;
+        if (style === "hoodie") return `<rect x="45" y="90" width="50" height="38" rx="14" fill="${c1}" stroke="${c2}" stroke-width="2.5"/><path d="M56,112 H84 V124 Q70,128 56,124 Z" fill="${c2}"/>`;
+        if (style === "armor") return `<path d="M44,90 H96 L92,130 Q70,136 48,130 Z" fill="${c1}" stroke="#475569" stroke-width="2"/><polygon points="70,96 78,108 70,120 62,108" fill="${c2}"/>`;
+        if (style === "jersey") return `<rect x="46" y="92" width="48" height="36" rx="10" fill="${c1}"/><text x="70" y="118" text-anchor="middle" font-size="16" font-weight="900" fill="${c2}">7</text>`;
+        if (style === "tuxedo") return `<rect x="46" y="92" width="48" height="36" rx="10" fill="${c1}"/><polygon points="56,92 70,116 84,92" fill="${c2}"/><polygon points="64,96 70,100 76,96 76,104 70,100 64,104" fill="#EF4444"/>`;
+        if (style === "cape") return `<rect x="46" y="92" width="48" height="34" rx="12" fill="${c2}"/><circle cx="70" cy="108" r="7" fill="${c1}"/>`;
+        return "";
+      }
+      // 手持道具 (拿在右手旁)
+      if (layer === "hand") {
+        if (style === "wand") return `<line x1="106" y1="112" x2="122" y2="74" stroke="${c2}" stroke-width="4" stroke-linecap="round"/><polygon points="122,62 126,72 136,74 128,80 130,90 122,84 114,90 116,80 108,74 118,72" fill="${c1}"/>`;
+        if (style === "sword") return `<rect x="112" y="98" width="12" height="5" rx="2" fill="${c2}"/><line x1="118" y1="112" x2="118" y2="56" stroke="${c1}" stroke-width="6" stroke-linecap="round"/>`;
+        if (style === "shield") return `<path d="M104,88 H128 V106 Q116,124 104,106 Z" fill="${c1}" stroke="${c2}" stroke-width="3"/><circle cx="116" cy="102" r="5" fill="${c2}"/>`;
+        if (style === "icecream") return `<polygon points="108,100 122,100 115,118" fill="${c2}"/><circle cx="115" cy="94" r="9" fill="${c1}"/>`;
+        if (style === "balloon") return `<line x1="110" y1="106" x2="122" y2="70" stroke="#94A3B8" stroke-width="2"/><ellipse cx="122" cy="56" rx="12" ry="15" fill="${c1}" stroke="${c2}" stroke-width="2"/>`;
+        if (style === "lollipop") return `<line x1="112" y1="112" x2="118" y2="86" stroke="#CBD5E1" stroke-width="3"/><circle cx="118" cy="78" r="10" fill="${c1}" stroke="${c2}" stroke-width="3"/>`;
+        if (style === "flower") return `<line x1="112" y1="114" x2="120" y2="88" stroke="${c2}" stroke-width="3"/><circle cx="120" cy="84" r="7" fill="${c1}"/><circle cx="114" cy="88" r="5" fill="#F472B6"/>`;
+        if (style === "bag") return `<rect x="104" y="102" width="18" height="16" rx="4" fill="${c1}" stroke="${c2}" stroke-width="2"/><path d="M108,102 Q113,92 118,102" fill="none" stroke="${c2}" stroke-width="2.5"/>`;
+        if (style === "ball") return `<circle cx="116" cy="108" r="11" fill="${c1}" stroke="${c2}" stroke-width="2"/><path d="M106,108 H126 M116,97 V119" stroke="${c2}" stroke-width="1.5"/>`;
+        if (style === "guitar") return `<line x1="104" y1="112" x2="128" y2="76" stroke="${c2}" stroke-width="5"/><ellipse cx="108" cy="108" rx="12" ry="9" fill="${c1}" stroke="${c2}" stroke-width="2"/>`;
+        return "";
+      }
+      // 臉部飾品
+      if (layer === "face") {
+        if (style === "heartg") return `<circle cx="53" cy="64" r="10" fill="${c1}" opacity="0.85" stroke="${c2}" stroke-width="2"/><circle cx="87" cy="64" r="10" fill="${c1}" opacity="0.85" stroke="${c2}" stroke-width="2"/><line x1="63" y1="64" x2="77" y2="64" stroke="${c1}" stroke-width="3"/>`;
+        if (style === "roundg") return `<circle cx="53" cy="64" r="10" fill="${c2}" opacity="0.45" stroke="${c1}" stroke-width="3"/><circle cx="87" cy="64" r="10" fill="${c2}" opacity="0.45" stroke="${c1}" stroke-width="3"/><line x1="63" y1="64" x2="77" y2="64" stroke="${c1}" stroke-width="3"/>`;
+        if (style === "sung") return `<rect x="41" y="57" width="24" height="14" rx="5" fill="${c1}" stroke="${c2}" stroke-width="2"/><rect x="75" y="57" width="24" height="14" rx="5" fill="${c1}" stroke="${c2}" stroke-width="2"/><line x1="65" y1="63" x2="75" y2="63" stroke="${c1}" stroke-width="3"/>`;
+        if (style === "mask") return `<path d="M38,58 Q70,50 102,58 L98,72 Q70,66 42,72 Z" fill="${c1}" opacity="0.9"/><circle cx="54" cy="64" r="5" fill="#FFF"/><circle cx="86" cy="64" r="5" fill="#FFF"/><circle cx="54" cy="64" r="2.5" fill="#1E293B"/><circle cx="86" cy="64" r="2.5" fill="#1E293B"/>`;
+        if (style === "visor") return `<rect x="40" y="56" width="60" height="15" rx="7" fill="${c1}" opacity="0.82" stroke="${c2}" stroke-width="2.5"/>`;
+        if (style === "eyepatch") return `<line x1="42" y1="54" x2="98" y2="68" stroke="${c1}" stroke-width="3"/><circle cx="86" cy="64" r="9" fill="${c1}"/>`;
+        if (style === "blush") return `<circle cx="42" cy="74" r="5" fill="${c1}"/><circle cx="98" cy="74" r="5" fill="${c1}"/><circle cx="42" cy="74" r="2" fill="${c2}"/><circle cx="98" cy="74" r="2" fill="${c2}"/>`;
+        return "";
+      }
+      // 頭冠與帽飾
+      if (layer === "hat") {
+        if (style === "crown") return `<polygon points="48,38 52,18 62,30 70,14 78,30 88,18 92,38" fill="${c1}" stroke="#CA8A04" stroke-width="2"/><circle cx="70" cy="28" r="3.5" fill="${c2}"/>`;
+        if (style === "tiara") return `<path d="M46,38 Q70,12 94,38 Z" fill="${c1}" stroke="${c2}" stroke-width="2"/><circle cx="70" cy="24" r="4" fill="#FFF"/>`;
+        if (style === "bow") return `<polygon points="70,34 46,22 46,44" fill="${c1}"/><polygon points="70,34 94,22 94,44" fill="${c1}"/><circle cx="70" cy="34" r="6" fill="${c2}"/>`;
+        if (style === "beret") return `<ellipse cx="70" cy="32" rx="28" ry="12" fill="${c1}"/><line x1="70" y1="20" x2="72" y2="14" stroke="${c2}" stroke-width="4" stroke-linecap="round"/>`;
+        if (style === "halo") return `<ellipse cx="70" cy="22" rx="26" ry="7" fill="none" stroke="${c1}" stroke-width="5"/><circle cx="52" cy="24" r="4" fill="${c2}"/><circle cx="88" cy="24" r="4" fill="${c2}"/>`;
+        if (style === "unicorn") return `<polygon points="62,36 70,6 78,36" fill="${c1}" stroke="${c2}" stroke-width="2"/>`;
+        if (style === "witch") return `<ellipse cx="70" cy="38" rx="34" ry="7" fill="${c1}"/><polygon points="48,38 70,4 92,38" fill="${c1}"/><rect x="52" y="31" width="36" height="5" fill="${c2}"/>`;
+        if (style === "sunhat") return `<ellipse cx="70" cy="36" rx="36" ry="8" fill="${c1}" stroke="${c2}" stroke-width="2"/><path d="M48,36 Q70,12 92,36 Z" fill="${c1}"/><rect x="48" y="31" width="44" height="4" fill="${c2}"/>`;
+        if (style === "cap") return `<path d="M44,38 Q70,14 96,38 Z" fill="${c1}"/><rect x="42" y="34" width="60" height="7" rx="3.5" fill="${c2}"/>`;
+        if (style === "dino") return `<path d="M42,38 Q70,12 98,38 Z" fill="${c1}"/><polygon points="56,22 60,10 66,20" fill="${c2}"/><polygon points="70,18 76,8 80,20" fill="${c2}"/>`;
+        if (style === "helmet") return `<path d="M36,64 A34,34 0 0,1 104,64" fill="none" stroke="${c1}" stroke-width="7"/><path d="M42,36 Q70,12 98,36 Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/>`;
+        if (style === "knight") return `<path d="M44,38 Q70,12 96,38 Z" fill="${c1}" stroke="#475569" stroke-width="2"/><path d="M68,18 Q76,4 88,18" fill="${c2}"/>`;
+        if (style === "pirate") return `<path d="M38,38 Q70,10 102,38 Z" fill="${c1}"/><circle cx="70" cy="28" r="5" fill="${c2}"/>`;
+        if (style === "headband") return `<rect x="40" y="34" width="60" height="9" rx="4" fill="${c1}"/><rect x="58" y="35" width="24" height="7" rx="2" fill="${c2}"/>`;
+        return "";
+      }
+      return "";
+    }
+
+    function getPetSVG(kidId) {
+      const kid = state.kids[kidId];
+      const catalog = getClothesCatalog(kidId);
       const eq = kid.equipped || {};
+      const getItem = (slot) => catalog.find(c => c.id === eq[slot]);
+      const hatItem = getItem("hat"), faceItem = getItem("face"), outfitItem = getItem("outfit"), handItem = getItem("hand");
+      const isHungry = kid.hunger < 40;
+      const isBunny = kid.petType === "bunny";
 
-      // 身體服裝 (披風畫在身體後面，圍巾/裙子畫在前面)
-      const capeSvg = eq.body === "cape" ? `<path d="M 22 52 L 8 88 L 92 88 L 78 52 Z" fill="#EF4444" opacity="0.9"/>` : "";
-      const scarfSvg = eq.body === "scarf" ? `<path d="M 26 68 Q 50 78 74 68 L 76 76 Q 50 86 24 76 Z" fill="#EF4444"/><rect x="58" y="72" width="9" height="18" rx="3" fill="#DC2626"/>` : "";
-      const dressSvg = eq.body === "dress" ? `<path d="M 28 68 L 16 92 Q 50 98 84 92 L 72 68 Z" fill="#F472B6"/><path d="M 28 68 Q 50 76 72 68" stroke="#FBCFE8" stroke-width="3" fill="none"/>` : "";
+      const bodyColor = isBunny ? "#FFF5F7" : "#FB923C";
+      const strokeColor = isBunny ? "#FBCFE8" : "#C2410C";
+      const bellyColor = isBunny ? "#FFE4E6" : "#FEF3C7";
+      const mouth = isHungry ? `<path d="M62,79 Q70,73 78,79" stroke="#334155" stroke-width="2.8" fill="none" stroke-linecap="round"/>` : `<path d="M62,76 Q66,81 70,76 Q74,81 78,76" stroke="#334155" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
 
-      // 眼鏡
-      const glassesSvg = eq.glasses === "glasses" ? `<rect x="26" y="40" width="20" height="12" rx="4" fill="#0F172A"/><rect x="54" y="40" width="20" height="12" rx="4" fill="#0F172A"/><line x1="46" y1="45" x2="54" y2="45" stroke="#0F172A" stroke-width="3"/>` : "";
+      // 耳朵與尾巴
+      const earsSVG = isBunny
+        ? `<g><ellipse cx="52" cy="24" rx="10" ry="23" transform="rotate(-12 52 24)" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/><ellipse cx="52" cy="25" rx="5" ry="15" transform="rotate(-12 52 25)" fill="#F9A8D4"/><ellipse cx="88" cy="24" rx="10" ry="23" transform="rotate(12 88 24)" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/><ellipse cx="88" cy="25" rx="5" ry="15" transform="rotate(12 88 25)" fill="#F9A8D4"/></g>`
+        : `<g><circle cx="44" cy="36" r="12" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/><circle cx="44" cy="36" r="6" fill="#FEF3C7"/><circle cx="96" cy="36" r="12" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/><circle cx="96" cy="36" r="6" fill="#FEF3C7"/></g>`;
 
-      // 帽子
-      let hatSvg = "";
-      if (eq.hat === "crown") hatSvg = `<polygon points="34,24 38,8 46,18 50,6 54,18 62,8 66,24" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>`;
-      if (eq.hat === "bow") hatSvg = `<circle cx="50" cy="20" r="5" fill="#EC4899"/><polygon points="50,20 34,12 34,28" fill="#F472B6"/><polygon points="50,20 66,12 66,28" fill="#F472B6"/>`;
-      if (eq.hat === "cap") hatSvg = `<path d="M 28 28 Q 50 6 72 28 Z" fill="#2563EB"/><rect x="26" y="25" width="54" height="6" rx="3" fill="#1D4ED8"/>`;
+      const tailSVG = isBunny
+        ? `<circle cx="98" cy="118" r="10" fill="#FFFFFF" stroke="${strokeColor}" stroke-width="2"/>`
+        : `<path d="M94,118 Q116,114 114,96" stroke="${bodyColor}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M104,113 L109,108 M111,104 L115,101" stroke="#7C2D12" stroke-width="3"/>`;
+
+      const stripesSVG = isBunny ? "" : `
+        <path d="M62,40 L65,48 M70,38 L70,48 M78,40 L75,48" stroke="#7C2D12" stroke-width="3" stroke-linecap="round"/>
+        <path d="M38,62 L46,64 M38,70 L45,70 M102,62 L94,64 M102,70 L95,70" stroke="#7C2D12" stroke-width="2.8" stroke-linecap="round"/>
+        <ellipse cx="70" cy="75" rx="14" ry="10" fill="#FEF3C7"/>`;
 
       return `
-        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
-          ${capeSvg}
-          <circle cx="50" cy="54" r="34" fill="${color}" />
-          <ellipse cx="50" cy="64" rx="20" ry="16" fill="${belly}" />
-          ${kid.petType === "dragon"
-            ? '<polygon points="28,26 38,16 44,28" fill="#FACC15"/><polygon points="72,26 62,16 56,28" fill="#FACC15"/>'
-            : '<polygon points="22,36 26,12 42,26" fill="#EA580C"/><polygon points="78,36 74,12 58,26" fill="#EA580C"/>'}
-          <circle cx="36" cy="46" r="5" fill="#1E293B" />
-          <circle cx="64" cy="46" r="5" fill="#1E293B" />
-          <circle cx="34" cy="44" r="2" fill="#FFF" />
-          <circle cx="62" cy="44" r="2" fill="#FFF" />
-          <circle cx="28" cy="54" r="5" fill="#FDA4AF" opacity="0.6" />
-          <circle cx="72" cy="54" r="5" fill="#FDA4AF" opacity="0.6" />
-          <path d="${mouth}" stroke="#1E293B" stroke-width="3.5" fill="none" stroke-linecap="round" />
-          ${dressSvg}${scarfSvg}${glassesSvg}${hatSvg}
+        <svg viewBox="0 0 140 155" class="w-full h-full drop-shadow-md overflow-visible">
+          <!-- 地板陰影 -->
+          <ellipse cx="70" cy="144" rx="34" ry="8" fill="rgba(0,0,0,0.16)"/>
+          <g class="pet-rig">
+            ${tailSVG}
+            ${renderAccessorySVG(handItem, "back")}
+            ${renderAccessorySVG(outfitItem, "back")}
+            <!-- 左右雙腳 -->
+            <g class="limb-l"><rect x="50" y="118" width="16" height="24" rx="8" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.2"/><ellipse cx="58" cy="138" rx="9" ry="5" fill="${bellyColor}"/></g>
+            <g class="limb-r"><rect x="74" y="118" width="16" height="24" rx="8" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.2"/><ellipse cx="82" cy="138" rx="9" ry="5" fill="${bellyColor}"/></g>
+            <!-- 可愛圓潤身體 -->
+            <ellipse cx="70" cy="108" rx="26" ry="24" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/>
+            <ellipse cx="70" cy="110" rx="16" ry="15" fill="${bellyColor}"/>
+            <!-- 衣服圖層 -->
+            ${renderAccessorySVG(outfitItem, "outfit")}
+            <!-- 左右雙手 -->
+            <g class="arm-l"><ellipse cx="42" cy="104" rx="9" ry="13" transform="rotate(24 42 104)" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.2"/></g>
+            <g class="arm-r"><ellipse cx="98" cy="104" rx="9" ry="13" transform="rotate(-24 98 104)" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.2"/>${renderAccessorySVG(handItem, "hand")}</g>
+            <!-- 耳朵與頭部 -->
+            ${earsSVG}
+            <circle cx="70" cy="64" r="32" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/>
+            ${stripesSVG}
+            <!-- 大眼睛與腮紅 -->
+            <circle cx="55" cy="62" r="5.5" fill="#1E293B"/><circle cx="53" cy="60" r="2.2" fill="#FFF"/>
+            <circle cx="85" cy="62" r="5.5" fill="#1E293B"/><circle cx="83" cy="60" r="2.2" fill="#FFF"/>
+            <ellipse cx="44" cy="70" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.7"/>
+            <ellipse cx="96" cy="70" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.7"/>
+            <polygon points="67,70 73,70 70,74" fill="${isBunny ? "#F472B6" : "#7C2D12"}"/>
+            ${mouth}
+            <!-- 臉部眼鏡與頭冠帽飾 -->
+            ${renderAccessorySVG(faceItem, "face")}
+            ${renderAccessorySVG(hatItem, "hat")}
+          </g>
         </svg>`;
     }
 
@@ -449,26 +709,23 @@
 
       // 雙寶切換按鈕
       ["sister", "brother"].forEach(k => {
-        const el = document.getElementById(`btn-kid-${k}`);
-        el.className = k === currentKid
+        document.getElementById(`btn-kid-${k}`).className = k === currentKid
           ? "flex items-center gap-1.5 px-4 py-2 rounded-2xl font-black text-base sm:text-lg shadow border-2 bg-amber-400 border-amber-500 text-amber-950 scale-105 transition-all"
           : "flex items-center gap-1.5 px-4 py-2 rounded-2xl font-black text-base sm:text-lg shadow-sm border-2 bg-white border-slate-200 text-slate-400 transition-all";
       });
 
-      // 分頁按鈕樣式
-      ["tasks", "wardrobe", "shop"].forEach(t => {
+      // 主分頁切換
+      ["tasks", "wardrobe", "furniture", "shop"].forEach(t => {
         document.getElementById(`kid-${t}-section`).classList.toggle("hidden", currentTab !== t);
-        const btn = document.getElementById(`tab-btn-${t}`);
-        btn.className = currentTab === t
-          ? "py-3 rounded-2xl font-black text-base shadow border-2 bg-amber-400 border-amber-500 text-amber-950 transition"
-          : "py-3 rounded-2xl font-black text-base shadow-sm border-2 bg-white border-slate-200 text-slate-500 transition";
+        document.getElementById(`tab-btn-${t}`).className = currentTab === t
+          ? "py-2.5 rounded-2xl font-black text-sm sm:text-base shadow border-2 bg-amber-400 border-amber-500 text-amber-950 transition"
+          : "py-2.5 rounded-2xl font-black text-sm sm:text-base shadow-sm border-2 bg-white border-slate-200 text-slate-500 transition";
       });
 
-      // 房子外觀與升級按鈕
+      // 房間外觀與房子升級
       const house = HOUSE_LEVELS.find(h => h.level === kid.houseLevel) || HOUSE_LEVELS[0];
       const nextHouse = HOUSE_LEVELS.find(h => h.level === kid.houseLevel + 1);
-      document.getElementById("room-wall").className = `absolute inset-x-0 top-0 h-[58%] transition-colors duration-700 ${house.wall}`;
-      document.getElementById("room-floor").className = `absolute inset-x-0 bottom-0 h-[42%] transition-colors duration-700 border-t-4 border-black/5 ${house.floor}`;
+      document.getElementById("room-wall").className = `absolute inset-x-0 top-0 h-[55%] transition-all duration-700 ${house.wall}`;
       document.getElementById("room-badge").textContent = `${house.icon} Lv.${house.level} ${house.name}`;
 
       const upBtn = document.getElementById("btn-upgrade-house");
@@ -479,16 +736,15 @@
           ? "flex-1 bg-violet-500 active:scale-95 text-white font-black py-2.5 rounded-2xl shadow-sm text-sm transition"
           : "flex-1 bg-slate-200 text-slate-500 font-black py-2.5 rounded-2xl text-sm";
       } else {
-        upBtn.disabled = true;
-        upBtn.textContent = "👑 房子滿級啦";
+        upBtn.disabled = true; upBtn.textContent = "👑 房子滿級啦";
         upBtn.className = "flex-1 bg-amber-100 text-amber-700 font-black py-2.5 rounded-2xl text-sm";
       }
 
       // 家具圖層渲染
-      const furnLayer = document.getElementById("room-furniture-layer");
-      furnLayer.innerHTML = (kid.placedFurniture || []).map(fid => {
-        const f = FURNITURE_CATALOG.find(item => item.id === fid);
-        return f ? `<div class="absolute drop-shadow-sm" style="${f.pos}">${f.icon}</div>` : "";
+      const fCat = getFurnitureCatalog(currentKid);
+      document.getElementById("room-furniture-layer").innerHTML = (kid.placedFurniture || []).map(fid => {
+        const f = fCat.find(item => item.id === fid);
+        return f ? `<div class="absolute drop-shadow-md" style="${f.pos}">${f.icon}</div>` : "";
       }).join("");
 
       // 寵物狀態與 SVG
@@ -500,7 +756,9 @@
       document.getElementById("pet-hunger-bar").className = `h-full transition-all duration-500 ${kid.hunger < 40 ? "bg-rose-400" : "bg-emerald-400"}`;
       document.getElementById("pet-exp-text").textContent = `${kid.exp}/100`;
       document.getElementById("pet-exp-bar").style.width = `${kid.exp}%`;
-      document.getElementById("pet-avatar").innerHTML = getPetSVG(kid);
+      const petSvgHtml = getPetSVG(currentKid);
+      document.getElementById("pet-avatar").innerHTML = petSvgHtml;
+      document.getElementById("wardrobe-preview").innerHTML = petSvgHtml;
 
       // 1. 任務卡片
       const grid = document.getElementById("kid-task-grid");
@@ -525,32 +783,47 @@
           </div>`;
       });
 
-      // 2. 衣服與配件商店/衣櫃
-      document.getElementById("kid-clothes-grid").innerHTML = CLOTHES_CATALOG.map(c => {
-        const owned = kid.ownedClothes.includes(c.id);
-        const worn = kid.equipped[c.slot] === c.id;
-        const btn = owned
-          ? `<button onclick="event.stopPropagation(); toggleClothes('${c.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-sm ${worn ? "bg-rose-100 text-rose-600" : "bg-emerald-500 text-white"}">${worn ? "脫下來" : "穿上去 ✨"}</button>`
-          : `<button onclick="event.stopPropagation(); buyClothes('${c.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-sm ${kid.coins >= c.cost ? "bg-amber-400 text-amber-950" : "bg-slate-100 text-slate-400"}">${c.cost} 🪙 購買</button>`;
-        return `
-          <div onclick="speak('${c.name}')" class="bg-white rounded-2xl p-3 shadow-sm border-2 ${worn ? "border-emerald-400" : "border-slate-100"} flex flex-col items-center text-center">
-            <div class="text-4xl my-1">${c.icon}</div>
-            <div class="font-black text-sm text-slate-700">${c.name}</div>
-            ${btn}
-          </div>`;
-      }).join("");
+      // 2. 衣櫃與專屬服飾商店
+      document.getElementById("wardrobe-title").textContent = currentKid === "sister" ? "🐰 甜心兔的專屬衣櫃 (42款)" : "🐯 元氣虎的專屬衣櫃 (42款)";
+      document.getElementById("wmode-closet").className = wardrobeMode === "closet" ? "py-2 rounded-xl font-black text-sm border-2 bg-emerald-500 border-emerald-600 text-white" : "py-2 rounded-xl font-black text-sm border-2 bg-white border-slate-200 text-slate-500";
+      document.getElementById("wmode-buy").className = wardrobeMode === "buy" ? "py-2 rounded-xl font-black text-sm border-2 bg-amber-400 border-amber-500 text-amber-950" : "py-2 rounded-xl font-black text-sm border-2 bg-white border-slate-200 text-slate-500";
+      ["hat", "face", "outfit", "hand"].forEach(s => {
+        document.getElementById(`wslot-${s}`).className = wardrobeSlot === s ? "py-1.5 rounded-xl font-black text-xs sm:text-sm border-2 bg-sky-500 border-sky-600 text-white" : "py-1.5 rounded-xl font-black text-xs sm:text-sm border bg-white border-slate-200 text-slate-500";
+      });
 
-      // 3. 家具商店/佈置
-      document.getElementById("kid-furniture-grid").innerHTML = FURNITURE_CATALOG.map(f => {
+      const cCat = getClothesCatalog(currentKid).filter(c => c.slot === wardrobeSlot);
+      const displayClothes = wardrobeMode === "closet" ? cCat.filter(c => kid.ownedClothes.includes(c.id)) : cCat;
+      const cGrid = document.getElementById("kid-clothes-grid");
+      if (displayClothes.length === 0) {
+        cGrid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-8 text-center text-slate-400 font-bold">衣櫃這個分類還沒有衣服喔！點上方「🛍️ 買新衣服」逛逛吧！</div>`;
+      } else {
+        cGrid.innerHTML = displayClothes.map(c => {
+          const owned = kid.ownedClothes.includes(c.id);
+          const worn = kid.equipped[c.slot] === c.id;
+          const btn = owned
+            ? `<button onclick="event.stopPropagation(); toggleClothes('${c.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${worn ? "bg-rose-100 text-rose-600" : "bg-emerald-500 text-white"}">${worn ? "脫下來" : "穿上去 ✨"}</button>`
+            : `<button onclick="event.stopPropagation(); buyClothes('${c.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${kid.coins >= c.cost ? "bg-amber-400 text-amber-950" : "bg-slate-100 text-slate-400"}">${c.cost} 🪙 購買</button>`;
+          return `
+            <div onclick="speak('${c.name}，${owned ? "已經有了，點按鈕就可以試穿" : c.cost + "個金幣"}')" class="bg-white rounded-2xl p-3 shadow-sm border-2 ${worn ? "border-emerald-400 bg-emerald-50/30" : "border-slate-100"} flex flex-col items-center text-center cursor-pointer">
+              <div class="text-4xl my-1">${c.icon}</div>
+              <div class="font-black text-xs sm:text-sm text-slate-700">${c.name}</div>
+              ${btn}
+            </div>`;
+        }).join("");
+      }
+
+      // 3. 專屬家具商店 (18款)
+      document.getElementById("furniture-title").textContent = currentKid === "sister" ? "🐰 甜心兔夢幻家具店 (18款)" : "🐯 元氣虎酷炫家具店 (18款)";
+      document.getElementById("kid-furniture-grid").innerHTML = fCat.map(f => {
         const owned = kid.ownedFurniture.includes(f.id);
         const placed = kid.placedFurniture.includes(f.id);
         const btn = owned
-          ? `<button onclick="event.stopPropagation(); toggleFurniture('${f.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-sm ${placed ? "bg-slate-200 text-slate-600" : "bg-sky-500 text-white"}">${placed ? "收起來" : "擺進房間 🏠"}</button>`
-          : `<button onclick="event.stopPropagation(); buyFurniture('${f.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-sm ${kid.coins >= f.cost ? "bg-amber-400 text-amber-950" : "bg-slate-100 text-slate-400"}">${f.cost} 🪙 購買</button>`;
+          ? `<button onclick="event.stopPropagation(); toggleFurniture('${f.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${placed ? "bg-slate-200 text-slate-600" : "bg-sky-500 text-white"}">${placed ? "收起來" : "擺進房間 🏠"}</button>`
+          : `<button onclick="event.stopPropagation(); buyFurniture('${f.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${kid.coins >= f.cost ? "bg-amber-400 text-amber-950" : "bg-slate-100 text-slate-400"}">${f.cost} 🪙 購買</button>`;
         return `
-          <div onclick="speak('${f.name}')" class="bg-white rounded-2xl p-3 shadow-sm border-2 ${placed ? "border-sky-400" : "border-slate-100"} flex flex-col items-center text-center">
+          <div onclick="speak('${f.name}')" class="bg-white rounded-2xl p-3 shadow-sm border-2 ${placed ? "border-sky-400 bg-sky-50/30" : "border-slate-100"} flex flex-col items-center text-center cursor-pointer">
             <div class="text-4xl my-1">${f.icon}</div>
-            <div class="font-black text-sm text-slate-700">${f.name}</div>
+            <div class="font-black text-xs sm:text-sm text-slate-700">${f.name}</div>
             ${btn}
           </div>`;
       }).join("");
@@ -573,7 +846,6 @@
       const pendingList = document.getElementById("parent-pending-list");
       pendingList.innerHTML = "";
       let count = 0;
-
       state.tasks.forEach(t => {
         ["sister", "brother"].forEach(kidId => {
           if (t.status[kidId] === "pending") {
@@ -595,7 +867,6 @@
           }
         });
       });
-
       (state.redemptions || []).forEach(r => {
         count++;
         pendingList.innerHTML += `
@@ -610,27 +881,26 @@
             <button onclick="fulfillReward('${r.id}')" class="bg-sky-500 text-white font-black px-3 py-2 rounded-xl text-xs">已給獎勵 👌</button>
           </div>`;
       });
-
       document.getElementById("pending-count").textContent = count;
       if (count === 0) pendingList.innerHTML = `<p class="text-center text-slate-400 text-sm py-3">目前沒有待審核項目 ☕</p>`;
-
       document.getElementById("parent-all-tasks").innerHTML = state.tasks.map(t => `
         <button onclick="deleteTask('${t.id}')" class="bg-slate-100 hover:bg-rose-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-full">
           ${t.icon} ${t.title} (${t.coins}🪙) ✕
         </button>`).join("");
-
       document.getElementById("webhook-input").value = state.discordWebhook || "";
     }
 
     // ================= 小孩互動邏輯 =================
-    window.switchKid = (k) => { currentKid = k; speak(`現在是${state.kids[k].name}的家園`); renderKidView(); };
+    window.switchKid = (k) => { currentKid = k; speak(`現在是${state.kids[k].name}的${state.kids[k].petName}`); renderKidView(); };
     window.setKidTab = (t) => { currentTab = t; renderKidView(); };
+    window.setWardrobeMode = (m) => { wardrobeMode = m; renderKidView(); };
+    window.setWardrobeSlot = (s) => { wardrobeSlot = s; renderKidView(); };
 
     window.petInteract = () => {
       const el = document.getElementById("pet-avatar");
       el.classList.remove("pet-pop"); void el.offsetWidth; el.classList.add("pet-pop");
       playTone(587, 0.12);
-      const msgs = ["好癢喔哈哈！", "最喜歡跟你一起做家事了！", "幫我買新衣服好不好？", "這個家好舒服喔！"];
+      const msgs = ["好癢喔哈哈！", "幫我去衣櫃換新衣服吧！", "最喜歡跟你一起做家事了！", "這個房間好漂亮喔！"];
       const msg = msgs[Math.floor(Math.random() * msgs.length)];
       document.getElementById("pet-speech").textContent = msg;
       speak(msg);
@@ -639,84 +909,66 @@
     window.feedPet = async () => {
       const kid = state.kids[currentKid];
       if (kid.coins < 10) return speak("金幣不夠喔，快去做任務賺金幣吧！");
-      kid.coins -= 10;
-      kid.hunger = Math.min(100, kid.hunger + 25);
-      kid.exp += 20;
-      if (kid.exp >= 100) {
-        kid.level++; kid.exp -= 100;
-        confetti({ particleCount: 90, spread: 70 });
-        speak(`哇！${kid.petName}升級到第 ${kid.level} 級了！`);
-      } else { speak("好好吃喔！謝謝你！"); }
-      playTone(660, 0.15);
-      await saveState();
+      kid.coins -= 10; kid.hunger = Math.min(100, kid.hunger + 25); kid.exp += 20;
+      if (kid.exp >= 100) { kid.level++; kid.exp -= 100; confetti({ particleCount: 90, spread: 70 }); speak(`哇！${kid.petName}升級到第 ${kid.level} 級了！`); }
+      else { speak("好好吃喔！謝謝你！"); }
+      playTone(660, 0.15); await saveState();
     };
 
     window.upgradeHouse = async () => {
       const kid = state.kids[currentKid];
       const nextHouse = HOUSE_LEVELS.find(h => h.level === kid.houseLevel + 1);
       if (!nextHouse) return;
-      if (kid.coins < nextHouse.cost) return speak(`升級成${nextHouse.name}需要 ${nextHouse.cost} 個金幣喔，再加油一下！`);
-      kid.coins -= nextHouse.cost;
-      kid.houseLevel = nextHouse.level;
-      confetti({ particleCount: 120, spread: 80 });
-      playTone(784, 0.25);
-      speak(`太棒了！房子升級成${nextHouse.name}囉！`);
-      await saveState();
+      if (kid.coins < nextHouse.cost) return speak(`升級成${nextHouse.name}需要 ${nextHouse.cost} 個金幣喔！`);
+      kid.coins -= nextHouse.cost; kid.houseLevel = nextHouse.level;
+      confetti({ particleCount: 120, spread: 80 }); playTone(784, 0.25);
+      speak(`太棒了！房子升級成${nextHouse.name}囉！`); await saveState();
     };
 
     window.buyClothes = async (cid) => {
       const kid = state.kids[currentKid];
-      const item = CLOTHES_CATALOG.find(c => c.id === cid);
+      const item = getClothesCatalog(currentKid).find(c => c.id === cid);
       if (!item || kid.coins < item.cost) return speak("金幣還不夠喔！");
-      kid.coins -= item.cost;
-      kid.ownedClothes.push(cid);
-      kid.equipped[item.slot] = cid; // 買完直接穿上
-      confetti({ particleCount: 50, spread: 50 });
-      playTone(659, 0.15);
-      speak(`買到${item.name}了！穿起來好好看！`);
-      await saveState();
+      kid.coins -= item.cost; kid.ownedClothes.push(cid); kid.equipped[item.slot] = cid;
+      confetti({ particleCount: 50, spread: 50 }); playTone(659, 0.15);
+      speak(`買到${item.name}了！穿起來好可愛！`); await saveState();
     };
 
     window.toggleClothes = async (cid) => {
       const kid = state.kids[currentKid];
-      const item = CLOTHES_CATALOG.find(c => c.id === cid);
+      const item = getClothesCatalog(currentKid).find(c => c.id === cid);
       if (!item) return;
       kid.equipped[item.slot] = kid.equipped[item.slot] === cid ? null : cid;
-      playTone(523, 0.1);
-      await saveState();
+      playTone(523, 0.1); await saveState();
+    };
+
+    window.clearAllClothes = async () => {
+      state.kids[currentKid].equipped = { hat: null, face: null, outfit: null, hand: null };
+      playTone(440, 0.1); await saveState();
     };
 
     window.buyFurniture = async (fid) => {
       const kid = state.kids[currentKid];
-      const item = FURNITURE_CATALOG.find(f => f.id === fid);
+      const item = getFurnitureCatalog(currentKid).find(f => f.id === fid);
       if (!item || kid.coins < item.cost) return speak("金幣還不夠喔！");
-      kid.coins -= item.cost;
-      kid.ownedFurniture.push(fid);
-      kid.placedFurniture.push(fid); // 買完直接擺進房間
-      confetti({ particleCount: 50, spread: 50 });
-      playTone(659, 0.15);
-      speak(`買到${item.name}了！已經擺進房間囉！`);
-      await saveState();
+      kid.coins -= item.cost; kid.ownedFurniture.push(fid); kid.placedFurniture.push(fid);
+      confetti({ particleCount: 50, spread: 50 }); playTone(659, 0.15);
+      speak(`買到${item.name}了！已經擺進房間囉！`); await saveState();
     };
 
     window.toggleFurniture = async (fid) => {
       const kid = state.kids[currentKid];
-      if (kid.placedFurniture.includes(fid)) {
-        kid.placedFurniture = kid.placedFurniture.filter(id => id !== fid);
-      } else {
-        kid.placedFurniture.push(fid);
-      }
-      playTone(523, 0.1);
-      await saveState();
+      kid.placedFurniture = kid.placedFurniture.includes(fid)
+        ? kid.placedFurniture.filter(id => id !== fid)
+        : [...kid.placedFurniture, fid];
+      playTone(523, 0.1); await saveState();
     };
 
     window.submitTask = async (taskId) => {
       const task = state.tasks.find(t => t.id === taskId);
       if (!task) return;
-      task.status[currentKid] = "pending";
-      playTone(523, 0.15);
-      speak(`好棒喔！已經通知爸爸來檢查${task.title}囉！`);
-      await saveState();
+      task.status[currentKid] = "pending"; playTone(523, 0.15);
+      speak(`好棒喔！已經通知爸爸來檢查${task.title}囉！`); await saveState();
       sendDiscord(`🔔 **${state.kids[currentKid].name}** 完成了任務【${task.icon} ${task.title}】，快打開手機審核！`);
     };
 
@@ -727,98 +979,61 @@
       kid.coins -= item.coins;
       if (!state.redemptions) state.redemptions = [];
       state.redemptions.push({ id: "r" + Date.now(), kidId: currentKid, title: item.title, icon: item.icon });
-      confetti({ particleCount: 60, spread: 50 });
-      speak(`兌換成功！已經告訴爸爸你要${item.title}囉！`);
-      await saveState();
-      sendDiscord(`🎁 **${kid.name}** 花了 ${item.coins} 金幣兌換了【${item.icon} ${item.title}】！`);
+      confetti({ particleCount: 60, spread: 50 }); speak(`兌換成功！已經告訴爸爸你要${item.title}囉！`);
+      await saveState(); sendDiscord(`🎁 **${kid.name}** 花了 ${item.coins} 金幣兌換了【${item.icon} ${item.title}】！`);
     };
 
     // ================= 家長操作 =================
-    window.openParentView = () => {
-      document.getElementById("kid-view").classList.add("hidden");
-      document.getElementById("parent-view").classList.remove("hidden");
-    };
-
+    window.openParentView = () => { document.getElementById("kid-view").classList.add("hidden"); document.getElementById("parent-view").classList.remove("hidden"); };
     window.verifyPin = () => {
       if (document.getElementById("pin-input").value === state.pin) {
         document.getElementById("parent-lock").classList.add("hidden");
         document.getElementById("parent-dashboard").classList.remove("hidden");
-      } else { alert("密碼錯誤！"); }
+      } else alert("密碼錯誤！");
     };
-
-    window.approveTask = async (taskId, kidId, isApproved) => {
-      const task = state.tasks.find(t => t.id === taskId);
-      if (!task) return;
-      if (isApproved) {
-        task.status[kidId] = "done";
-        state.kids[kidId].coins += Number(task.coins);
-        state.kids[kidId].exp += 15;
+    window.approveTask = async (taskId, kidId, ok) => {
+      const task = state.tasks.find(t => t.id === taskId); if (!task) return;
+      if (ok) {
+        task.status[kidId] = "done"; state.kids[kidId].coins += Number(task.coins); state.kids[kidId].exp += 15;
         if (state.kids[kidId].exp >= 100) { state.kids[kidId].level++; state.kids[kidId].exp -= 100; }
-      } else { task.status[kidId] = "todo"; }
+      } else task.status[kidId] = "todo";
       await saveState();
     };
-
-    window.fulfillReward = async (redId) => {
-      state.redemptions = state.redemptions.filter(r => r.id !== redId);
-      await saveState();
-    };
-
+    window.fulfillReward = async (redId) => { state.redemptions = state.redemptions.filter(r => r.id !== redId); await saveState(); };
     window.addNewTask = async () => {
-      const icon = document.getElementById("new-task-icon").value;
-      const title = document.getElementById("new-task-title").value.trim();
-      const coins = Number(document.getElementById("new-task-coins").value) || 10;
-      const target = document.getElementById("new-task-target").value;
+      const icon = document.getElementById("new-task-icon").value, title = document.getElementById("new-task-title").value.trim();
+      const coins = Number(document.getElementById("new-task-coins").value) || 10, target = document.getElementById("new-task-target").value;
       if (!title) return alert("請輸入任務名稱");
       state.tasks.push({ id: "t" + Date.now(), icon, title, coins, target, status: { sister: "todo", brother: "todo" } });
-      document.getElementById("new-task-title").value = "";
-      await saveState();
+      document.getElementById("new-task-title").value = ""; await saveState();
     };
-
-    window.deleteTask = async (taskId) => {
-      if (!confirm("確定刪除此任務？")) return;
-      state.tasks = state.tasks.filter(t => t.id !== taskId);
-      await saveState();
-    };
-
-    window.resetDailyTasks = async () => {
-      if (!confirm("要將所有任務重置為「未完成」，迎接新的一天嗎？")) return;
-      state.tasks.forEach(t => { t.status = { sister: "todo", brother: "todo" }; });
-      await saveState();
-    };
-
+    window.deleteTask = async (id) => { if (confirm("確定刪除此任務？")) { state.tasks = state.tasks.filter(t => t.id !== id); await saveState(); } };
+    window.resetDailyTasks = async () => { if (confirm("重置所有任務為未完成？")) { state.tasks.forEach(t => { t.status = { sister: "todo", brother: "todo" }; }); await saveState(); } };
     window.decreaseHunger = async () => {
       try {
         state.kids.sister.hunger = Math.max(0, state.kids.sister.hunger - 30);
         state.kids.brother.hunger = Math.max(0, state.kids.brother.hunger - 30);
         await saveState();
-        alert(`已模擬經過半天！\n姊姊寵物飽食度：${state.kids.sister.hunger}%\n弟弟寵物飽食度：${state.kids.brother.hunger}%`);
-      } catch (e) {
-        alert("儲存失敗！請檢查 Firebase 規則設定：\n" + e.message);
-      }
+        alert(`已模擬經過半天！\n甜心兔飽食度：${state.kids.sister.hunger}%\n元氣虎飽食度：${state.kids.brother.hunger}%`);
+      } catch (e) { alert("儲存失敗！請檢查 Firebase 規則：\n" + e.message); }
     };
-
-    window.saveSettings = async () => {
-      state.discordWebhook = document.getElementById("webhook-input").value.trim();
-      await saveState();
-      alert("設定已儲存！");
+    window.bonusCoins = async () => {
+      try {
+        state.kids.sister.coins += 50; state.kids.brother.coins += 50;
+        await saveState(); alert("已發送 50 金幣給姊姊和弟弟！");
+      } catch (e) { alert("發送失敗：\n" + e.message); }
     };
+    window.saveSettings = async () => { state.discordWebhook = document.getElementById("webhook-input").value.trim(); await saveState(); alert("設定已儲存！"); };
 
     // ================= 路由與初始化 =================
     const role = new URLSearchParams(location.search).get("role");
-    if (role === "parent") {
-      document.getElementById("parent-view").classList.remove("hidden");
-    } else {
-      document.getElementById("kid-view").classList.remove("hidden");
-      if (role === "kid") document.getElementById("btn-goto-parent").classList.add("hidden");
-    }
+    if (role === "parent") document.getElementById("parent-view").classList.remove("hidden");
+    else { document.getElementById("kid-view").classList.remove("hidden"); if (role === "kid") document.getElementById("btn-goto-parent").classList.add("hidden"); }
 
     if (isFirebaseReady) {
-      onSnapshot(familyDocRef, (snap) => {
-        if (snap.exists()) { state = snap.data(); renderAll(); }
-        else { saveState(); }
-      });
+      onSnapshot(familyDocRef, (snap) => { if (snap.exists()) { state = snap.data(); renderAll(); } else saveState(); });
     } else {
-      const saved = localStorage.getItem("joon_home_state_v2");
+      const saved = localStorage.getItem("joon_home_state_v3");
       if (saved) state = JSON.parse(saved);
       renderAll();
     }
