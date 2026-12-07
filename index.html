@@ -18,17 +18,22 @@
     }
     body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
     #kid-view {
+      --font-scale: 1.5; /* 整體字體放大倍率：想再大可改 1.45 或 1.5 */
       font-family: "BpmfKids", -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       font-synthesis: none;
     }
-    @keyframes breathe { 0%, 100% { transform: translateY(0px) scaleY(1); } 50% { transform: translateY(-4px) scaleY(1.02); } }
-    @keyframes walkBody { 0%, 100% { transform: translateY(0px) rotate(-2deg); } 50% { transform: translateY(-9px) rotate(2deg); } }
-    @keyframes swingL { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
-    @keyframes swingR { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(-18deg); } }
-    @keyframes bouncePop { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-4deg); } 70% { transform: scale(0.94) rotate(4deg); } 100% { transform: scale(1); } }
-    @keyframes twinkle { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
-    @keyframes poopWiggle { 0%, 100% { transform: translate(-50%, -50%) rotate(-5deg) scale(1); } 50% { transform: translate(-50%, -54%) rotate(5deg) scale(1.08); } }
+    #kid-view .text-\[11px\] { font-size: calc(12px * var(--font-scale)) !important; line-height: 1.4 !important; }
+    #kid-view .text-xs       { font-size: calc(13px * var(--font-scale)) !important; line-height: 1.4 !important; }
+    #kid-view .text-sm       { font-size: calc(15px * var(--font-scale)) !important; line-height: 1.4 !important; }
+    #kid-view .text-base     { font-size: calc(17px * var(--font-scale)) !important; line-height: 1.4 !important; }
+    #kid-view .text-lg       { font-size: calc(19px * var(--font-scale)) !important; line-height: 1.4 !important; }
+    #kid-view #pet-speech    { top: -2.4rem; }
+    @media (min-width: 640px) {
+      #kid-view .sm\:text-sm   { font-size: calc(15px * var(--font-scale)) !important; line-height: 1.4 !important; }
+      #kid-view .sm\:text-base { font-size: calc(17px * var(--font-scale)) !important; line-height: 1.4 !important; }
+      #kid-view .sm\:text-lg   { font-size: calc(19px * var(--font-scale)) !important; line-height: 1.4 !important; }
+    }
     .pet-idle .pet-rig { animation: breathe 2.4s ease-in-out infinite; transform-origin: 70px 140px; }
     .pet-walking .pet-rig { animation: walkBody 0.42s ease-in-out infinite; transform-origin: 70px 140px; }
     .pet-walking .limb-l { animation: swingL 0.42s ease-in-out infinite; transform-origin: 55px 115px; }
