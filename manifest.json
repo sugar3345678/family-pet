@@ -1,0 +1,15 @@
+{
+  "name": "萌寵家事大冒險",
+  "short_name": "萌寵家事",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFFBEB",
+  "theme_color": "#F59E0B",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/616/616408.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

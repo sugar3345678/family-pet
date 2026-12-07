@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>萌寵家事大冒險</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="萌寵家事" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
+    @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+    @keyframes bouncePop { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-4deg); } 70% { transform: scale(0.95) rotate(4deg); } 100% { transform: scale(1); } }
+    .pet-float { animation: float 3s ease-in-out infinite; }
+    .pet-pop { animation: bouncePop 0.5s ease; }
+  </style>
+</head>
+<body class="bg-amber-50 min-h-screen text-slate-800 pb-10">
+
+  <!-- 頂部狀態列（未設定 Firebase 時提示） -->
+  <div id="demo-banner" class="hidden bg-rose-500 text-white text-center text-xs py-1.5 px-3 font-bold">
+    目前為本機測試模式（尚未填入 firebaseConfig，資料不會跨裝置同步）
+  </div>
+
+  <!-- ================= 小孩端介面 (iPad mini) ================= -->
+  <div id="kid-view" class="hidden max-w-3xl mx-auto p-4">
+    <!-- 頂部切換雙寶 -->
+    <div class="flex items-center justify-between gap-3 mb-4">
+      <div class="flex gap-2">
+        <button onclick="switchKid('sister')" id="btn-kid-sister" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl font-black text-lg shadow-sm border-2 transition-all">
+          <span class="text-2xl">👧</span> 姊姊
+        </button>
+        <button onclick="switchKid('brother')" id="btn-kid-brother" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl font-black text-lg shadow-sm border-2 transition-all">
+          <span class="text-2xl">👦</span> 弟弟
+        </button>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="bg-amber-400 text-amber-950 font-black px-4 py-2 rounded-2xl shadow-sm text-lg flex items-center gap-1.5">
+          🪙 <span id="kid-coins">0</span>
+        </div>
+        <!-- 僅在未指定 ?role=kid 時顯示家長入口，方便測試 -->
+        <button id="btn-goto-parent" onclick="openParentView()" class="bg-slate-200 text-slate-600 p-2.5 rounded-2xl text-sm font-bold">⚙️</button>
+      </div>
+    </div>
+
+    <!-- 寵物互動區 -->
+    <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-amber-100 mb-5 flex flex-col sm:flex-row items-center gap-5">
+      <div class="relative flex flex-col items-center">
+        <div id="pet-speech" class="bg-amber-100 text-amber-900 font-bold text-sm px-4 py-1.5 rounded-full mb-2 shadow-sm">點我跟我玩！</div>
+        <div id="pet-avatar" onclick="petInteract()" class="w-36 h-36 cursor-pointer pet-float flex items-center justify-center"></div>
+        <div class="mt-1 font-black text-lg text-slate-700">
+          <span id="pet-name">雲朵龍</span> <span class="bg-indigo-100 text-indigo-700 text-xs px-2 py-0.5 rounded-full">Lv.<span id="pet-level">1</span></span>
+        </div>
+      </div>
+
+      <div class="flex-1 w-full space-y-3">
+        <!-- 飽食度 -->
+        <div>
+          <div class="flex justify-between text-sm font-bold mb-1">
+            <span>🍗 飽食度</span><span id="pet-hunger-text">100%</span>
+          </div>
+          <div class="w-full bg-slate-100 h-4 rounded-full overflow-hidden">
+            <div id="pet-hunger-bar" class="bg-emerald-400 h-full transition-all duration-500" style="width: 100%"></div>
+          </div>
+        </div>
+        <!-- 經驗值 -->
+        <div>
+          <div class="flex justify-between text-sm font-bold mb-1">
+            <span>⭐ 升級經驗</span><span id="pet-exp-text">0 / 100</span>
+          </div>
+          <div class="w-full bg-slate-100 h-4 rounded-full overflow-hidden">
+            <div id="pet-exp-bar" class="bg-indigo-400 h-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+        <!-- 互動大按鈕 -->
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <button onclick="feedPet()" class="bg-orange-400 active:scale-95 text-white font-black py-3 rounded-2xl shadow-sm text-base transition">
+            🍖 餵飼料 (10🪙)
+          </button>
+          <button onclick="toggleKidTab()" id="btn-toggle-tab" class="bg-sky-500 active:scale-95 text-white font-black py-3 rounded-2xl shadow-sm text-base transition">
+            🎁 獎勵商店
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 任務清單區 (大圖示 2 欄卡片) -->
+    <div id="kid-tasks-section">
+      <h2 class="text-xl font-black text-slate-700 mb-3 flex items-center gap-2">📋 今天的任務 <span class="text-xs font-normal text-slate-500">(點卡片會唸給你聽喔)</span></h2>
+      <div id="kid-task-grid" class="grid grid-cols-2 gap-4"></div>
+    </div>
+
+    <!-- 獎勵商店區 -->
+    <div id="kid-shop-section" class="hidden">
+      <h2 class="text-xl font-black text-slate-700 mb-3">🎁 獎勵商店</h2>
+      <div id="kid-shop-grid" class="grid grid-cols-2 gap-4"></div>
+    </div>
+  </div>
+
+  <!-- ================= 家長端介面 (Android 手機) ================= -->
+  <div id="parent-view" class="hidden max-w-lg mx-auto p-4">
+    <!-- PIN 碼鎖定畫面 -->
+    <div id="parent-lock" class="bg-white rounded-3xl p-6 shadow-md text-center mt-10">
+      <div class="text-4xl mb-2">🔐</div>
+      <h2 class="text-xl font-black mb-1">家長審核後台</h2>
+      <p class="text-xs text-slate-400 mb-4">預設密碼：1234</p>
+      <input id="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="輸入 4 位數密碼" class="w-48 text-center text-2xl tracking-widest font-black border-2 border-slate-200 rounded-2xl py-2.5 mb-4 focus:outline-none focus:border-amber-400" />
+      <div class="flex justify-center gap-3">
+        <button onclick="verifyPin()" class="bg-amber-500 text-white font-black px-8 py-2.5 rounded-2xl shadow">進入後台</button>
+      </div>
+    </div>
+
+    <!-- 家長主控台 -->
+    <div id="parent-dashboard" class="hidden space-y-5">
+      <div class="flex items-center justify-between bg-slate-800 text-white p-4 rounded-3xl shadow">
+        <div>
+          <h1 class="font-black text-lg">👨‍👩‍👧‍👦 家長審核中心</h1>
+          <p class="text-xs text-slate-300" id="sync-status">雲端即時連線中</p>
+        </div>
+        <button onclick="resetDailyTasks()" class="bg-amber-500 text-slate-950 font-black text-xs px-3 py-2 rounded-xl">🔄 重置今日任務</button>
+      </div>
+
+      <!-- 1. 待審核清單 -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+        <h2 class="font-black text-base mb-3 flex items-center justify-between">
+          <span>🔔 待審核任務與兌換</span>
+          <span id="pending-count" class="bg-rose-500 text-white text-xs px-2.5 py-0.5 rounded-full">0</span>
+        </h2>
+        <div id="parent-pending-list" class="space-y-3"></div>
+      </div>
+
+      <!-- 2. 發佈新任務 -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+        <h2 class="font-black text-base mb-3">➕ 發佈新任務</h2>
+        <div class="space-y-3">
+          <div class="flex gap-2">
+            <select id="new-task-icon" class="border-2 border-slate-200 rounded-xl px-2 py-2 text-xl bg-slate-50">
+              <option value="🧸">🧸</option><option value="🪥">🪥</option><option value="🍽️">🍽️</option>
+              <option value="👟">👟</option><option value="📚">📚</option><option value="🛁">🛁</option>
+              <option value="🛏️">🛏️</option><option value="🧹">🧹</option><option value="🎹">🎹</option>
+            </select>
+            <input id="new-task-title" type="text" placeholder="任務名稱 (例如：收好積木)" class="flex-1 border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="new-task-coins" type="number" value="15" min="5" step="5" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold" placeholder="獎勵金幣" />
+            <select id="new-task-target" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold bg-slate-50">
+              <option value="both">👧👦 姊弟都要做</option>
+              <option value="sister">👧 只給姊姊</option>
+              <option value="brother">👦 只給弟弟</option>
+            </select>
+          </div>
+          <button onclick="addNewTask()" class="w-full bg-emerald-500 text-white font-black py-2.5 rounded-xl shadow-sm">發佈任務</button>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100">
+          <h3 class="text-xs font-bold text-slate-400 mb-2">目前任務清單（點擊刪除）</h3>
+          <div id="parent-all-tasks" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- 3. 系統設定 (Webhook / 密碼 / 飢餓度測試) -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+        <h2 class="font-black text-base">⚙️ 通知與設定</h2>
+        <div>
+          <label class="text-xs font-bold text-slate-500 block mb-1">Discord Webhook 網址（小孩完成任務即時通知手機，選填）</label>
+          <div class="flex gap-2">
+            <input id="webhook-input" type="url" placeholder="https://discord.com/api/webhooks/..." class="flex-1 border-2 border-slate-200 rounded-xl px-3 py-1.5 text-xs" />
+            <button onclick="saveSettings()" class="bg-slate-800 text-white text-xs font-bold px-4 rounded-xl">儲存</button>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button onclick="decreaseHunger()" class="flex-1 bg-orange-100 text-orange-700 font-bold text-xs py-2 rounded-xl">⏳ 模擬經過半天 (扣飽食度)</button>
+          <button onclick="location.href='?role=kid'" class="flex-1 bg-sky-100 text-sky-700 font-bold text-xs py-2 rounded-xl">👀 切換小孩畫面</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 核心程式與 Firebase 同步 ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =====================================================================
+    // 【重要】請將步驟二取得的 Firebase 設定貼在這裡！
+    // =====================================================================
+	const firebaseConfig = {
+		apiKey: "AIzaSyCc4hebr1OC59CfdMq4Pf7kFBCv4IDyir8",
+		authDomain: "family-pet-98c45.firebaseapp.com",
+		projectId: "family-pet-98c45",
+		storageBucket: "family-pet-98c45.firebasestorage.app",
+		messagingSenderId: "845768701053",
+		appId: "1:845768701053:web:42c7b8d35d7388b15c6d14",
+		measurementId: "G-GT78550ZJV"
+	};
+
+    const isFirebaseReady = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
+    let db = null, familyDocRef = null;
+
+    if (isFirebaseReady) {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      familyDocRef = doc(db, "families", "my_home_v1");
+    } else {
+      document.getElementById("demo-banner").classList.remove("hidden");
+    }
+
+    // 預設資料結構
+    const defaultData = {
+      pin: "1234",
+      discordWebhook: "",
+      kids: {
+        sister: { name: "姊姊", petName: "雲朵龍", petType: "dragon", coins: 30, level: 1, exp: 20, hunger: 85 },
+        brother: { name: "弟弟", petName: "星光狐", petType: "fox", coins: 30, level: 1, exp: 10, hunger: 80 }
+      },
+      tasks: [
+        { id: "t1", icon: "🧸", title: "把玩具收好", coins: 15, target: "both", status: { sister: "todo", brother: "todo" } },
+        { id: "t2", icon: "🪥", title: "自己刷牙洗臉", coins: 10, target: "both", status: { sister: "todo", brother: "todo" } },
+        { id: "t3", icon: "🍽️", title: "乖乖吃完飯", coins: 15, target: "both", status: { sister: "todo", brother: "todo" } },
+        { id: "t4", icon: "👟", title: "鞋子放整齊", coins: 10, target: "both", status: { sister: "todo", brother: "todo" } },
+        { id: "t5", icon: "📚", title: "看故事書10分鐘", coins: 20, target: "sister", status: { sister: "todo", brother: "todo" } }
+      ],
+      shop: [
+        { id: "s1", icon: "📺", title: "看卡通15分鐘", coins: 40 },
+        { id: "s2", icon: "🍦", title: "選一個小點心", coins: 50 },
+        { id: "s3", icon: "🛝", title: "去公園玩溜滑梯", coins: 60 },
+        { id: "s4", icon: "🎲", title: "跟爸爸玩桌遊", coins: 45 }
+      ],
+      redemptions: [] // { id, kidId, title, icon, time }
+    };
+
+    let state = JSON.parse(JSON.stringify(defaultData));
+    let currentKid = "sister";
+    let showShop = false;
+    let lastCoins = { sister: 30, brother: 30 };
+
+    // 語音朗讀 (專為 4 歲與 6 歲設計)
+    window.speak = (text) => {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "zh-TW";
+      utter.rate = 0.95;
+      utter.pitch = 1.1;
+      window.speechSynthesis.speak(utter);
+    };
+
+    // 簡易音效
+    const playTone = (freq = 523, duration = 0.15) => {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine"; osc.frequency.value = freq;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    };
+
+    // 儲存資料至 Firebase 或 localStorage
+    async function saveState() {
+      if (isFirebaseReady) {
+        await setDoc(familyDocRef, state);
+      } else {
+        localStorage.setItem("joon_home_state", JSON.stringify(state));
+        renderAll();
+      }
+    }
+
+    // 發送 Discord 通知
+    async function sendDiscord(msg) {
+      if (!state.discordWebhook) return;
+      try {
+        await fetch(state.discordWebhook, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: msg })
+        });
+      } catch (e) { console.error("Webhook 失敗", e); }
+    }
+
+    // 繪製可愛 SVG 寵物
+    function getPetSVG(type, hunger) {
+      const isHungry = hunger < 40;
+      const color = type === "dragon" ? "#38BDF8" : "#FB923C";
+      const belly = type === "dragon" ? "#E0F2FE" : "#FFEDD5";
+      const mouth = isHungry ? "M 42 66 Q 50 58 58 66" : "M 42 62 Q 50 70 58 62";
+      return `
+        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+          <circle cx="50" cy="54" r="36" fill="${color}" />
+          <ellipse cx="50" cy="64" rx="22" ry="18" fill="${belly}" />
+          <circle cx="36" cy="46" r="5" fill="#1E293B" />
+          <circle cx="64" cy="46" r="5" fill="#1E293B" />
+          <circle cx="34" cy="44" r="2" fill="#FFF" />
+          <circle cx="62" cy="44" r="2" fill="#FFF" />
+          <circle cx="28" cy="54" r="5" fill="#FDA4AF" opacity="0.6" />
+          <circle cx="72" cy="54" r="5" fill="#FDA4AF" opacity="0.6" />
+          <path d="${mouth}" stroke="#1E293B" stroke-width="3.5" fill="none" stroke-linecap="round" />
+          ${type === "dragon"
+            ? '<polygon points="28,24 38,14 44,26" fill="#FACC15"/><polygon points="72,24 62,14 56,26" fill="#FACC15"/>'
+            : '<polygon points="22,34 26,10 42,24" fill="#EA580C"/><polygon points="78,34 74,10 58,24" fill="#EA580C"/>'}
+        </svg>`;
+    }
+
+    // ================= 畫面渲染 =================
+    function renderAll() {
+      renderKidView();
+      renderParentView();
+    }
+
+    function renderKidView() {
+      const kid = state.kids[currentKid];
+      // 檢查是否剛獲得金幣（家長剛核准），觸發慶祝特效！
+      if (kid.coins > lastCoins[currentKid]) {
+        confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+        playTone(659, 0.2);
+      }
+      lastCoins[currentKid] = kid.coins;
+
+      // 雙寶切換按鈕樣式
+      ["sister", "brother"].forEach(k => {
+        const el = document.getElementById(`btn-kid-${k}`);
+        if (k === currentKid) {
+          el.className = "flex items-center gap-2 px-4 py-2.5 rounded-2xl font-black text-lg shadow border-2 bg-amber-400 border-amber-500 text-amber-950 scale-105 transition-all";
+        } else {
+          el.className = "flex items-center gap-2 px-4 py-2.5 rounded-2xl font-black text-lg shadow-sm border-2 bg-white border-slate-200 text-slate-400 transition-all";
+        }
+      });
+
+      document.getElementById("kid-coins").textContent = kid.coins;
+      document.getElementById("pet-name").textContent = kid.petName;
+      document.getElementById("pet-level").textContent = kid.level;
+      document.getElementById("pet-hunger-text").textContent = `${kid.hunger}%`;
+      document.getElementById("pet-hunger-bar").style.width = `${kid.hunger}%`;
+      document.getElementById("pet-hunger-bar").className = `h-full transition-all duration-500 ${kid.hunger < 40 ? "bg-rose-400" : "bg-emerald-400"}`;
+      document.getElementById("pet-exp-text").textContent = `${kid.exp} / 100`;
+      document.getElementById("pet-exp-bar").style.width = `${kid.exp}%`;
+      document.getElementById("pet-avatar").innerHTML = getPetSVG(kid.petType, kid.hunger);
+      document.getElementById("pet-speech").textContent = kid.hunger < 40 ? "我肚子餓扁了，快餵我吃飯！" : "完成任務就可以賺金幣喔！";
+
+      // 任務卡片
+      const grid = document.getElementById("kid-task-grid");
+      grid.innerHTML = "";
+      state.tasks.filter(t => t.target === "both" || t.target === currentKid).forEach(t => {
+        const st = t.status[currentKid] || "todo";
+        let btnHtml = "";
+        if (st === "todo") {
+          btnHtml = `<button onclick="event.stopPropagation(); submitTask('${t.id}')" class="w-full bg-emerald-500 active:scale-95 text-white font-black py-3 rounded-2xl text-lg shadow-sm mt-3">✅ 我做完了！</button>`;
+        } else if (st === "pending") {
+          btnHtml = `<button disabled class="w-full bg-amber-200 text-amber-800 font-black py-3 rounded-2xl text-base mt-3">⏳ 等爸爸檢查中</button>`;
+        } else {
+          btnHtml = `<button disabled class="w-full bg-slate-100 text-slate-400 font-black py-3 rounded-2xl text-base mt-3">🎉 今天完成囉！</button>`;
+        }
+
+        grid.innerHTML += `
+          <div onclick="speak('${t.title}，完成可以得到 ${t.coins} 個金幣喔！')" class="bg-white rounded-3xl p-4 shadow-sm border-2 ${st === "done" ? "border-slate-100 opacity-70" : "border-amber-100"} flex flex-col items-center text-center cursor-pointer active:bg-amber-50">
+            <div class="w-full flex justify-between items-center mb-1">
+              <span class="bg-amber-100 text-amber-800 font-black text-xs px-2.5 py-1 rounded-full">+${t.coins} 🪙</span>
+              <span class="text-xl">🔊</span>
+            </div>
+            <div class="text-6xl my-2">${t.icon}</div>
+            <div class="font-black text-lg text-slate-800 leading-tight">${t.title}</div>
+            ${btnHtml}
+          </div>`;
+      });
+
+      // 獎勵商店
+      const shopGrid = document.getElementById("kid-shop-grid");
+      shopGrid.innerHTML = "";
+      state.shop.forEach(item => {
+        const canAfford = kid.coins >= item.coins;
+        shopGrid.innerHTML += `
+          <div onclick="speak('${item.title}，需要 ${item.coins} 個金幣')" class="bg-white rounded-3xl p-4 shadow-sm border-2 border-sky-100 flex flex-col items-center text-center cursor-pointer">
+            <div class="text-5xl my-2">${item.icon}</div>
+            <div class="font-black text-lg text-slate-800">${item.title}</div>
+            <button onclick="event.stopPropagation(); buyReward('${item.id}')" ${canAfford ? "" : "disabled"} class="w-full mt-3 py-2.5 rounded-2xl font-black text-base ${canAfford ? "bg-sky-500 text-white active:scale-95" : "bg-slate-100 text-slate-400"}">
+              ${item.coins} 🪙 兌換
+            </button>
+          </div>`;
+      });
+    }
+
+    function renderParentView() {
+      const pendingList = document.getElementById("parent-pending-list");
+      pendingList.innerHTML = "";
+      let count = 0;
+
+      // 待審核任務
+      state.tasks.forEach(t => {
+        ["sister", "brother"].forEach(kidId => {
+          if (t.status[kidId] === "pending") {
+            count++;
+            const kidName = state.kids[kidId].name;
+            pendingList.innerHTML += `
+              <div class="flex items-center justify-between bg-amber-50 p-3 rounded-2xl border border-amber-200">
+                <div class="flex items-center gap-3">
+                  <span class="text-3xl">${t.icon}</span>
+                  <div>
+                    <div class="font-black text-sm"><span class="text-amber-700">${kidName}</span> 完成了【${t.title}】</div>
+                    <div class="text-xs text-slate-500">獎勵 +${t.coins} 金幣</div>
+                  </div>
+                </div>
+                <div class="flex gap-1.5">
+                  <button onclick="approveTask('${t.id}', '${kidId}', true)" class="bg-emerald-500 text-white font-black px-3 py-2 rounded-xl text-xs">核准 ✅</button>
+                  <button onclick="approveTask('${t.id}', '${kidId}', false)" class="bg-rose-100 text-rose-600 font-black px-2.5 py-2 rounded-xl text-xs">退回</button>
+                </div>
+              </div>`;
+          }
+        });
+      });
+
+      // 待核銷獎勵
+      (state.redemptions || []).forEach(r => {
+        count++;
+        pendingList.innerHTML += `
+          <div class="flex items-center justify-between bg-sky-50 p-3 rounded-2xl border border-sky-200">
+            <div class="flex items-center gap-3">
+              <span class="text-3xl">${r.icon}</span>
+              <div>
+                <div class="font-black text-sm"><span class="text-sky-700">${state.kids[r.kidId].name}</span> 兌換了【${r.title}】</div>
+                <div class="text-xs text-slate-500">實體獎勵待兌現</div>
+              </div>
+            </div>
+            <button onclick="fulfillReward('${r.id}')" class="bg-sky-500 text-white font-black px-3 py-2 rounded-xl text-xs">已給獎勵 👌</button>
+          </div>`;
+      });
+
+      document.getElementById("pending-count").textContent = count;
+      if (count === 0) pendingList.innerHTML = `<p class="text-center text-slate-400 text-sm py-3">目前沒有待審核項目 ☕</p>`;
+
+      // 任務管理標籤
+      const allTasks = document.getElementById("parent-all-tasks");
+      allTasks.innerHTML = state.tasks.map(t => `
+        <button onclick="deleteTask('${t.id}')" class="bg-slate-100 hover:bg-rose-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-full">
+          ${t.icon} ${t.title} (${t.coins}🪙) ✕
+        </button>`).join("");
+
+      document.getElementById("webhook-input").value = state.discordWebhook || "";
+    }
+
+    // ================= 互動功能 =================
+    window.switchKid = (k) => { currentKid = k; speak(`現在是${state.kids[k].name}的寵物`); renderKidView(); };
+
+    window.toggleKidTab = () => {
+      showShop = !showShop;
+      document.getElementById("kid-tasks-section").classList.toggle("hidden", showShop);
+      document.getElementById("kid-shop-section").classList.toggle("hidden", !showShop);
+      document.getElementById("btn-toggle-tab").textContent = showShop ? "📋 回任務清單" : "🎁 獎勵商店";
+    };
+
+    window.petInteract = () => {
+      const el = document.getElementById("pet-avatar");
+      el.classList.remove("pet-pop"); void el.offsetWidth; el.classList.add("pet-pop");
+      playTone(587, 0.12);
+      const msgs = ["好癢喔哈哈！", "最喜歡跟你一起做家事了！", "加油加油，你最棒！"];
+      const msg = msgs[Math.floor(Math.random() * msgs.length)];
+      document.getElementById("pet-speech").textContent = msg;
+      speak(msg);
+    };
+
+    window.feedPet = async () => {
+      const kid = state.kids[currentKid];
+      if (kid.coins < 10) { speak("金幣不夠喔，快去做任務賺金幣吧！"); return; }
+      kid.coins -= 10;
+      kid.hunger = Math.min(100, kid.hunger + 25);
+      kid.exp += 20;
+      if (kid.exp >= 100) {
+        kid.level++; kid.exp -= 100;
+        confetti({ particleCount: 90, spread: 70 });
+        speak(`哇！${kid.petName}升級到第 ${kid.level} 級了！`);
+      } else {
+        speak("好好吃喔！謝謝你！");
+      }
+      playTone(660, 0.15);
+      await saveState();
+    };
+
+    window.submitTask = async (taskId) => {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.status[currentKid] = "pending";
+      playTone(523, 0.15);
+      speak(`好棒喔！已經通知爸爸來檢查${task.title}囉！`);
+      await saveState();
+      sendDiscord(`🔔 **${state.kids[currentKid].name}** 完成了任務【${task.icon} ${task.title}】，快打開手機審核！`);
+    };
+
+    window.buyReward = async (shopId) => {
+      const item = state.shop.find(s => s.id === shopId);
+      const kid = state.kids[currentKid];
+      if (!item || kid.coins < item.coins) return;
+      kid.coins -= item.coins;
+      if (!state.redemptions) state.redemptions = [];
+      state.redemptions.push({ id: "r" + Date.now(), kidId: currentKid, title: item.title, icon: item.icon });
+      confetti({ particleCount: 60, spread: 50 });
+      speak(`兌換成功！已經告訴爸爸你要${item.title}囉！`);
+      await saveState();
+      sendDiscord(`🎁 **${kid.name}** 花了 ${item.coins} 金幣兌換了【${item.icon} ${item.title}】！`);
+    };
+
+    // ================= 家長操作 =================
+    window.openParentView = () => {
+      document.getElementById("kid-view").classList.add("hidden");
+      document.getElementById("parent-view").classList.remove("hidden");
+    };
+
+    window.verifyPin = () => {
+      const input = document.getElementById("pin-input").value;
+      if (input === state.pin) {
+        document.getElementById("parent-lock").classList.add("hidden");
+        document.getElementById("parent-dashboard").classList.remove("hidden");
+      } else {
+        alert("密碼錯誤！");
+      }
+    };
+
+    window.approveTask = async (taskId, kidId, isApproved) => {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      if (isApproved) {
+        task.status[kidId] = "done";
+        state.kids[kidId].coins += Number(task.coins);
+        state.kids[kidId].exp += 15;
+        if (state.kids[kidId].exp >= 100) { state.kids[kidId].level++; state.kids[kidId].exp -= 100; }
+      } else {
+        task.status[kidId] = "todo";
+      }
+      await saveState();
+    };
+
+    window.fulfillReward = async (redId) => {
+      state.redemptions = state.redemptions.filter(r => r.id !== redId);
+      await saveState();
+    };
+
+    window.addNewTask = async () => {
+      const icon = document.getElementById("new-task-icon").value;
+      const title = document.getElementById("new-task-title").value.trim();
+      const coins = Number(document.getElementById("new-task-coins").value) || 10;
+      const target = document.getElementById("new-task-target").value;
+      if (!title) return alert("請輸入任務名稱");
+      state.tasks.push({ id: "t" + Date.now(), icon, title, coins, target, status: { sister: "todo", brother: "todo" } });
+      document.getElementById("new-task-title").value = "";
+      await saveState();
+    };
+
+    window.deleteTask = async (taskId) => {
+      if (!confirm("確定刪除此任務？")) return;
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+      await saveState();
+    };
+
+    window.resetDailyTasks = async () => {
+      if (!confirm("要將所有任務重置為「未完成」，迎接新的一天嗎？")) return;
+      state.tasks.forEach(t => { t.status = { sister: "todo", brother: "todo" }; });
+      await saveState();
+    };
+
+    window.decreaseHunger = async () => {
+      state.kids.sister.hunger = Math.max(0, state.kids.sister.hunger - 30);
+      state.kids.brother.hunger = Math.max(0, state.kids.brother.hunger - 30);
+      await saveState();
+    };
+
+    window.saveSettings = async () => {
+      state.discordWebhook = document.getElementById("webhook-input").value.trim();
+      await saveState();
+      alert("設定已儲存！");
+    };
+
+    // ================= 路由與初始化 =================
+    const role = new URLSearchParams(location.search).get("role");
+    if (role === "parent") {
+      document.getElementById("parent-view").classList.remove("hidden");
+    } else {
+      document.getElementById("kid-view").classList.remove("hidden");
+      if (role === "kid") document.getElementById("btn-goto-parent").classList.add("hidden");
+    }
+
+    if (isFirebaseReady) {
+      onSnapshot(familyDocRef, (snap) => {
+        if (snap.exists()) {
+          state = snap.data();
+          renderAll();
+        } else {
+          saveState(); // 首次自動寫入預設資料
+        }
+      });
+    } else {
+      const saved = localStorage.getItem("joon_home_state");
+      if (saved) state = JSON.parse(saved);
+      renderAll();
+    }
+  </script>
+</body>
+</html>
