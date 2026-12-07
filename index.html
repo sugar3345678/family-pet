@@ -345,21 +345,21 @@
 
   <!-- ================= 核心程式與 Firebase 同步 (沿用 config.js) ================= -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import { firebaseConfig } from "./config.js";
+    import { initializeFirestore, doc, setDoc, onSnapshot, getDocFromServer } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig } from "./config.js";
 
-    const PARENT_UNLOCK_KEY = "family_pet_parent_unlocked_v1";
-    const isFirebaseReady = Boolean(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId);
-    let db = null, familyDocRef = null;
+const PARENT_UNLOCK_KEY = "family_pet_parent_unlocked_v1";
+const isFirebaseReady = Boolean(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId);
+let db = null, familyDocRef = null;
 
-    if (isFirebaseReady) {
-      const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-      familyDocRef = doc(db, "families", "my_home_v1");
-    } else {
-      document.getElementById("demo-banner").classList.remove("hidden");
-    }
+if (isFirebaseReady) {
+  const app = initializeApp(firebaseConfig);
+  // 強制改用 Long Polling，避開 iOS Safari / PWA 的 WebChannel 卡死問題
+  db = initializeFirestore(app, { experimentalForceLongPolling: true });
+  familyDocRef = doc(db, "families", "my_home_v1");
+} else {
+  document.getElementById("demo-banner").classList.remove("hidden");
+}
 
     // 取得當地今天日期 YYYY-MM-DD (用來控制一天自動大一次便)
     function getTodayStr() {
@@ -1273,13 +1273,31 @@
       document.getElementById("kid-view").classList.remove("hidden");
     }
 
-    if (isFirebaseReady) {
+  if (isFirebaseReady) {
       onSnapshot(familyDocRef, (snap) => { if (snap.exists()) { state = snap.data(); renderAll(true); } else saveState(); });
     } else {
       const saved = localStorage.getItem("joon_home_state_v8");
       if (saved) state = JSON.parse(saved);
       renderAll(true);
     }
+
+    window.forceSync = async (manual = false) => {
+      if (!isFirebaseReady || !familyDocRef) return;
+      try {
+        const snap = await getDocFromServer(familyDocRef);
+        if (snap.exists()) {
+          state = snap.data();
+          renderAll(false);
+          if (manual) playTone(523, 0.08);
+        }
+      } catch (e) {}
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") window.forceSync(false);
+    });
+    window.addEventListener("focus", () => window.forceSync(false));
+    window.addEventListener("online", () => window.forceSync(false));
   </script>
 </body>
 </html>
