@@ -983,7 +983,7 @@
     // ================= 10 秒全家具互動引擎 =================
     function getInteractionPetLayout(f, pos, roomScale) {
       const s = roomScale || 0.8;
-      iif (f.svg === "pink_bed" || f.svg === "race_bed") {
+      if (f.svg === "pink_bed" || f.svg === "race_bed") {
         // flipX 維持 1，把 scaleX(-1) 放最後，避免父層翻轉把位移與旋轉方向反過來
         return {
           pose: "pet-sleeping",
