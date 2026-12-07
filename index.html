@@ -18,7 +18,7 @@
     }
     body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
     #kid-view {
-      --font-scale: 2; /* 整體字體放大倍率：想再大可改 1.45 或 1.5 */
+      --font-scale: 1.35;
       font-family: "BpmfKids", -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
       letter-spacing: 0.08em;
       font-synthesis: none;
@@ -34,6 +34,14 @@
       #kid-view .sm\:text-base { font-size: calc(17px * var(--font-scale)) !important; line-height: 1.4 !important; }
       #kid-view .sm\:text-lg   { font-size: calc(19px * var(--font-scale)) !important; line-height: 1.4 !important; }
     }
+    @keyframes breathe { 0%, 100% { transform: translateY(0px) scaleY(1); } 50% { transform: translateY(-4px) scaleY(1.02); } }
+    @keyframes walkBody { 0%, 100% { transform: translateY(0px) rotate(-2deg); } 50% { transform: translateY(-9px) rotate(2deg); } }
+    @keyframes swingL { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
+    @keyframes swingR { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(-18deg); } }
+    @keyframes bouncePop { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-4deg); } 70% { transform: scale(0.94) rotate(4deg); } 100% { transform: scale(1); } }
+    @keyframes twinkle { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
+    @keyframes poopWiggle { 0%, 100% { transform: translate(-50%, -50%) rotate(-5deg) scale(1); } 50% { transform: translate(-50%, -54%) rotate(5deg) scale(1.08); } }
+    @keyframes eatFloat { 0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); } 40% { opacity: 1; transform: translate(-50%, -26px) scale(1.3); } 100% { opacity: 0; transform: translate(-50%, -54px) scale(1); } }
     .pet-idle .pet-rig { animation: breathe 2.4s ease-in-out infinite; transform-origin: 70px 140px; }
     .pet-walking .pet-rig { animation: walkBody 0.42s ease-in-out infinite; transform-origin: 70px 140px; }
     .pet-walking .limb-l { animation: swingL 0.42s ease-in-out infinite; transform-origin: 55px 115px; }
@@ -43,6 +51,7 @@
     .pet-pop { animation: bouncePop 0.5s ease; }
     .sparkle-anim { animation: twinkle 1.8s ease-in-out infinite; transform-origin: center; }
     .poop-anim { animation: poopWiggle 1.6s ease-in-out infinite; }
+    .eat-fx-anim { animation: eatFloat 1.1s ease-out forwards; }
     #pet-mover { transition: left 2.2s ease-in-out, top 2.2s ease-in-out; }
     .wood-floor {
       background-color: #D99B52;
@@ -73,7 +82,7 @@
         </button>
       </div>
       <div class="flex items-center gap-2">
-        <div class="bg-amber-400 text-amber-950 font-black px-4 py-2 rounded-2xl shadow-sm text-lg flex items-center gap-1">
+        <div onclick="forceSync(true)" class="bg-amber-400 text-amber-950 font-black px-4 py-2 rounded-2xl shadow-sm text-lg flex items-center gap-1 cursor-pointer active:scale-95 transition">
           🪙 <span id="kid-coins">0</span>
         </div>
       </div>
@@ -110,7 +119,7 @@
         </div>
         <div id="room-furniture-layer" class="absolute inset-0 pointer-events-none z-10"></div>
 
-        <!-- 每日大便互動圖層 (點一下免費清理) -->
+        <!-- 每日大便互動圖層 -->
         <div id="room-poop" onclick="event.stopPropagation(); cleanPoop()" class="hidden absolute z-30 cursor-pointer poop-anim flex flex-col items-center">
           <div class="bg-amber-800 text-white text-[11px] font-black px-2 py-0.5 rounded-full shadow mb-0.5 whitespace-nowrap">點我清理 🧹</div>
           <div class="text-5xl drop-shadow-md leading-none">💩</div>
@@ -118,6 +127,7 @@
 
         <!-- 放大版可自由走動寵物 -->
         <div id="pet-mover" class="absolute z-20 -translate-x-1/2 -translate-y-1/2" style="left: 50%; top: 70%;">
+          <div id="pet-eat-fx" class="hidden absolute -top-2 left-1/2 text-5xl pointer-events-none z-30 drop-shadow-md"></div>
           <div id="pet-speech" class="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap bg-white/95 text-amber-900 font-bold text-xs px-3 py-1 rounded-full shadow border border-amber-200 pointer-events-none">
             點地板叫我走過去！
           </div>
@@ -150,8 +160,8 @@
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2">
-          <button onclick="feedPet()" class="bg-orange-400 active:scale-95 text-white font-black py-2.5 rounded-2xl shadow-sm text-xs sm:text-sm transition">
-            🍖 餵食 (10🪙)
+          <button onclick="openFoodMenu()" class="bg-orange-400 active:scale-95 text-white font-black py-2.5 rounded-2xl shadow-sm text-xs sm:text-sm transition">
+            🍽️ 餵牠吃飯
           </button>
           <button onclick="cleanPoop()" id="btn-clean-poop" class="bg-slate-100 text-slate-400 font-black py-2.5 rounded-2xl shadow-sm text-xs sm:text-sm transition">
             ✨ 房間乾淨
@@ -208,6 +218,21 @@
 
     <div id="kid-shop-section" class="hidden">
       <div id="kid-shop-grid" class="grid grid-cols-2 gap-3 sm:gap-4"></div>
+    </div>
+
+    <!-- 萌寵美食點餐單彈窗 (放於 kid-view 內自動繼承注音大字體) -->
+    <div id="food-modal" onclick="closeFoodMenu()" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3">
+      <div onclick="event.stopPropagation()" class="bg-amber-50 w-full max-w-2xl max-h-[88vh] rounded-3xl shadow-2xl border-4 border-amber-300 flex flex-col overflow-hidden">
+        <div class="bg-gradient-to-r from-orange-400 to-amber-400 px-4 py-3 flex items-center justify-between text-white">
+          <div class="font-black text-lg">🍽️ 萌寵美食餐廳</div>
+          <button onclick="closeFoodMenu()" class="bg-white/25 hover:bg-white/40 text-white font-black px-3 py-1 rounded-xl text-sm">✕ 關閉</button>
+        </div>
+        <div class="bg-white px-4 py-2 border-b border-amber-100 flex items-center justify-between text-sm font-black">
+          <span class="text-amber-700">🪙 金幣：<span id="modal-coins">0</span></span>
+          <span class="text-emerald-600">🍗 飽食度：<span id="modal-hunger">0%</span></span>
+        </div>
+        <div id="food-menu-grid" class="p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 overflow-y-auto"></div>
+      </div>
     </div>
   </div>
 
@@ -345,23 +370,34 @@
 
   <!-- ================= 核心程式與 Firebase 同步 (沿用 config.js) ================= -->
   <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { initializeFirestore, doc, setDoc, onSnapshot, getDocFromServer } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./config.js";
+    import { firebaseConfig } from "./config.js";
 
-const PARENT_UNLOCK_KEY = "family_pet_parent_unlocked_v1";
-const isFirebaseReady = Boolean(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId);
-let db = null, familyDocRef = null;
+    const PARENT_UNLOCK_KEY = "family_pet_parent_unlocked_v1";
+    const isFirebaseReady = Boolean(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId);
+    let db = null, familyDocRef = null;
 
-if (isFirebaseReady) {
-  const app = initializeApp(firebaseConfig);
-  // 強制改用 Long Polling，避開 iOS Safari / PWA 的 WebChannel 卡死問題
-  db = initializeFirestore(app, { experimentalForceLongPolling: true });
-  familyDocRef = doc(db, "families", "my_home_v1");
-} else {
-  document.getElementById("demo-banner").classList.remove("hidden");
-}
+    if (isFirebaseReady) {
+      const app = initializeApp(firebaseConfig);
+      db = initializeFirestore(app, { experimentalForceLongPolling: true });
+      familyDocRef = doc(db, "families", "my_home_v1");
+    } else {
+      document.getElementById("demo-banner").classList.remove("hidden");
+    }
 
-    // 取得當地今天日期 YYYY-MM-DD (用來控制一天自動大一次便)
+    // ================= 美食餐廳菜單 =================
+    const FOOD_CATALOG = [
+      { id: "candy",  name: "甜甜糖果",   icon: "🍬", cost: 5,  hunger: 10,  exp: 8,  desc: "甜甜小零嘴" },
+      { id: "cookie", name: "香脆餅乾",   icon: "🍪", cost: 8,  hunger: 18,  exp: 12, desc: "咔滋咔滋" },
+      { id: "feed",   name: "營養飼料",   icon: "🍖", cost: 10, hunger: 25,  exp: 15, desc: "經典好味道" },
+      { id: "bread",  name: "鬆軟麵包",   icon: "🍞", cost: 12, hunger: 32,  exp: 18, desc: "剛出爐好香" },
+      { id: "migao",  name: "古早味米糕", icon: "🍚", cost: 18, hunger: 50,  exp: 28, desc: "香噴噴好飽" },
+      { id: "sushi",  name: "豪華壽司",   icon: "🍣", cost: 25, hunger: 70,  exp: 42, desc: "超新鮮大餐" },
+      { id: "ramen",  name: "特濃拉麵",   icon: "🍜", cost: 30, hunger: 90,  exp: 52, desc: "熱騰騰超滿足" },
+      { id: "feast",  name: "滿漢大餐",   icon: "🍱", cost: 35, hunger: 100, exp: 65, desc: "直接吃超飽" }
+    ];
+
     function getTodayStr() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -369,8 +405,8 @@ if (isFirebaseReady) {
 
     function randomPoopPos() {
       return {
-        x: Math.floor(Math.random() * 62) + 19, // 19% ~ 81%
-        y: Math.floor(Math.random() * 16) + 68  // 68% ~ 84% (地板區域)
+        x: Math.floor(Math.random() * 62) + 19,
+        y: Math.floor(Math.random() * 16) + 68
       };
     }
 
@@ -548,7 +584,7 @@ if (isFirebaseReady) {
         { id: "s1", icon: "📺", title: "看卡通15分鐘", coins: 40 },
         { id: "s2", icon: "🍦", title: "選一個小點心", coins: 50 },
         { id: "s3", icon: "🛝", title: "去公園玩溜滑梯", coins: 60 },
-        { id: "s4", icon: "🎲", title: "跟爸爸玩桌遊", coins: 45 }
+        { id: "s4", icon: "🎲", title: "跟爸媽玩桌遊", coins: 45 }
       ],
       redemptions: []
     };
@@ -561,7 +597,6 @@ if (isFirebaseReady) {
     let lastCoins = { sister: 80, brother: 80 };
     let petX = 50, petY = 70, walkTimer = null;
 
-    // 補齊欄位並檢查是否跨日該自動大便一次
     function normalizeStateAndCheckDailyPoop() {
       let needSync = false;
       const today = getTodayStr();
@@ -580,7 +615,6 @@ if (isFirebaseReady) {
         if (!kid.placedFurniture) kid.placedFurniture = [];
         if (!kid.poopPos) kid.poopPos = randomPoopPos();
 
-        // 一天自動大一次便：若上次大便日期不是今天，就大一次便
         if (kid.lastPoopDate !== today) {
           kid.lastPoopDate = today;
           kid.hasPoop = true;
@@ -614,7 +648,7 @@ if (isFirebaseReady) {
 
     async function saveState() {
       if (isFirebaseReady) await setDoc(familyDocRef, state);
-      else { localStorage.setItem("joon_home_state_v8", JSON.stringify(state)); renderAll(false); }
+      else { localStorage.setItem("joon_home_state_v9", JSON.stringify(state)); renderAll(false); }
     }
 
     async function sendDiscord(msg) {
@@ -641,7 +675,6 @@ if (isFirebaseReady) {
       movePetTo(Math.floor(Math.random() * 68) + 16, Math.floor(Math.random() * 20) + 60);
     }, 4800);
 
-    // 若平板整晚開著跨日，每分鐘自動檢查一次是否該大便
     setInterval(() => {
       if (normalizeStateAndCheckDailyPoop()) saveState();
     }, 60000);
@@ -800,11 +833,37 @@ if (isFirebaseReady) {
         </svg>`;
     }
 
+    // ================= 美食點餐單渲染 =================
+    function renderFoodModal() {
+      const kid = state.kids[currentKid];
+      document.getElementById("modal-coins").textContent = kid.coins;
+      document.getElementById("modal-hunger").textContent = `${kid.hunger}%`;
+      document.getElementById("food-menu-grid").innerHTML = FOOD_CATALOG.map(f => {
+        const canAfford = kid.coins >= f.cost;
+        const hungerLabel = f.hunger >= 100 ? "吃超飽" : `飽+${f.hunger}%`;
+        return `
+          <div onclick="speak('${f.name}，需要 ${f.cost} 個金幣，可以增加 ${f.hunger} 飽食度和 ${f.exp} 經驗值')" class="bg-white rounded-2xl p-3 shadow-sm border-2 ${canAfford ? "border-amber-200" : "border-slate-100 opacity-75"} flex flex-col items-center text-center cursor-pointer">
+            <div class="text-5xl my-1 leading-none">${f.icon}</div>
+            <div class="font-black text-sm text-slate-800 mt-1">${f.name}</div>
+            <div class="flex flex-wrap justify-center gap-1 mt-1">
+              <span class="bg-emerald-50 text-emerald-700 font-bold text-[11px] px-2 py-0.5 rounded-full">🍗${hungerLabel}</span>
+              <span class="bg-indigo-50 text-indigo-700 font-bold text-[11px] px-2 py-0.5 rounded-full">⭐+${f.exp}</span>
+            </div>
+            <button onclick="event.stopPropagation(); feedPetWith('${f.id}')" ${canAfford ? "" : "disabled"} class="w-full mt-2.5 py-2 rounded-xl font-black text-xs sm:text-sm transition ${canAfford ? "bg-orange-400 active:scale-95 text-white shadow-sm" : "bg-slate-100 text-slate-400"}">
+              ${f.cost} 🪙 餵牠吃
+            </button>
+          </div>`;
+      }).join("");
+    }
+
     // ================= 畫面渲染 =================
     function renderAll(allowSync = true) {
       const needSync = normalizeStateAndCheckDailyPoop();
       renderKidView();
       renderParentView();
+      if (!document.getElementById("food-modal").classList.contains("hidden")) {
+        renderFoodModal();
+      }
       if (allowSync && needSync) saveState();
     }
 
@@ -840,7 +899,6 @@ if (isFirebaseReady) {
       document.getElementById("stage-badge").textContent = evo.badge;
       document.getElementById("evo-hint").textContent = evo.nextLv ? `✨ 再升 ${evo.nextLv - kid.level} 級就會長大變身！` : "👑 已進化到最頂級傳說型態！";
 
-      // 每日大便顯示與免費清理按鈕
       const poopEl = document.getElementById("room-poop");
       const cleanBtn = document.getElementById("btn-clean-poop");
       if (kid.hasPoop) {
@@ -895,7 +953,7 @@ if (isFirebaseReady) {
         let btnHtml = st === "todo"
           ? `<button onclick="event.stopPropagation(); submitTask('${t.id}')" class="w-full bg-emerald-500 active:scale-95 text-white font-black py-3 rounded-2xl text-base shadow-sm mt-3">✅ 我做完了！</button>`
           : st === "pending"
-            ? `<button disabled class="w-full bg-amber-200 text-amber-800 font-black py-3 rounded-2xl text-sm mt-3">⏳ 等爸爸媽媽檢查</button>`
+            ? `<button disabled class="w-full bg-amber-200 text-amber-800 font-black py-3 rounded-2xl text-sm mt-3">⏳ 等爸媽檢查</button>`
             : `<button disabled class="w-full bg-slate-100 text-slate-400 font-black py-3 rounded-2xl text-sm mt-3">🎉 完成囉！</button>`;
 
         grid.innerHTML += `
@@ -1032,6 +1090,67 @@ if (isFirebaseReady) {
     window.setWardrobeMode = (m) => { wardrobeMode = m; renderKidView(); };
     window.setWardrobeSlot = (s) => { wardrobeSlot = s; renderKidView(); };
 
+    window.openFoodMenu = () => {
+      renderFoodModal();
+      document.getElementById("food-modal").classList.remove("hidden");
+      playTone(587, 0.1);
+      speak("想請寵物吃什麼好吃的呢？");
+    };
+
+    window.closeFoodMenu = () => {
+      document.getElementById("food-modal").classList.add("hidden");
+    };
+
+    window.feedPetWith = async (foodId) => {
+      const kid = state.kids[currentKid];
+      const food = FOOD_CATALOG.find(f => f.id === foodId);
+      if (!food) return;
+      if (kid.coins < food.cost) return speak("金幣不夠喔，快去做任務賺金幣吧！");
+
+      const oldStage = getEvolutionInfo(kid.petType, kid.level).stage;
+      kid.coins -= food.cost;
+      kid.hunger = Math.min(100, kid.hunger + food.hunger);
+      kid.exp += food.exp;
+
+      let leveledUp = false;
+      while (kid.exp >= getMaxExp(kid.level)) {
+        kid.exp -= getMaxExp(kid.level);
+        kid.level++;
+        leveledUp = true;
+      }
+
+      closeFoodMenu();
+
+      // 觸發寵物吃飯彈跳與食物飄浮動畫
+      const av = document.getElementById("pet-avatar");
+      av.classList.remove("pet-pop"); void av.offsetWidth; av.classList.add("pet-pop");
+      const fx = document.getElementById("pet-eat-fx");
+      fx.textContent = food.icon;
+      fx.classList.remove("hidden", "eat-fx-anim");
+      void fx.offsetWidth;
+      fx.classList.add("eat-fx-anim");
+      setTimeout(() => fx.classList.add("hidden"), 1150);
+
+      if (leveledUp) {
+        const newEvo = getEvolutionInfo(kid.petType, kid.level);
+        if (newEvo.stage > oldStage) {
+          confetti({ particleCount: 150, spread: 90 });
+          document.getElementById("pet-speech").textContent = `吃了${food.name}長大變身啦！✨`;
+          speak(`吃了${food.name}好開心！進化成${newEvo.title}了！`);
+        } else {
+          confetti({ particleCount: 90, spread: 70 });
+          document.getElementById("pet-speech").textContent = `${food.name}超好吃！升到 Lv.${kid.level} 啦！`;
+          speak(`哇！吃了${food.name}升級到第 ${kid.level} 級了！`);
+        }
+      } else {
+        document.getElementById("pet-speech").textContent = `${food.name}好好吃喔！謝謝你！${food.icon}`;
+        speak(`${food.name}好好吃喔！謝謝你！`);
+      }
+
+      playTone(660, 0.16);
+      await saveState();
+    };
+
     window.petInteract = () => {
       const el = document.getElementById("pet-avatar");
       el.classList.remove("pet-pop"); void el.offsetWidth; el.classList.add("pet-pop");
@@ -1039,12 +1158,11 @@ if (isFirebaseReady) {
       const kid = state.kids[currentKid];
       const msg = kid.hasPoop
         ? "哎呀！我大便了，快幫我清乾淨吧！"
-        : ["好癢喔哈哈！", "快餵我吃飯讓我長大變身！", "幫我去衣櫃換新衣服吧！", "這個房間好漂亮喔！"][Math.floor(Math.random() * 4)];
+        : ["好癢喔哈哈！", "我想吃壽司跟拉麵！", "幫我去衣櫃換新衣服吧！", "這個房間好漂亮喔！"][Math.floor(Math.random() * 4)];
       document.getElementById("pet-speech").textContent = msg;
       speak(msg);
     };
 
-    // 免費清理寵物大便 (不扣金幣，贈送 +5 照顧經驗值)
     window.cleanPoop = async () => {
       const kid = state.kids[currentKid];
       if (!kid.hasPoop) return;
@@ -1067,30 +1185,6 @@ if (isFirebaseReady) {
         speak("房間變香香了！謝謝你幫我清理大便，你好棒喔！");
       }
       await saveState();
-    };
-
-    window.feedPet = async () => {
-      const kid = state.kids[currentKid];
-      if (kid.coins < 10) return speak("金幣不夠喔，快去做任務賺金幣吧！");
-      const oldStage = getEvolutionInfo(kid.petType, kid.level).stage;
-      kid.coins -= 10; kid.hunger = Math.min(100, kid.hunger + 25); kid.exp += 15;
-      let leveledUp = false;
-      while (kid.exp >= getMaxExp(kid.level)) {
-        kid.exp -= getMaxExp(kid.level);
-        kid.level++;
-        leveledUp = true;
-      }
-      if (leveledUp) {
-        const newEvo = getEvolutionInfo(kid.petType, kid.level);
-        if (newEvo.stage > oldStage) {
-          confetti({ particleCount: 150, spread: 90 });
-          speak(`太棒了！進化成${newEvo.title}了！長大了好可愛！`);
-        } else {
-          confetti({ particleCount: 90, spread: 70 });
-          speak(`哇！升級到第 ${kid.level} 級了！`);
-        }
-      } else { speak("好好吃喔！謝謝你！"); }
-      playTone(660, 0.15); await saveState();
     };
 
     window.upgradeHouse = async () => {
@@ -1157,7 +1251,7 @@ if (isFirebaseReady) {
       kid.coins -= item.coins;
       if (!state.redemptions) state.redemptions = [];
       state.redemptions.push({ id: "r" + Date.now(), kidId: currentKid, title: item.title, icon: item.icon });
-      confetti({ particleCount: 60, spread: 50 }); speak(`兌換成功！已經告訴爸爸你要${item.title}囉！`);
+      confetti({ particleCount: 60, spread: 50 }); speak(`兌換成功！已經告訴爸爸媽媽你要${item.title}囉！`);
       await saveState(); sendDiscord(`🎁 **${kid.name}** 花了 ${item.coins} 金幣兌換了【${item.icon} ${item.title}】！`);
     };
 
@@ -1273,10 +1367,10 @@ if (isFirebaseReady) {
       document.getElementById("kid-view").classList.remove("hidden");
     }
 
-  if (isFirebaseReady) {
+    if (isFirebaseReady) {
       onSnapshot(familyDocRef, (snap) => { if (snap.exists()) { state = snap.data(); renderAll(true); } else saveState(); });
     } else {
-      const saved = localStorage.getItem("joon_home_state_v8");
+      const saved = localStorage.getItem("joon_home_state_v9");
       if (saved) state = JSON.parse(saved);
       renderAll(true);
     }
