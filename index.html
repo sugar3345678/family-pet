@@ -890,7 +890,7 @@
         let btnHtml = st === "todo"
           ? `<button onclick="event.stopPropagation(); submitTask('${t.id}')" class="w-full bg-emerald-500 active:scale-95 text-white font-black py-3 rounded-2xl text-base shadow-sm mt-3">✅ 我做完了！</button>`
           : st === "pending"
-            ? `<button disabled class="w-full bg-amber-200 text-amber-800 font-black py-3 rounded-2xl text-sm mt-3">⏳ 等爸爸檢查</button>`
+            ? `<button disabled class="w-full bg-amber-200 text-amber-800 font-black py-3 rounded-2xl text-sm mt-3">⏳ 等爸爸媽媽檢查</button>`
             : `<button disabled class="w-full bg-slate-100 text-slate-400 font-black py-3 rounded-2xl text-sm mt-3">🎉 完成囉！</button>`;
 
         grid.innerHTML += `
@@ -1141,7 +1141,7 @@
       const task = state.tasks.find(t => t.id === taskId);
       if (!task) return;
       task.status[currentKid] = "pending"; playTone(523, 0.15);
-      speak(`好棒喔！已經通知爸爸來檢查${task.title}囉！`); await saveState();
+      speak(`好棒喔！已經通知爸爸媽媽來檢查${task.title}囉！`); await saveState();
       sendDiscord(`🔔 **${state.kids[currentKid].name}** 完成了任務【${task.icon} ${task.title}】，快打開手機審核！`);
     };
 
