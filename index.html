@@ -34,6 +34,7 @@
       #kid-view .sm\:text-base { font-size: calc(17px * var(--font-scale)) !important; line-height: 1.4 !important; }
       #kid-view .sm\:text-lg   { font-size: calc(19px * var(--font-scale)) !important; line-height: 1.4 !important; }
     }
+
     @keyframes breathe { 0%, 100% { transform: translateY(0px) scaleY(1); } 50% { transform: translateY(-4px) scaleY(1.02); } }
     @keyframes walkBody { 0%, 100% { transform: translateY(0px) rotate(-2deg); } 50% { transform: translateY(-9px) rotate(2deg); } }
     @keyframes swingL { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
@@ -42,17 +43,41 @@
     @keyframes twinkle { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
     @keyframes poopWiggle { 0%, 100% { transform: translate(-50%, -50%) rotate(-5deg) scale(1); } 50% { transform: translate(-50%, -54%) rotate(5deg) scale(1.08); } }
     @keyframes eatFloat { 0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); } 40% { opacity: 1; transform: translate(-50%, -26px) scale(1.3); } 100% { opacity: 0; transform: translate(-50%, -54px) scale(1); } }
+    @keyframes floatUpLoop { 0% { opacity: 0; transform: translateY(8px) scale(0.7); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-48px) scale(1.15); } }
+    @keyframes waterFlow { 0% { stroke-dashoffset: 40; } 100% { stroke-dashoffset: 0; } }
+    @keyframes fireFlicker { 0%, 100% { transform: scale(1) rotate(-3deg); } 50% { transform: scale(1.14) rotate(4deg); } }
+    @keyframes sirenBlink { 0%, 100% { fill: #EF4444; filter: drop-shadow(0 0 6px #EF4444); } 50% { fill: #3B82F6; filter: drop-shadow(0 0 6px #3B82F6); } }
+    @keyframes carBounce { 0%, 100% { transform: translate(-50%, -50%) translateY(0px); } 50% { transform: translate(-50%, -50%) translateY(-4px); } }
+    @keyframes rockSide { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+    @keyframes playJump { 0%, 100% { transform: translateY(0px) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+    @keyframes ufoFloat { 0%, 100% { transform: translateY(0px) rotate(-4deg); } 50% { transform: translateY(-14px) rotate(4deg); } }
+    @keyframes sleepBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+
     .pet-idle .pet-rig { animation: breathe 2.4s ease-in-out infinite; transform-origin: 70px 140px; }
     .pet-walking .pet-rig { animation: walkBody 0.42s ease-in-out infinite; transform-origin: 70px 140px; }
     .pet-walking .limb-l { animation: swingL 0.42s ease-in-out infinite; transform-origin: 55px 115px; }
     .pet-walking .limb-r { animation: swingR 0.42s ease-in-out infinite; transform-origin: 85px 115px; }
     .pet-walking .arm-l { animation: swingR 0.42s ease-in-out infinite; transform-origin: 46px 96px; }
     .pet-walking .arm-r { animation: swingL 0.42s ease-in-out infinite; transform-origin: 94px 96px; }
+    .pet-sleeping .pet-rig { animation: sleepBreath 2.6s ease-in-out infinite; transform-origin: 70px 85px; }
+    .pet-playing .pet-rig { animation: playJump 0.6s ease-in-out infinite; transform-origin: 70px 140px; }
+    .pet-rocking .pet-rig { animation: rockSide 0.7s ease-in-out infinite; transform-origin: 70px 135px; }
+    .pet-floating .pet-rig { animation: ufoFloat 1.4s ease-in-out infinite; transform-origin: 70px 90px; }
     .pet-pop { animation: bouncePop 0.5s ease; }
     .sparkle-anim { animation: twinkle 1.8s ease-in-out infinite; transform-origin: center; }
     .poop-anim { animation: poopWiggle 1.6s ease-in-out infinite; }
     .eat-fx-anim { animation: eatFloat 1.1s ease-out forwards; }
-    #pet-mover { transition: left 2.2s ease-in-out, top 2.2s ease-in-out; }
+    .fx-float { animation: floatUpLoop 1.8s ease-out infinite; }
+    .water-stream { stroke-dasharray: 12 8; animation: waterFlow 0.35s linear infinite; }
+    .fire-flicker { animation: fireFlicker 0.35s ease-in-out infinite; transform-origin: center bottom; }
+    .siren-blink { animation: sirenBlink 0.45s infinite; }
+    .car-bounce { animation: carBounce 0.35s ease-in-out infinite; }
+
+    #pet-mover { transition: left 1.8s ease-in-out, top 1.8s ease-in-out; touch-action: none; }
+    #pet-mover.dragging { transition: none !important; z-index: 40 !important; }
+    .furniture-item { transition: transform 0.2s ease, filter 0.2s ease; }
+    .furniture-drop-target { transform: translate(-50%, -50%) scale(1.1) !important; filter: drop-shadow(0 0 12px #FACC15) drop-shadow(0 0 6px #F59E0B) !important; }
+
     .wood-floor {
       background-color: #D99B52;
       background-image:
@@ -69,6 +94,7 @@
   <div id="demo-banner" class="hidden bg-rose-500 text-white text-center text-xs py-1.5 px-3 font-bold">
     目前為本機測試模式（尚未偵測到 config.js，資料不會跨裝置同步）
   </div>
+  <div id="err-banner" class="hidden bg-red-600 text-white text-xs p-2 font-mono break-all"></div>
 
   <!-- ================= 小孩端介面 (iPad mini) ================= -->
   <div id="kid-view" class="hidden max-w-4xl mx-auto p-3 sm:p-4">
@@ -88,19 +114,20 @@
       </div>
     </div>
 
-    <!-- 2.5D 溫馨寵物房間 -->
+    <!-- 2.5D 溫馨寵物房間 (支援拖曳寵物到所有家具互動) -->
     <div class="bg-white rounded-3xl p-2.5 sm:p-3 shadow-md border-2 border-amber-100 mb-4">
-      <div id="pet-room" onclick="commandPetWalk(event)" class="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden cursor-pointer border-2 border-amber-200 select-none">
-        <div id="room-wall" class="absolute inset-x-0 top-0 h-[55%] transition-all duration-700">
-          <div class="absolute bottom-0 left-[6%] w-16 sm:w-20 h-32 sm:h-36 bg-amber-700/80 border-4 border-amber-900/40 rounded-t-lg shadow-inner pointer-events-none">
+      <div id="pet-room" onclick="commandPetWalk(event)" class="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden cursor-pointer border-2 border-amber-200 select-none">
+        <!-- 牆壁 -->
+        <div id="room-wall" class="absolute inset-x-0 top-0 h-[52%] transition-all duration-700">
+          <div class="absolute bottom-0 left-[5%] w-16 sm:w-20 h-32 sm:h-40 bg-amber-700/80 border-4 border-amber-900/40 rounded-t-lg shadow-inner pointer-events-none">
             <div class="m-1.5 h-12 border-2 border-amber-900/30 rounded bg-amber-600/40"></div>
             <div class="m-1.5 h-12 border-2 border-amber-900/30 rounded bg-amber-600/40"></div>
             <div class="absolute right-2 top-1/2 w-2.5 h-2.5 rounded-full bg-amber-300 shadow"></div>
           </div>
-          <div class="absolute top-6 left-[34%] bg-emerald-800 border-4 border-amber-600 rounded-lg px-3 py-1.5 shadow text-white font-black text-xs sm:text-sm pointer-events-none">
+          <div class="absolute top-5 left-[34%] bg-emerald-800 border-4 border-amber-600 rounded-lg px-3 py-1.5 shadow text-white font-black text-xs sm:text-sm pointer-events-none">
             Hi~! ✨
           </div>
-          <div class="absolute top-4 right-[6%] w-24 sm:w-32 h-28 sm:h-32 bg-sky-200 border-4 border-amber-100 rounded-xl overflow-hidden shadow-inner pointer-events-none">
+          <div class="absolute top-4 right-[5%] w-24 sm:w-32 h-28 sm:h-32 bg-sky-200 border-4 border-amber-100 rounded-xl overflow-hidden shadow-inner pointer-events-none">
             <div class="absolute inset-x-0 bottom-0 h-8 bg-emerald-400/80 rounded-t-full"></div>
             <div class="absolute top-2 right-3 w-5 h-5 bg-yellow-300 rounded-full"></div>
             <div class="absolute inset-y-0 left-1/2 w-1 bg-amber-100"></div>
@@ -109,15 +136,28 @@
             <div class="absolute top-0 right-0 w-7 h-full bg-amber-300/90 rounded-bl-3xl border-l-2 border-amber-400"></div>
           </div>
         </div>
-        <div class="absolute inset-x-0 top-[55%] h-2.5 bg-amber-100 border-y border-amber-300 z-[5] pointer-events-none"></div>
-        <div id="room-floor" class="absolute inset-x-0 bottom-0 h-[45%] wood-floor transition-all duration-700"></div>
-        <div id="room-badge" class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-black text-slate-700 shadow z-10">
+        <!-- 踢腳線與地板 -->
+        <div class="absolute inset-x-0 top-[52%] h-2.5 bg-amber-100 border-y border-amber-300 z-[5] pointer-events-none"></div>
+        <div id="room-floor" class="absolute inset-x-0 bottom-0 h-[48%] wood-floor transition-all duration-700"></div>
+        <!-- 夜燈／吊燈柔和氣氛遮罩 -->
+        <div id="room-ambient" class="hidden absolute inset-0 pointer-events-none z-[8] transition-all duration-500"></div>
+
+        <!-- 標籤 -->
+        <div id="room-badge" class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-black text-slate-700 shadow z-30 pointer-events-none">
           🏡 Lv.1 溫馨點點屋
         </div>
-        <div id="stage-badge" class="absolute top-2.5 right-2.5 bg-amber-400/95 text-amber-950 px-3 py-1 rounded-full text-xs font-black shadow z-10">
+        <div id="stage-badge" class="absolute top-2.5 right-2.5 bg-amber-400/95 text-amber-950 px-3 py-1 rounded-full text-xs font-black shadow z-30 pointer-events-none">
           🍼 寶寶期
         </div>
-        <div id="room-furniture-layer" class="absolute inset-0 pointer-events-none z-10"></div>
+
+        <!-- 互動倒數提示條 -->
+        <div id="interaction-bar" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-40 bg-slate-900/80 text-white px-4 py-1.5 rounded-full text-xs font-black shadow-lg flex items-center gap-2">
+          <span id="interaction-text">💤 睡覺中...</span>
+          <span id="interaction-timer" class="bg-amber-400 text-amber-950 px-2 py-0.5 rounded-full">10秒</span>
+        </div>
+
+        <!-- 家具背景層 (各項目 z-10，可點擊互動或當拖曳目標) -->
+        <div id="room-furniture-layer" class="absolute inset-0 pointer-events-none"></div>
 
         <!-- 每日大便互動圖層 -->
         <div id="room-poop" onclick="event.stopPropagation(); cleanPoop()" class="hidden absolute z-30 cursor-pointer poop-anim flex flex-col items-center">
@@ -125,16 +165,21 @@
           <div class="text-5xl drop-shadow-md leading-none">💩</div>
         </div>
 
-        <!-- 放大版可自由走動寵物 -->
-        <div id="pet-mover" class="absolute z-20 -translate-x-1/2 -translate-y-1/2" style="left: 50%; top: 70%;">
+        <!-- 可拖曳＋自由走動寵物 (z-20) -->
+        <div id="pet-mover" class="absolute z-20 -translate-x-1/2 -translate-y-1/2" style="left: 50%; top: 72%;">
           <div id="pet-eat-fx" class="hidden absolute -top-2 left-1/2 text-5xl pointer-events-none z-30 drop-shadow-md"></div>
           <div id="pet-speech" class="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap bg-white/95 text-amber-900 font-bold text-xs px-3 py-1 rounded-full shadow border border-amber-200 pointer-events-none">
-            點地板叫我走過去！
+            把我拖到家具上玩吧！
           </div>
           <div id="pet-flipper" class="transition-transform duration-300">
-            <div id="pet-avatar" onclick="event.stopPropagation(); petInteract()" class="w-36 h-40 sm:w-44 sm:h-48 pet-idle cursor-pointer"></div>
+            <div id="pet-pose-wrap" class="transition-transform duration-500">
+              <div id="pet-avatar" class="w-32 h-36 sm:w-40 sm:h-44 pet-idle cursor-grab active:cursor-grabbing" style="touch-action: none;"></div>
+            </div>
           </div>
         </div>
+
+        <!-- 家具前景覆蓋與特效層 (z-30：棉被、車門、消防水柱與火焰、泡泡、Zzz) -->
+        <div id="room-fg-layer" class="absolute inset-0 pointer-events-none z-30"></div>
       </div>
 
       <!-- 寵物狀態列與快速操作 -->
@@ -209,9 +254,9 @@
     </div>
 
     <div id="kid-furniture-section" class="hidden space-y-3">
-      <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-2xl border border-amber-100">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 bg-white px-4 py-2.5 rounded-2xl border border-amber-100">
         <span class="font-black text-base text-slate-700" id="furniture-title">🛋️ 專屬家具店</span>
-        <span class="text-xs font-bold text-slate-400">買完可隨時擺進房間或收起</span>
+        <span class="text-xs font-bold text-indigo-600">💡 擺進房間後，把寵物拖上去就能玩 10 秒！</span>
       </div>
       <div id="kid-furniture-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
     </div>
@@ -220,7 +265,7 @@
       <div id="kid-shop-grid" class="grid grid-cols-2 gap-3 sm:gap-4"></div>
     </div>
 
-    <!-- 萌寵美食點餐單彈窗 (放於 kid-view 內自動繼承注音大字體) -->
+    <!-- 萌寵美食點餐單彈窗 -->
     <div id="food-modal" onclick="closeFoodMenu()" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3">
       <div onclick="event.stopPropagation()" class="bg-amber-50 w-full max-w-2xl max-h-[88vh] rounded-3xl shadow-2xl border-4 border-amber-300 flex flex-col overflow-hidden">
         <div class="bg-gradient-to-r from-orange-400 to-amber-400 px-4 py-3 flex items-center justify-between text-white">
@@ -257,7 +302,6 @@
         <button onclick="resetDailyTasks()" class="bg-amber-500 text-slate-950 font-black text-xs px-3 py-2 rounded-xl">🔄 重置今日任務</button>
       </div>
 
-      <!-- 待審核清單 -->
       <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
         <h2 class="font-black text-base mb-3 flex items-center justify-between">
           <span>🔔 待審核任務與兌換</span>
@@ -266,7 +310,6 @@
         <div id="parent-pending-list" class="space-y-3"></div>
       </div>
 
-      <!-- 修改小孩金幣、等級與經驗值 -->
       <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
         <h2 class="font-black text-base mb-3">🪙 修改金幣、等級與經驗值</h2>
         <div class="space-y-3">
@@ -316,7 +359,6 @@
         </div>
       </div>
 
-      <!-- 發佈新任務 -->
       <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
         <h2 class="font-black text-base mb-3">➕ 發佈新任務</h2>
         <div class="space-y-3">
@@ -344,7 +386,6 @@
         </div>
       </div>
 
-      <!-- 通知與測試 -->
       <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
         <h2 class="font-black text-base">⚙️ 通知與測試</h2>
         <div>
@@ -374,6 +415,11 @@
     import { initializeFirestore, doc, setDoc, onSnapshot, getDocFromServer } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { firebaseConfig } from "./config.js";
 
+    window.addEventListener("error", (ev) => {
+      const b = document.getElementById("err-banner");
+      if (b) { b.textContent = "程式訊息：" + ev.message; b.classList.remove("hidden"); }
+    });
+
     const PARENT_UNLOCK_KEY = "family_pet_parent_unlocked_v1";
     const isFirebaseReady = Boolean(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId);
     let db = null, familyDocRef = null;
@@ -388,14 +434,14 @@
 
     // ================= 美食餐廳菜單 =================
     const FOOD_CATALOG = [
-      { id: "candy",  name: "甜甜糖果",   icon: "🍬", cost: 5,  hunger: 10,  exp: 8,  desc: "甜甜小零嘴" },
-      { id: "cookie", name: "香脆餅乾",   icon: "🍪", cost: 8,  hunger: 18,  exp: 12, desc: "咔滋咔滋" },
-      { id: "feed",   name: "營養飼料",   icon: "🍖", cost: 10, hunger: 25,  exp: 15, desc: "經典好味道" },
-      { id: "bread",  name: "鬆軟麵包",   icon: "🍞", cost: 12, hunger: 32,  exp: 18, desc: "剛出爐好香" },
-      { id: "migao",  name: "古早味米糕", icon: "🍚", cost: 18, hunger: 50,  exp: 28, desc: "香噴噴好飽" },
-      { id: "sushi",  name: "豪華壽司",   icon: "🍣", cost: 25, hunger: 70,  exp: 42, desc: "超新鮮大餐" },
-      { id: "ramen",  name: "特濃拉麵",   icon: "🍜", cost: 30, hunger: 90,  exp: 52, desc: "熱騰騰超滿足" },
-      { id: "feast",  name: "滿漢大餐",   icon: "🍱", cost: 35, hunger: 100, exp: 65, desc: "直接吃超飽" }
+      { id: "candy",  name: "甜甜糖果",   icon: "🍬", cost: 5,  hunger: 10,  exp: 8 },
+      { id: "cookie", name: "香脆餅乾",   icon: "🍪", cost: 8,  hunger: 18,  exp: 12 },
+      { id: "feed",   name: "營養飼料",   icon: "🍖", cost: 10, hunger: 25,  exp: 15 },
+      { id: "bread",  name: "鬆軟麵包",   icon: "🍞", cost: 12, hunger: 32,  exp: 18 },
+      { id: "migao",  name: "古早味米糕", icon: "🍚", cost: 18, hunger: 50,  exp: 28 },
+      { id: "sushi",  name: "豪華壽司",   icon: "🍣", cost: 25, hunger: 70,  exp: 42 },
+      { id: "ramen",  name: "特濃拉麵",   icon: "🍜", cost: 30, hunger: 90,  exp: 52 },
+      { id: "feast",  name: "滿漢大餐",   icon: "🍱", cost: 35, hunger: 100, exp: 65 }
     ];
 
     function getTodayStr() {
@@ -404,10 +450,7 @@
     }
 
     function randomPoopPos() {
-      return {
-        x: Math.floor(Math.random() * 62) + 19,
-        y: Math.floor(Math.random() * 16) + 68
-      };
+      return { x: Math.floor(Math.random() * 58) + 21, y: Math.floor(Math.random() * 14) + 74 };
     }
 
     function getMaxExp(level) {
@@ -429,7 +472,7 @@
       { level: 4, name: "星空雲端宮殿", icon: "✨", cost: 260, wall: "bg-indigo-900 wall-stars" }
     ];
 
-    // ================= 宸希(甜心兔) 專屬 60 項商品 =================
+    // ================= 宸希(甜心兔) 服飾 42 款 =================
     const BUNNY_CLOTHES = [
       { id: "b_h1", slot: "hat", name: "鑽石公主皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#38BDF8" },
       { id: "b_h2", slot: "hat", name: "粉紅大蝴蝶結", icon: "🎀", cost: 20, style: "bow", c1: "#F472B6", c2: "#EC4899" },
@@ -475,28 +518,30 @@
       { id: "b_x10", slot: "hand", name: "甜心小提包", icon: "👜", cost: 30, style: "bag", c1: "#EC4899", c2: "#FACC15" }
     ];
 
+    // ================= 宸希(甜心兔) 全互動家具 19 款 =================
     const BUNNY_FURNITURE = [
-      { id: "bf1", name: "粉紅公主床", icon: "🛏️", cost: 45, pos: "left: 8%; top: 56%; font-size: 3.4rem;" },
-      { id: "bf2", name: "草莓軟沙發", icon: "🛋️", cost: 45, pos: "left: 68%; top: 54%; font-size: 3.4rem;" },
-      { id: "bf3", name: "櫻花大盆栽", icon: "🌸", cost: 25, pos: "left: 24%; top: 44%; font-size: 2.6rem;" },
-      { id: "bf4", name: "夢幻梳妝鏡", icon: "🪞", cost: 35, pos: "left: 56%; top: 34%; font-size: 2.7rem;" },
-      { id: "bf5", name: "粉紅小鋼琴", icon: "🎹", cost: 60, pos: "left: 34%; top: 42%; font-size: 2.8rem;" },
-      { id: "bf6", name: "彩虹雲朵地毯", icon: "🌈", cost: 30, pos: "left: 44%; top: 74%; font-size: 3.3rem; opacity:0.8;" },
-      { id: "bf7", name: "泰迪大熊熊", icon: "🧸", cost: 35, pos: "left: 84%; top: 64%; font-size: 2.9rem;" },
-      { id: "bf8", name: "旋轉木馬擺飾", icon: "🎠", cost: 55, pos: "left: 16%; top: 72%; font-size: 2.8rem;" },
-      { id: "bf9", name: "草莓下午茶", icon: "🍰", cost: 25, pos: "left: 52%; top: 62%; font-size: 2.2rem;" },
-      { id: "bf10", name: "水晶愛心吊燈", icon: "🎐", cost: 40, pos: "left: 48%; top: 4%; font-size: 2.4rem;" },
-      { id: "bf11", name: "夢幻泡泡浴缸", icon: "🛁", cost: 50, pos: "left: 74%; top: 72%; font-size: 2.9rem;" },
-      { id: "bf12", name: "獨角獸搖搖馬", icon: "🦄", cost: 50, pos: "left: 26%; top: 68%; font-size: 2.7rem;" },
-      { id: "bf13", name: "花朵小壁鐘", icon: "⏰", cost: 20, pos: "left: 26%; top: 12%; font-size: 2rem;" },
-      { id: "bf14", name: "童話故事書架", icon: "📚", cost: 30, pos: "left: 62%; top: 44%; font-size: 2.4rem;" },
-      { id: "bf15", name: "愛心抱枕堆", icon: "🩷", cost: 20, pos: "left: 88%; top: 52%; font-size: 2.1rem;" },
-      { id: "bf16", name: "蝴蝶結電視", icon: "📺", cost: 45, pos: "left: 45%; top: 42%; font-size: 2.6rem;" },
-      { id: "bf17", name: "玫瑰花瓶", icon: "💐", cost: 25, pos: "left: 39%; top: 52%; font-size: 2.2rem;" },
-      { id: "bf18", name: "星星小夜燈", icon: "🌟", cost: 30, pos: "left: 62%; top: 10%; font-size: 2.2rem;" }
+      { id: "bf1",  name: "粉紅公主床",   icon: "🛏️", cost: 45, x: 20, y: 74, w: 184, h: 112, svg: "pink_bed",  act: "sleep",  tag: "睡覺 10秒", msg: "晚安喔！鑽進粉紅公主床睡覺囉！", end: "睡飽飽了！精神好好喔！", fx: ["💤","✨","🌙"] },
+      { id: "bf19", name: "粉紅公主跑車", icon: "🚗", cost: 50, x: 78, y: 76, w: 170, h: 98,  svg: "pink_car",  act: "drive",  tag: "開車兜風",  msg: "叭叭！開粉紅跑車出去兜風囉！", end: "兜風好好玩喔！安全停車！", fx: ["💖","💨","✨"] },
+      { id: "bf2",  name: "草莓軟沙發",   icon: "🛋️", cost: 45, x: 76, y: 60, w: 150, h: 96,  svg: "pink_sofa", act: "sit",    tag: "坐沙發",    msg: "草莓沙發軟綿綿的好舒服！", end: "休息夠了，繼續玩吧！", fx: ["💖","🎵","✨"] },
+      { id: "bf11", name: "夢幻泡泡浴缸", icon: "🛁", cost: 50, x: 52, y: 76, w: 160, h: 102, svg: "bathtub",   act: "bath",   tag: "泡泡泡澡",  msg: "呼呼！好多香香的泡泡喔！", end: "洗完澡香噴噴的好乾淨！", fx: ["🫧","✨","🫧"] },
+      { id: "bf3",  name: "櫻花大盆栽",   icon: "🌸", cost: 25, x: 26, y: 50, w: 72,  h: 72,  act: "play",   tag: "賞櫻花",    msg: "幫櫻花澆澆水，花瓣飄下來了！", end: "櫻花開得好漂亮喔！", fx: ["🌸","💧","🌸"] },
+      { id: "bf4",  name: "夢幻梳妝鏡",   icon: "🪞", cost: 35, x: 58, y: 42, w: 76,  h: 82,  act: "play",   tag: "照鏡子",    msg: "魔鏡魔鏡，我今天是不是超可愛！", end: "打扮得漂漂亮亮囉！", fx: ["✨","💖","💎"] },
+      { id: "bf5",  name: "粉紅小鋼琴",   icon: "🎹", cost: 60, x: 38, y: 52, w: 86,  h: 76,  act: "music",  tag: "彈鋼琴",    msg: "噹噹噹！我彈一首好聽的歌給你聽！", end: "謝謝大家的掌聲！", fx: ["🎵","🎶","✨"] },
+      { id: "bf6",  name: "彩虹雲朵地毯", icon: "🌈", cost: 30, x: 46, y: 84, w: 110, h: 64,  act: "rock",   tag: "地毯打滾",  msg: "在彩虹雲朵上滾來滾去好開心！", end: "軟軟的地毯最棒了！", fx: ["🌈","☁️","✨"] },
+      { id: "bf7",  name: "泰迪大熊熊",   icon: "🧸", cost: 35, x: 88, y: 68, w: 80,  h: 80,  act: "play",   tag: "抱抱熊熊",  msg: "給泰迪大熊熊一個大大的擁抱！", end: "熊熊說他也好喜歡你喔！", fx: ["💕","🧸","✨"] },
+      { id: "bf8",  name: "旋轉木馬擺飾", icon: "🎠", cost: 55, x: 16, y: 84, w: 86,  h: 86,  act: "rock",   tag: "騎木馬",    msg: "哇！搭上旋轉木馬轉圈圈囉！", end: "旋轉木馬太好玩啦！", fx: ["✨","🎵","🎠"] },
+      { id: "bf9",  name: "草莓下午茶",   icon: "🍰", cost: 25, x: 54, y: 64, w: 68,  h: 68,  act: "play",   tag: "喝下午茶",  msg: "一起來享受草莓蛋糕下午茶吧！", end: "甜點吃得好滿足喔！", fx: ["🍰","☕","💖"] },
+      { id: "bf10", name: "水晶愛心吊燈", icon: "🎐", cost: 40, x: 48, y: 14, w: 72,  h: 72,  act: "glow",   tag: "點亮吊燈",  msg: "哇！水晶吊燈發出夢幻光芒了！", end: "房間變得亮晶晶的！", fx: ["✨","💎","💖"] },
+      { id: "bf12", name: "獨角獸搖搖馬", icon: "🦄", cost: 50, x: 32, y: 80, w: 84,  h: 84,  act: "rock",   tag: "騎獨角獸",  msg: "駕！騎著獨角獸搖搖馬飛起來囉！", end: "獨角獸跑得好開心！", fx: ["🦄","🌈","✨"] },
+      { id: "bf13", name: "花朵小壁鐘",   icon: "⏰", cost: 20, x: 24, y: 20, w: 62,  h: 62,  act: "music",  tag: "聽報時",    msg: "叮咚叮咚！花朵時鐘唱歌報時了！", end: "記得當個守時的小寶貝喔！", fx: ["🎵","⏰","🌸"] },
+      { id: "bf14", name: "童話故事書架", icon: "📚", cost: 30, x: 66, y: 50, w: 76,  h: 76,  act: "play",   tag: "看故事書",  msg: "翻開童話書，裡面有公主跟城堡喔！", end: "看完一本精彩的故事書了！", fx: ["📖","✨","👑"] },
+      { id: "bf15", name: "愛心抱枕堆",   icon: "🩷", cost: 20, x: 90, y: 54, w: 66,  h: 66,  act: "play",   tag: "跳抱枕堆",  msg: "撲通！跳進滿滿的愛心抱枕裡面！", end: "軟呼呼的好好玩！", fx: ["🩷","💖","✨"] },
+      { id: "bf16", name: "蝴蝶結電視",   icon: "📺", cost: 45, x: 46, y: 48, w: 80,  h: 72,  act: "play",   tag: "看卡通",    msg: "打開蝴蝶結電視看可愛卡通囉！", end: "看完一集，讓眼睛休息一下！", fx: ["📺","✨","🎀"] },
+      { id: "bf17", name: "玫瑰花瓶",     icon: "💐", cost: 25, x: 34, y: 60, w: 66,  h: 66,  act: "play",   tag: "聞花香",    msg: "深呼吸，玫瑰花聞起來好香喔！", end: "心情都變漂亮了！", fx: ["🌹","✨","💖"] },
+      { id: "bf18", name: "星星小夜燈",   icon: "🌟", cost: 30, x: 64, y: 16, w: 66,  h: 66,  act: "night",  tag: "開星空燈",  msg: "打開星星夜燈，房間變成夢幻星空了！", end: "天亮囉，又是開心的一天！", fx: ["🌟","🌙","✨"] }
     ];
 
-    // ================= 翔岳(元氣虎) 專屬 60 項商品 =================
+    // ================= 翔岳(元氣虎) 服飾 42 款 =================
     const TIGER_CLOTHES = [
       { id: "t_h1", slot: "hat", name: "黃金虎王皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#EF4444" },
       { id: "t_h2", slot: "hat", name: "帥氣紅色棒球帽", icon: "🧢", cost: 20, style: "cap", c1: "#EF4444", c2: "#1E293B" },
@@ -542,25 +587,27 @@
       { id: "t_x10", slot: "hand", name: "能量雷射盾", icon: "💠", cost: 50, style: "shield", c1: "#06B6D4", c2: "#E0F2FE" }
     ];
 
+    // ================= 翔岳(元氣虎) 全互動家具 19 款 =================
     const TIGER_FURNITURE = [
-      { id: "tf1", name: "極速賽車床", icon: "🏎️", cost: 50, pos: "left: 8%; top: 62%; font-size: 3.4rem;" },
-      { id: "tf2", name: "藍白酷沙發", icon: "🛋️", cost: 45, pos: "left: 68%; top: 54%; font-size: 3.4rem;" },
-      { id: "tf3", name: "大暴龍公仔", icon: "🦖", cost: 40, pos: "left: 82%; top: 62%; font-size: 3.1rem;" },
-      { id: "tf4", name: "太空火箭模型", icon: "🚀", cost: 55, pos: "left: 24%; top: 44%; font-size: 3rem;" },
-      { id: "tf5", name: "電玩大電視", icon: "🎮", cost: 50, pos: "left: 44%; top: 42%; font-size: 2.8rem;" },
-      { id: "tf6", name: "室內籃球架", icon: "🏀", cost: 40, pos: "left: 60%; top: 38%; font-size: 2.7rem;" },
-      { id: "tf7", name: "星球宇宙地毯", icon: "🪐", cost: 35, pos: "left: 44%; top: 74%; font-size: 3.2rem; opacity:0.85;" },
-      { id: "tf8", name: "變形機器人", icon: "🤖", cost: 45, pos: "left: 74%; top: 72%; font-size: 2.8rem;" },
-      { id: "tf9", name: "探險小帳篷", icon: "⛺", cost: 45, pos: "left: 14%; top: 72%; font-size: 2.9rem;" },
-      { id: "tf10", name: "消防車收藏", icon: "🚒", cost: 35, pos: "left: 28%; top: 74%; font-size: 2.6rem;" },
-      { id: "tf11", name: "冠軍獎盃櫃", icon: "🏆", cost: 50, pos: "left: 34%; top: 46%; font-size: 2.4rem;" },
-      { id: "tf12", name: "地球儀書桌", icon: "🌍", cost: 30, pos: "left: 55%; top: 56%; font-size: 2.4rem;" },
-      { id: "tf13", name: "仙人掌盆栽", icon: "🌵", cost: 20, pos: "left: 88%; top: 50%; font-size: 2.4rem;" },
-      { id: "tf14", name: "搖滾爵士鼓", icon: "🥁", cost: 45, pos: "left: 60%; top: 68%; font-size: 2.6rem;" },
-      { id: "tf15", name: "飛碟太空吊燈", icon: "🛸", cost: 45, pos: "left: 48%; top: 4%; font-size: 2.5rem;" },
-      { id: "tf16", name: "恐龍蛋化石", icon: "🥚", cost: 25, pos: "left: 36%; top: 64%; font-size: 2.1rem;" },
-      { id: "tf17", name: "交通紅綠燈", icon: "🚦", cost: 25, pos: "left: 26%; top: 12%; font-size: 2rem;" },
-      { id: "tf18", name: "極限滑板架", icon: "🛹", cost: 30, pos: "left: 64%; top: 14%; font-size: 2.2rem;" }
+      { id: "tf1",  name: "極速賽車床",   icon: "🛏️", cost: 50, x: 20, y: 74, w: 186, h: 112, svg: "race_bed",  act: "sleep",     tag: "睡覺 10秒",   msg: "晚安！鑽進帥氣賽車床充飽電囉！", end: "充飽電力起床啦！衝啊！", fx: ["💤","⭐","🌙"] },
+      { id: "tf10", name: "消防車",       icon: "🚒", cost: 35, x: 74, y: 76, w: 180, h: 110, svg: "firetruck", act: "firetruck", tag: "噴水滅火 10秒", msg: "嗚伊嗚伊！消防英雄出動，噴水滅火！", end: "太棒了！火全部撲滅囉，英雄大成功！", fx: ["💦","🚨","💧"] },
+      { id: "tf19", name: "酷炫藍跑車",   icon: "🏎️", cost: 50, x: 50, y: 80, w: 170, h: 98,  svg: "blue_car",  act: "drive",     tag: "開車飆速",    msg: "轟隆隆！坐進藍跑車極速出發！", end: "第一名衝線！安全停車！", fx: ["💨","⚡","🏁"] },
+      { id: "tf2",  name: "藍白酷沙發",   icon: "🛋️", cost: 45, x: 78, y: 60, w: 150, h: 96,  svg: "blue_sofa", act: "sit",       tag: "坐沙發",      msg: "坐在帥氣大沙發上休息一下！", end: "休息好了，繼續冒險！", fx: ["⚡","🎵","✨"] },
+      { id: "tf9",  name: "探險小帳篷",   icon: "⛺", cost: 45, x: 22, y: 84, w: 150, h: 112, svg: "tent",      act: "sleep",     tag: "露營睡覺",    msg: "在秘密探險帳篷裡露營睡覺囉！", end: "早安！露營睡得好舒服！", fx: ["💤","⛺","⭐"] },
+      { id: "tf3",  name: "大暴龍公仔",   icon: "🦖", cost: 40, x: 88, y: 66, w: 86,  h: 86,  act: "play",      tag: "跟恐龍玩",    msg: "吼嗚！跟超巨大暴龍一起探險！", end: "暴龍跟你擊掌變好朋友了！", fx: ["🦖","⚡","💥"] },
+      { id: "tf4",  name: "太空火箭模型", icon: "🚀", cost: 55, x: 26, y: 48, w: 86,  h: 92,  act: "float",     tag: "火箭升空",    msg: "三二一，點火！搭火箭飛向外太空！", end: "安全降落回地球基地囉！", fx: ["🚀","🔥","🌟"] },
+      { id: "tf5",  name: "電玩大電視",   icon: "🎮", cost: 50, x: 46, y: 46, w: 84,  h: 76,  act: "play",      tag: "打電動",      msg: "開打啦！連招過關破紀錄囉！", end: "破關成功！記得休息保護眼睛喔！", fx: ["🎮","⚡","🏆"] },
+      { id: "tf6",  name: "室內籃球架",   icon: "🏀", cost: 40, x: 64, y: 42, w: 82,  h: 82,  act: "play",      tag: "灌籃投球",    msg: "起跳！超帥氣大灌籃進球啦！", end: "百發百中，神射手就是你！", fx: ["🏀","🔥","✨"] },
+      { id: "tf7",  name: "星球宇宙地毯", icon: "🪐", cost: 35, x: 48, y: 86, w: 110, h: 64,  act: "float",     tag: "太空漫步",    msg: "哇！在宇宙地毯上無重力飄起來了！", end: "太空漫步超酷的！", fx: ["🪐","🌟","✨"] },
+      { id: "tf8",  name: "變形機器人",   icon: "🤖", cost: 45, x: 86, y: 82, w: 84,  h: 84,  act: "play",      tag: "機器人合體",  msg: "嗶嗶波波！變形機器人啟動出擊！", end: "任務完成，機器人敬禮！", fx: ["🤖","⚡","✨"] },
+      { id: "tf11", name: "冠軍獎盃櫃",   icon: "🏆", cost: 50, x: 35, y: 48, w: 74,  h: 74,  act: "play",      tag: "領冠軍獎盃",  msg: "高舉黃金冠軍獎盃，我是第一名！", end: "歡呼聲掌聲不斷！", fx: ["🏆","✨","🎉"] },
+      { id: "tf12", name: "地球儀書桌",   icon: "🌍", cost: 30, x: 56, y: 58, w: 74,  h: 74,  act: "play",      tag: "轉地球儀",    msg: "轉一轉地球儀，今天要去哪裡探險呢？", end: "環遊世界大冒險真有趣！", fx: ["🌍","✈️","✨"] },
+      { id: "tf13", name: "仙人掌盆栽",   icon: "🌵", cost: 20, x: 90, y: 52, w: 66,  h: 66,  act: "play",      tag: "幫植物澆水",  msg: "幫小仙人掌澆澆水，開出可愛小花了！", end: "仙人掌長得更高更壯了！", fx: ["💧","🌸","✨"] },
+      { id: "tf14", name: "搖滾爵士鼓",   icon: "🥁", cost: 45, x: 62, y: 68, w: 82,  h: 76,  act: "music",     tag: "打爵士鼓",    msg: "咚咚鏘！搖滾小鼓手開始表演啦！", end: "這段鼓聲節奏太帥了！", fx: ["🥁","🎵","🎶"] },
+      { id: "tf15", name: "飛碟太空吊燈", icon: "🛸", cost: 45, x: 48, y: 14, w: 78,  h: 68,  act: "ufo",       tag: "飛碟光束",    msg: "嗡嗡嗡！飛碟放出神秘光束把我吸起來了！", end: "外星人跟我揮手說掰掰囉！", fx: ["🛸","✨","💚"] },
+      { id: "tf16", name: "恐龍蛋化石",   icon: "🥚", cost: 25, x: 36, y: 66, w: 68,  h: 68,  act: "rock",      tag: "孵恐龍蛋",    msg: "喀嚓喀嚓！恐龍蛋在搖晃，小恐龍探頭了！", end: "小恐龍跟你說哈囉喔！", fx: ["🥚","🦖","✨"] },
+      { id: "tf17", name: "交通紅綠燈",   icon: "🚦", cost: 25, x: 24, y: 18, w: 64,  h: 68,  act: "play",      tag: "紅綠燈遊戲",  msg: "紅燈停，綠燈行！我是交通指揮小隊長！", end: "大家都好遵守交通規則喔！", fx: ["🔴","🟡","🟢"] },
+      { id: "tf18", name: "極限滑板架",   icon: "🛹", cost: 30, x: 66, y: 18, w: 74,  h: 64,  act: "rock",      tag: "玩滑板",      msg: "咻！踩上極限滑板表演空中特技！", end: "完美落地！太帥了吧！", fx: ["🛹","💨","⚡"] }
     ];
 
     const getClothesCatalog = (kidId) => kidId === "sister" ? BUNNY_CLOTHES : TIGER_CLOTHES;
@@ -595,7 +642,11 @@
     let wardrobeMode = "buy";
     let wardrobeSlot = "hat";
     let lastCoins = { sister: 80, brother: 80 };
-    let petX = 50, petY = 70, walkTimer = null;
+    let petX = 50, petY = 72, walkTimer = null;
+
+    // 互動狀態與拖曳狀態
+    let activeInteraction = null; // { fid, item, secondsLeft, timerId, fireOut }
+    let isDragging = false, dragStartX = 0, dragStartY = 0, dragMoved = false, hoveredFid = null;
 
     function normalizeStateAndCheckDailyPoop() {
       let needSync = false;
@@ -633,12 +684,12 @@
       window.speechSynthesis.speak(utter);
     };
 
-    const playTone = (freq = 523, duration = 0.14) => {
+    const playTone = (freq = 523, duration = 0.14, type = "sine") => {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = "sine"; osc.frequency.value = freq;
+        osc.type = type; osc.frequency.value = freq;
         osc.connect(gain); gain.connect(ctx.destination);
         osc.start();
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
@@ -646,9 +697,15 @@
       } catch (e) {}
     };
 
+    function playMelody(notes) {
+      notes.forEach(([freq, delay, dur, type]) => {
+        setTimeout(() => playTone(freq, dur || 0.16, type || "sine"), delay);
+      });
+    }
+
     async function saveState() {
       if (isFirebaseReady) await setDoc(familyDocRef, state);
-      else { localStorage.setItem("joon_home_state_v9", JSON.stringify(state)); renderAll(false); }
+      else { localStorage.setItem("joon_home_state_v10", JSON.stringify(state)); renderAll(false); }
     }
 
     async function sendDiscord(msg) {
@@ -656,33 +713,509 @@
       try { await fetch(state.discordWebhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: msg }) }); } catch (e) {}
     }
 
+    // ================= 大型等比例家具 SVG 繪圖庫 (背景層 + 前景夾心層) =================
+    function getFurnitureBaseHTML(f) {
+      if (f.svg === "pink_bed") {
+        return `<svg viewBox="0 0 200 120" class="w-full h-full drop-shadow-md overflow-visible">
+          <!-- 公主床頭板與皇冠 -->
+          <path d="M12,100 V34 Q12,14 38,18 Q62,6 68,36 V100 Z" fill="#F472B6" stroke="#DB2777" stroke-width="3"/>
+          <polygon points="28,22 33,10 39,18 44,10 49,22" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>
+          <!-- 床尾板與床框 -->
+          <rect x="180" y="54" width="12" height="50" rx="5" fill="#F472B6" stroke="#DB2777" stroke-width="2.5"/>
+          <rect x="16" y="76" width="170" height="28" rx="8" fill="#FBCFE8" stroke="#DB2777" stroke-width="3"/>
+          <!-- 床墊與蓬鬆白枕頭 -->
+          <rect x="22" y="58" width="158" height="26" rx="10" fill="#FFF1F2" stroke="#F9A8D4" stroke-width="2.5"/>
+          <ellipse cx="52" cy="58" rx="22" ry="12" fill="#FFFFFF" stroke="#FBCFE8" stroke-width="2.5"/>
+          <!-- 沒人睡時平整折好的粉紅棉被 -->
+          <path d="M84,56 H172 Q180,56 180,68 V84 H84 Z" fill="#F472B6" opacity="0.85"/>
+          <rect x="24" y="102" width="12" height="12" rx="4" fill="#BE185D"/>
+          <rect x="168" y="102" width="12" height="12" rx="4" fill="#BE185D"/>
+        </svg>`;
+      }
+      if (f.svg === "race_bed") {
+        return `<svg viewBox="0 0 200 120" class="w-full h-full drop-shadow-md overflow-visible">
+          <!-- 賽車床頭尾翼 -->
+          <path d="M8,88 L20,30 H58 L64,58 H164 L188,74 V96 H8 Z" fill="#EF4444" stroke="#991B1B" stroke-width="3"/>
+          <rect x="14" y="34" width="40" height="10" rx="4" fill="#FACC15"/>
+          <!-- 舒適床墊與格紋枕頭 -->
+          <rect x="24" y="56" width="144" height="24" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2.5"/>
+          <ellipse cx="50" cy="57" rx="20" ry="11" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2.5"/>
+          <path d="M84,56 H166 V80 H84 Z" fill="#2563EB" opacity="0.88"/>
+          <!-- 賽車輪胎 -->
+          <circle cx="48" cy="98" r="16" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><circle cx="48" cy="98" r="7" fill="#CBD5E1"/>
+          <circle cx="152" cy="98" r="16" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><circle cx="152" cy="98" r="7" fill="#CBD5E1"/>
+        </svg>`;
+      }
+      if (f.svg === "firetruck") {
+        return `<svg viewBox="0 0 200 125" class="w-full h-full drop-shadow-md overflow-visible">
+          <!-- 消防車主體與雲梯 -->
+          <rect x="12" y="38" width="112" height="60" rx="8" fill="#DC2626" stroke="#7F1D1D" stroke-width="3"/>
+          <rect x="120" y="32" width="66" height="66" rx="10" fill="#EF4444" stroke="#7F1D1D" stroke-width="3"/>
+          <!-- 駕駛座開放窗戶(讓寵物坐進去) -->
+          <rect x="130" y="40" width="46" height="32" rx="6" fill="#1E293B"/>
+          <!-- 車頂水砲管與警燈 -->
+          <rect x="136" y="20" width="18" height="12" rx="4" fill="#3B82F6" stroke="#1E3A8A" stroke-width="2"/>
+          <path d="M86,38 L94,20 H116" fill="none" stroke="#94A3B8" stroke-width="7" stroke-linecap="round"/>
+          <!-- 側面銀色雲梯 -->
+          <rect x="20" y="48" width="94" height="18" rx="3" fill="#E2E8F0" stroke="#64748B" stroke-width="2"/>
+          <line x1="36" y1="48" x2="36" y2="66" stroke="#64748B" stroke-width="2.5"/>
+          <line x1="56" y1="48" x2="56" y2="66" stroke="#64748B" stroke-width="2.5"/>
+          <line x1="76" y1="48" x2="76" y2="66" stroke="#64748B" stroke-width="2.5"/>
+          <line x1="96" y1="48" x2="96" y2="66" stroke="#64748B" stroke-width="2.5"/>
+          <!-- 黃色安全反光條 -->
+          <rect x="14" y="76" width="170" height="8" fill="#FACC15"/>
+          <!-- 車燈與輪胎 -->
+          <rect x="180" y="76" width="8" height="12" rx="3" fill="#FEF08A"/>
+          <circle cx="50" cy="100" r="16" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><circle cx="50" cy="100" r="7" fill="#E2E8F0"/>
+          <circle cx="152" cy="100" r="16" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><circle cx="152" cy="100" r="7" fill="#E2E8F0"/>
+        </svg>`;
+      }
+      if (f.svg === "pink_car" || f.svg === "blue_car") {
+        const c1 = f.svg === "pink_car" ? "#F472B6" : "#2563EB";
+        const c2 = f.svg === "pink_car" ? "#BE185D" : "#1E3A8A";
+        const seat = f.svg === "pink_car" ? "#FCE7F3" : "#DBEAFE";
+        return `<svg viewBox="0 0 190 110" class="w-full h-full drop-shadow-md overflow-visible">
+          <!-- 敞篷椅背與擋風玻璃 -->
+          <rect x="44" y="34" width="24" height="34" rx="8" fill="${seat}" stroke="${c2}" stroke-width="2.5"/>
+          <line x1="126" y1="54" x2="112" y2="28" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+          <!-- 車身本體 -->
+          <path d="M18,58 Q26,48 56,50 H144 Q174,52 178,72 V84 H14 V72 Q14,62 18,58 Z" fill="${c1}" stroke="${c2}" stroke-width="3"/>
+          <rect x="30" y="64" width="130" height="7" rx="3" fill="#FFFFFF" opacity="0.65"/>
+          <circle cx="172" cy="70" r="6" fill="#FEF08A"/>
+          <!-- 輪胎 -->
+          <circle cx="50" cy="86" r="16" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><circle cx="50" cy="86" r="7" fill="#F8FAFC"/>
+          <circle cx="142" cy="86" r="16" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><circle cx="142" cy="86" r="7" fill="#F8FAFC"/>
+        </svg>`;
+      }
+      if (f.svg === "pink_sofa" || f.svg === "blue_sofa") {
+        const c1 = f.svg === "pink_sofa" ? "#FB7185" : "#3B82F6";
+        const c2 = f.svg === "pink_sofa" ? "#BE123C" : "#1D4ED8";
+        const c3 = f.svg === "pink_sofa" ? "#FFE4E6" : "#EFF6FF";
+        return `<svg viewBox="0 0 170 108" class="w-full h-full drop-shadow-md overflow-visible">
+          <rect x="20" y="18" width="130" height="58" rx="18" fill="${c1}" stroke="${c2}" stroke-width="3"/>
+          <rect x="28" y="54" width="114" height="32" rx="12" fill="${c3}" stroke="${c2}" stroke-width="2.5"/>
+          <rect x="8" y="44" width="24" height="46" rx="10" fill="${c1}" stroke="${c2}" stroke-width="3"/>
+          <rect x="138" y="44" width="24" height="46" rx="10" fill="${c1}" stroke="${c2}" stroke-width="3"/>
+          <rect x="22" y="90" width="12" height="12" rx="4" fill="#78350F"/>
+          <rect x="136" y="90" width="12" height="12" rx="4" fill="#78350F"/>
+        </svg>`;
+      }
+      if (f.svg === "bathtub") {
+        return `<svg viewBox="0 0 180 112" class="w-full h-full drop-shadow-md overflow-visible">
+          <!-- 龍頭 -->
+          <path d="M150,44 V22 Q150,14 140,14 Q132,14 132,24" fill="none" stroke="#FACC15" stroke-width="5" stroke-linecap="round"/>
+          <!-- 浴缸內水 -->
+          <ellipse cx="90" cy="48" rx="74" ry="14" fill="#7DD3FC" stroke="#38BDF8" stroke-width="2"/>
+          <!-- 白色泡澡浴缸 -->
+          <path d="M16,48 H164 L152,88 Q148,98 134,98 H46 Q32,98 28,88 Z" fill="#FFFFFF" stroke="#F472B6" stroke-width="3.5"/>
+          <circle cx="44" cy="100" r="7" fill="#FACC15"/><circle cx="136" cy="100" r="7" fill="#FACC15"/>
+        </svg>`;
+      }
+      if (f.svg === "tent") {
+        return `<svg viewBox="0 0 170 128" class="w-full h-full drop-shadow-md overflow-visible">
+          <polygon points="85,12 14,114 156,114" fill="#16A34A" stroke="#14532D" stroke-width="3.5" stroke-linejoin="round"/>
+          <polygon points="85,36 52,114 118,114" fill="#1E293B"/>
+          <polygon points="85,12 72,32 98,32" fill="#FACC15"/>
+        </svg>`;
+      }
+      return `<div class="w-full h-full flex flex-col items-center justify-center drop-shadow-md">
+        <div class="leading-none" style="font-size:${Math.round(f.w * 0.72)}px;">${f.icon}</div>
+      </div>`;
+    }
+
+    // 互動進行中蓋在寵物前面的「夾心前景層 + 特效」（z-30）
+    function getInteractionForegroundHTML(f, secondsLeft) {
+      const fx = f.fx || ["✨", "💖", "🎵"];
+      const floatIcons = `
+        <div class="absolute -top-6 left-[22%] text-3xl fx-float" style="animation-delay:0s;">${fx[0]}</div>
+        <div class="absolute -top-10 left-[54%] text-3xl fx-float" style="animation-delay:0.55s;">${fx[1]}</div>
+        <div class="absolute -top-6 left-[78%] text-2xl fx-float" style="animation-delay:1.1s;">${fx[2]}</div>`;
+
+      // 1. 粉紅公主床棉被前景層
+      if (f.svg === "pink_bed") {
+        return `<div class="relative w-full h-full">
+          ${floatIcons}
+          <svg viewBox="0 0 200 120" class="w-full h-full overflow-visible">
+            <path d="M72,48 Q128,40 180,52 V92 H72 Q64,70 72,48 Z" fill="#F472B6" stroke="#DB2777" stroke-width="3"/>
+            <path d="M72,56 Q82,66 72,76 Q82,86 72,92" fill="none" stroke="#FCE7F3" stroke-width="4"/>
+            <circle cx="122" cy="70" r="8" fill="#FCE7F3" opacity="0.8"/>
+            <circle cx="152" cy="68" r="6" fill="#FEF08A" opacity="0.85"/>
+          </svg>
+        </div>`;
+      }
+
+      // 2. 極速賽車床星星棉被前景層
+      if (f.svg === "race_bed") {
+        return `<div class="relative w-full h-full">
+          ${floatIcons}
+          <svg viewBox="0 0 200 120" class="w-full h-full overflow-visible">
+            <path d="M72,48 Q126,40 174,54 V88 H72 Q66,68 72,48 Z" fill="#2563EB" stroke="#1E40AF" stroke-width="3"/>
+            <polygon points="118,58 121,66 130,66 123,71 125,79 118,74 111,79 113,71 106,66 115,66" fill="#FACC15"/>
+            <circle cx="48" cy="98" r="16" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><circle cx="48" cy="98" r="7" fill="#CBD5E1"/>
+            <circle cx="152" cy="98" r="16" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><circle cx="152" cy="98" r="7" fill="#CBD5E1"/>
+          </svg>
+        </div>`;
+      }
+
+      // 3. 消防車前景車門＋閃爍警燈＋動態噴水柱＋10秒滅火
+      if (f.svg === "firetruck") {
+        const isExtinguished = secondsLeft <= 2;
+        return `<div class="relative w-full h-full">
+          ${floatIcons}
+          <svg viewBox="0 0 200 125" class="w-full h-full overflow-visible">
+            <!-- 閃爍紅藍警燈 -->
+            <rect x="136" y="20" width="18" height="12" rx="4" class="siren-blink" stroke="#1E293B" stroke-width="2"/>
+            <!-- 下半部車門蓋住寵物下半身，營造坐進車內的感覺 -->
+            <path d="M120,66 H186 V94 Q186,98 180,98 H120 Z" fill="#EF4444" stroke="#7F1D1D" stroke-width="3"/>
+            <rect x="120" y="76" width="64" height="8" fill="#FACC15"/>
+            <circle cx="152" cy="100" r="16" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><circle cx="152" cy="100" r="7" fill="#E2E8F0"/>
+            <!-- 從車頂水砲往左前方噴出動態水柱 -->
+            <path d="M90,22 Q18,4 -52,82" fill="none" stroke="#38BDF8" stroke-width="11" stroke-linecap="round" opacity="0.55"/>
+            <path d="M90,22 Q18,4 -52,82" fill="none" stroke="#E0F2FE" stroke-width="5" stroke-linecap="round" class="water-stream"/>
+            <path d="M90,22 Q12,18 -46,88" fill="none" stroke="#0EA5E9" stroke-width="4" stroke-linecap="round" class="water-stream"/>
+          </svg>
+          <!-- 左前方燃燒的火苗，最後 2 秒熄滅成白煙 -->
+          <div class="absolute -left-20 bottom-1 flex flex-col items-center">
+            ${isExtinguished
+              ? `<div class="text-5xl animate-bounce">💨</div><div class="bg-emerald-500 text-white text-[11px] font-black px-2 py-0.5 rounded-full shadow">火滅了！</div>`
+              : `<div class="text-5xl fire-flicker">🔥</div><div class="text-3xl -mt-7 animate-ping">💦</div>`}
+          </div>
+        </div>`;
+      }
+
+      // 4. 粉紅公主跑車／藍跑車前景車門（讓寵物坐進駕駛座）
+      if (f.svg === "pink_car" || f.svg === "blue_car") {
+        const c1 = f.svg === "pink_car" ? "#F472B6" : "#2563EB";
+        const c2 = f.svg === "pink_car" ? "#BE185D" : "#1E3A8A";
+        return `<div class="relative w-full h-full">
+          ${floatIcons}
+          <svg viewBox="0 0 190 110" class="w-full h-full overflow-visible">
+            <path d="M18,58 Q26,48 56,50 H144 Q174,52 178,72 V84 H14 V72 Q14,62 18,58 Z" fill="${c1}" stroke="${c2}" stroke-width="3"/>
+            <rect x="30" y="64" width="130" height="7" rx="3" fill="#FFFFFF" opacity="0.7"/>
+            <circle cx="172" cy="70" r="6" fill="#FEF08A"/>
+            <circle cx="50" cy="86" r="16" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><circle cx="50" cy="86" r="7" fill="#F8FAFC"/>
+            <circle cx="142" cy="86" r="16" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><circle cx="142" cy="86" r="7" fill="#F8FAFC"/>
+          </svg>
+        </div>`;
+      }
+
+      // 5. 泡泡浴缸前景缸壁＋滿滿泡泡
+      if (f.svg === "bathtub") {
+        return `<div class="relative w-full h-full">
+          ${floatIcons}
+          <svg viewBox="0 0 180 112" class="w-full h-full overflow-visible">
+            <circle cx="42" cy="48" r="12" fill="#FFFFFF" opacity="0.92"/>
+            <circle cx="66" cy="46" r="14" fill="#FFFFFF" opacity="0.95"/>
+            <circle cx="116" cy="46" r="14" fill="#FFFFFF" opacity="0.95"/>
+            <circle cx="138" cy="48" r="12" fill="#FFFFFF" opacity="0.92"/>
+            <path d="M16,52 H164 L152,88 Q148,98 134,98 H46 Q32,98 28,88 Z" fill="#FFFFFF" stroke="#F472B6" stroke-width="3.5"/>
+            <circle cx="44" cy="100" r="7" fill="#FACC15"/><circle cx="136" cy="100" r="7" fill="#FACC15"/>
+          </svg>
+        </div>`;
+      }
+
+      // 6. 帳篷前景左右門簾＋露營營火
+      if (f.svg === "tent") {
+        return `<div class="relative w-full h-full">
+          ${floatIcons}
+          <svg viewBox="0 0 170 128" class="w-full h-full overflow-visible">
+            <polygon points="85,12 14,114 54,114" fill="#22C55E" stroke="#14532D" stroke-width="3"/>
+            <polygon points="85,12 156,114 116,114" fill="#22C55E" stroke="#14532D" stroke-width="3"/>
+          </svg>
+          <div class="absolute -right-6 bottom-0 text-3xl fire-flicker">🔥</div>
+        </div>`;
+      }
+
+      // 7. 飛碟神秘光束
+      if (f.act === "ufo") {
+        return `<div class="relative w-full h-full">
+          ${floatIcons}
+          <div class="absolute left-1/2 top-12 -translate-x-1/2 w-28 h-48 bg-gradient-to-b from-emerald-300/60 to-transparent" style="clip-path: polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%);"></div>
+        </div>`;
+      }
+
+      // 其他所有家具的通用歡樂特效
+      return `<div class="relative w-full h-full">${floatIcons}</div>`;
+    }
+
+    // ================= 10 秒全家具互動引擎 =================
+    function getInteractionPetLayout(f) {
+      if (f.svg === "pink_bed" || f.svg === "race_bed") {
+        return { dx: -2, dy: -6, pose: "pet-sleeping", transform: "rotate(-80deg) scale(0.86)", sleeping: true };
+      }
+      if (f.svg === "tent") {
+        return { dx: 0, dy: 4, pose: "pet-sleeping", transform: "scale(0.68)", sleeping: true };
+      }
+      if (f.svg === "firetruck") {
+        return { dx: 6, dy: -6, pose: "pet-playing", transform: "scale(0.62)", sleeping: false };
+      }
+      if (f.svg === "pink_car" || f.svg === "blue_car") {
+        return { dx: -2, dy: -8, pose: "pet-playing", transform: "scale(0.72)", sleeping: false };
+      }
+      if (f.svg === "bathtub") {
+        return { dx: 0, dy: -8, pose: "pet-playing", transform: "scale(0.74)", sleeping: false };
+      }
+      if (f.svg === "pink_sofa" || f.svg === "blue_sofa") {
+        return { dx: 0, dy: -8, pose: "pet-idle", transform: "scale(0.84)", sleeping: false };
+      }
+      if (f.act === "rock") {
+        return { dx: 0, dy: -6, pose: "pet-rocking", transform: "scale(0.88)", sleeping: false };
+      }
+      if (f.act === "float" || f.act === "ufo") {
+        return { dx: 0, dy: f.act === "ufo" ? 26 : -8, pose: "pet-floating", transform: "scale(0.86)", sleeping: false };
+      }
+      return { dx: 0, dy: 4, pose: "pet-playing", transform: "scale(0.92)", sleeping: false };
+    }
+
+    function renderActiveInteractionOverlay() {
+      const fgLayer = document.getElementById("room-fg-layer");
+      const bar = document.getElementById("interaction-bar");
+      const ambient = document.getElementById("room-ambient");
+      if (!activeInteraction) {
+        fgLayer.innerHTML = "";
+        bar.classList.add("hidden");
+        ambient.className = "hidden absolute inset-0 pointer-events-none z-[8] transition-all duration-500";
+        return;
+      }
+      const { item, secondsLeft } = activeInteraction;
+      const bounceCls = (item.act === "drive" || item.act === "firetruck") ? "car-bounce" : "";
+      fgLayer.innerHTML = `
+        <div class="absolute ${bounceCls}" style="left:${item.x}%; top:${item.y}%; width:${item.w}px; height:${item.h}px; transform: translate(-50%, -50%);">
+          ${getInteractionForegroundHTML(item, secondsLeft)}
+        </div>`;
+
+      bar.classList.remove("hidden");
+      document.getElementById("interaction-text").textContent = `${item.icon} ${item.tag}`;
+      document.getElementById("interaction-timer").textContent = `${secondsLeft}秒`;
+
+      if (item.act === "night") {
+        ambient.className = "absolute inset-0 pointer-events-none z-[8] bg-indigo-950/35 transition-all duration-500";
+      } else if (item.act === "glow") {
+        ambient.className = "absolute inset-0 pointer-events-none z-[8] bg-amber-200/20 transition-all duration-500";
+      } else {
+        ambient.className = "hidden absolute inset-0 pointer-events-none z-[8] transition-all duration-500";
+      }
+    }
+
+    window.startFurnitureInteraction = (fid) => {
+      const f = getFurnitureCatalog(currentKid).find(item => item.id === fid);
+      if (!f) return;
+
+      stopInteraction(false);
+
+      const layout = getInteractionPetLayout(f);
+      const mover = document.getElementById("pet-mover");
+      const flipper = document.getElementById("pet-flipper");
+      const poseWrap = document.getElementById("pet-pose-wrap");
+      const avatar = document.getElementById("pet-avatar");
+
+      clearTimeout(walkTimer);
+      flipper.style.transform = "scaleX(1)";
+      petX = Math.max(8, Math.min(92, f.x + layout.dx));
+      petY = Math.max(16, Math.min(86, f.y + layout.dy));
+      mover.style.transition = "left 0.45s ease-out, top 0.45s ease-out";
+      mover.style.left = `${petX}%`;
+      mover.style.top = `${petY}%`;
+      poseWrap.style.transform = layout.transform;
+
+      avatar.classList.remove("pet-idle", "pet-walking", "pet-sleeping", "pet-playing", "pet-rocking", "pet-floating");
+      avatar.classList.add(layout.pose);
+
+      activeInteraction = { fid, item: f, secondsLeft: 10, timerId: null, sleeping: layout.sleeping };
+      document.getElementById("pet-avatar").innerHTML = getPetSVG(currentKid, { sleeping: layout.sleeping });
+      document.getElementById("pet-speech").textContent = f.msg;
+
+      // 依互動類型播放專屬音效
+      if (f.act === "sleep") {
+        playMelody([[523, 0, 0.25], [440, 220, 0.25], [392, 440, 0.35]]);
+      } else if (f.act === "firetruck") {
+        playMelody([[660, 0, 0.22, "triangle"], [880, 240, 0.22, "triangle"], [660, 480, 0.22, "triangle"], [880, 720, 0.22, "triangle"]]);
+      } else if (f.act === "music") {
+        playMelody([[523, 0, 0.16], [587, 170, 0.16], [659, 340, 0.16], [784, 510, 0.25]]);
+      } else if (f.act === "drive") {
+        playMelody([[220, 0, 0.18, "sawtooth"], [330, 160, 0.22, "sawtooth"]]);
+      } else {
+        playTone(659, 0.16);
+      }
+
+      speak(f.msg);
+      renderActiveInteractionOverlay();
+
+      activeInteraction.timerId = setInterval(() => {
+        if (!activeInteraction) return;
+        activeInteraction.secondsLeft -= 1;
+        if (activeInteraction.secondsLeft <= 0) {
+          stopInteraction(true);
+        } else {
+          renderActiveInteractionOverlay();
+        }
+      }, 1000);
+    };
+
+    function stopInteraction(completedNormally = false) {
+      if (!activeInteraction) return;
+      const finishedItem = activeInteraction.item;
+      clearInterval(activeInteraction.timerId);
+      activeInteraction = null;
+
+      const mover = document.getElementById("pet-mover");
+      const poseWrap = document.getElementById("pet-pose-wrap");
+      const avatar = document.getElementById("pet-avatar");
+
+      poseWrap.style.transform = "";
+      avatar.classList.remove("pet-sleeping", "pet-playing", "pet-rocking", "pet-floating", "pet-walking");
+      avatar.classList.add("pet-idle");
+      avatar.innerHTML = getPetSVG(currentKid, { sleeping: false });
+      renderActiveInteractionOverlay();
+
+      if (completedNormally) {
+        // 自動起床／下車，跳回地板開心慶祝
+        mover.style.transition = "left 0.6s ease-out, top 0.6s ease-out";
+        petX = Math.max(18, Math.min(82, petX + (petX > 50 ? -12 : 12)));
+        petY = 74;
+        mover.style.left = `${petX}%`;
+        mover.style.top = `${petY}%`;
+        setTimeout(() => { if (!isDragging) mover.style.transition = "left 1.8s ease-in-out, top 1.8s ease-in-out"; }, 650);
+
+        avatar.classList.remove("pet-pop"); void avatar.offsetWidth; avatar.classList.add("pet-pop");
+        playTone(784, 0.18);
+        if (finishedItem.act === "firetruck") confetti({ particleCount: 55, spread: 60, origin: { y: 0.5 } });
+        document.getElementById("pet-speech").textContent = finishedItem.end;
+        speak(finishedItem.end);
+      }
+    }
+
+    // ================= 寵物拖曳系統 (iPad 觸控＋滑鼠) =================
+    function findOverlappingFurniture() {
+      const petRect = document.getElementById("pet-avatar").getBoundingClientRect();
+      const padX = petRect.width * 0.18, padY = petRect.height * 0.18;
+      const pL = petRect.left + padX, pR = petRect.right - padX, pT = petRect.top + padY, pB = petRect.bottom - padY;
+
+      let bestFid = null, bestArea = 0;
+      document.querySelectorAll(".furniture-item").forEach(el => {
+        const r = el.getBoundingClientRect();
+        const ox = Math.max(0, Math.min(pR, r.right) - Math.max(pL, r.left));
+        const oy = Math.max(0, Math.min(pB, r.bottom) - Math.max(pT, r.top));
+        const area = ox * oy;
+        if (area > bestArea) {
+          bestArea = area;
+          bestFid = el.dataset.fid;
+        }
+      });
+      return bestFid;
+    }
+
+    function setDropHighlight(fid) {
+      if (hoveredFid === fid) return;
+      hoveredFid = fid;
+      document.querySelectorAll(".furniture-item").forEach(el => {
+        el.classList.toggle("furniture-drop-target", el.dataset.fid === fid);
+      });
+    }
+
+    function setupPetDrag() {
+      const avatar = document.getElementById("pet-avatar");
+      const mover = document.getElementById("pet-mover");
+      const room = document.getElementById("pet-room");
+
+      avatar.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        isDragging = true;
+        dragMoved = false;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        try { avatar.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      avatar.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        const dist = Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY);
+        if (!dragMoved && dist > 10) {
+          dragMoved = true;
+          if (activeInteraction) stopInteraction(false);
+          clearTimeout(walkTimer);
+          mover.classList.add("dragging");
+          document.getElementById("pet-pose-wrap").style.transform = "scale(1.08)";
+          document.getElementById("pet-speech").textContent = "放開我就可以玩囉！✨";
+        }
+        if (dragMoved) {
+          const rect = room.getBoundingClientRect();
+          petX = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+          petY = Math.max(12, Math.min(88, ((e.clientY - rect.top) / rect.height) * 100));
+          mover.style.left = `${petX}%`;
+          mover.style.top = `${petY}%`;
+          setDropHighlight(findOverlappingFurniture());
+        }
+      });
+
+      const endDrag = (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        try { avatar.releasePointerCapture(e.pointerId); } catch (_) {}
+        mover.classList.remove("dragging");
+        mover.style.transition = "left 1.8s ease-in-out, top 1.8s ease-in-out";
+
+        const dropFid = dragMoved ? findOverlappingFurniture() : null;
+        setDropHighlight(null);
+
+        if (!dragMoved) {
+          petInteract();
+        } else if (dropFid) {
+          document.getElementById("pet-pose-wrap").style.transform = "";
+          startFurnitureInteraction(dropFid);
+        } else {
+          document.getElementById("pet-pose-wrap").style.transform = "";
+          // 若拖到半空中放開，讓寵物自動落回地板高度
+          if (petY < 58) {
+            petY = 72;
+            mover.style.transition = "left 0.45s ease-out, top 0.45s ease-out";
+            mover.style.top = `${petY}%`;
+          }
+          playTone(480, 0.08);
+          document.getElementById("pet-speech").textContent = "把我拖到家具上試試看吧！";
+        }
+      };
+
+      avatar.addEventListener("pointerup", endDrag);
+      avatar.addEventListener("pointercancel", endDrag);
+    }
+
     // ================= 寵物自由散步引擎 =================
     function movePetTo(targetX, targetY) {
+      if (isDragging || activeInteraction) return;
       const mover = document.getElementById("pet-mover");
       const flipper = document.getElementById("pet-flipper");
       const avatar = document.getElementById("pet-avatar");
       if (!mover) return;
+      mover.style.transition = "left 1.8s ease-in-out, top 1.8s ease-in-out";
       flipper.style.transform = targetX < petX ? "scaleX(-1)" : "scaleX(1)";
       petX = targetX; petY = targetY;
       avatar.classList.remove("pet-idle"); avatar.classList.add("pet-walking");
       mover.style.left = `${petX}%`; mover.style.top = `${petY}%`;
       clearTimeout(walkTimer);
-      walkTimer = setTimeout(() => { avatar.classList.remove("pet-walking"); avatar.classList.add("pet-idle"); }, 2200);
+      walkTimer = setTimeout(() => {
+        if (!activeInteraction) {
+          avatar.classList.remove("pet-walking"); avatar.classList.add("pet-idle");
+        }
+      }, 1850);
     }
 
     setInterval(() => {
       if (document.getElementById("kid-view").classList.contains("hidden")) return;
-      movePetTo(Math.floor(Math.random() * 68) + 16, Math.floor(Math.random() * 20) + 60);
-    }, 4800);
+      if (isDragging || activeInteraction) return;
+      movePetTo(Math.floor(Math.random() * 64) + 18, Math.floor(Math.random() * 18) + 64);
+    }, 5200);
 
     setInterval(() => {
       if (normalizeStateAndCheckDailyPoop()) saveState();
     }, 60000);
 
     window.commandPetWalk = (e) => {
+      if (isDragging) return;
+      if (activeInteraction) stopInteraction(false);
       const rect = document.getElementById("pet-room").getBoundingClientRect();
       const xPct = Math.max(12, Math.min(88, ((e.clientX - rect.left) / rect.width) * 100));
-      const yPct = Math.max(58, Math.min(84, ((e.clientY - rect.top) / rect.height) * 100));
+      const yPct = Math.max(60, Math.min(86, ((e.clientY - rect.top) / rect.height) * 100));
       playTone(440, 0.08);
       movePetTo(xPct, yPct);
     };
@@ -752,7 +1285,7 @@
       return "";
     }
 
-    function getPetSVG(kidId) {
+    function getPetSVG(kidId, opts = {}) {
       const kid = state.kids[kidId];
       const evo = getEvolutionInfo(kid.petType, kid.level);
       const catalog = getClothesCatalog(kidId);
@@ -761,11 +1294,16 @@
       const hatItem = getItem("hat"), faceItem = getItem("face"), outfitItem = getItem("outfit"), handItem = getItem("hand");
       const isHungry = kid.hunger < 40;
       const isBunny = kid.petType === "bunny";
+      const isSleeping = Boolean(opts.sleeping);
 
       const bodyColor = isBunny ? "#FFF5F7" : "#FB923C";
       const strokeColor = isBunny ? "#FBCFE8" : "#C2410C";
       const bellyColor = isBunny ? "#FFE4E6" : "#FEF3C7";
-      const mouth = isHungry ? `<path d="M62,79 Q70,73 78,79" stroke="#334155" stroke-width="2.8" fill="none" stroke-linecap="round"/>` : `<path d="M62,76 Q66,81 70,76 Q74,81 78,76" stroke="#334155" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+      const mouth = isSleeping
+        ? `<circle cx="70" cy="78" r="3" fill="#94A3B8" opacity="0.65"/>`
+        : isHungry
+          ? `<path d="M62,79 Q70,73 78,79" stroke="#334155" stroke-width="2.8" fill="none" stroke-linecap="round"/>`
+          : `<path d="M62,76 Q66,81 70,76 Q74,81 78,76" stroke="#334155" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
 
       const stage4Aura = evo.stage >= 4
         ? `<circle cx="70" cy="84" r="62" fill="none" stroke="${isBunny ? "#F472B6" : "#FACC15"}" stroke-width="3.5" stroke-dasharray="10 6" opacity="0.65" class="sparkle-anim"/>
@@ -782,8 +1320,12 @@
       const babyPacifier = evo.stage === 1
         ? `<ellipse cx="70" cy="80" rx="8" ry="6" fill="${isBunny ? "#F472B6" : "#38BDF8"}" stroke="#FFF" stroke-width="1.5"/><circle cx="70" cy="81" r="3" fill="#FFF"/>` : "";
 
-      const eyeSparkle = evo.stage >= 2
-        ? `<circle cx="57" cy="64" r="1.4" fill="#FFF"/><circle cx="87" cy="64" r="1.4" fill="#FFF"/>` : "";
+      const eyesSVG = isSleeping
+        ? `<path d="M48,63 Q55,69 62,63" stroke="#1E293B" stroke-width="3" fill="none" stroke-linecap="round"/>
+           <path d="M78,63 Q85,69 92,63" stroke="#1E293B" stroke-width="3" fill="none" stroke-linecap="round"/>`
+        : `<circle cx="55" cy="62" r="5.5" fill="#1E293B"/><circle cx="53" cy="60" r="2.2" fill="#FFF"/>
+           <circle cx="85" cy="62" r="5.5" fill="#1E293B"/><circle cx="83" cy="60" r="2.2" fill="#FFF"/>
+           ${evo.stage >= 2 ? `<circle cx="57" cy="64" r="1.4" fill="#FFF"/><circle cx="87" cy="64" r="1.4" fill="#FFF"/>` : ""}`;
 
       const earsSVG = isBunny
         ? `<g><ellipse cx="52" cy="24" rx="10" ry="23" transform="rotate(-12 52 24)" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/><ellipse cx="52" cy="25" rx="5" ry="15" transform="rotate(-12 52 25)" fill="#F9A8D4"/><ellipse cx="88" cy="24" rx="10" ry="23" transform="rotate(12 88 24)" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/><ellipse cx="88" cy="25" rx="5" ry="15" transform="rotate(12 88 25)" fill="#F9A8D4"/></g>`
@@ -800,8 +1342,7 @@
 
       return `
         <svg viewBox="0 0 140 155" class="w-full h-full drop-shadow-md overflow-visible" style="transform: scale(${evo.scale}); transform-origin: center bottom; transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);">
-          ${stage4Aura}
-          <ellipse cx="70" cy="144" rx="34" ry="8" fill="rgba(0,0,0,0.16)"/>
+          ${isSleeping ? "" : `${stage4Aura}<ellipse cx="70" cy="144" rx="34" ry="8" fill="rgba(0,0,0,0.16)"/>`}
           <g class="pet-rig">
             ${tailSVG}
             ${renderAccessorySVG(handItem, "back")}
@@ -818,17 +1359,15 @@
             ${isBunny ? stage3Feature : ""}
             <circle cx="70" cy="64" r="32" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/>
             ${stripesSVG}
-            <circle cx="55" cy="62" r="5.5" fill="#1E293B"/><circle cx="53" cy="60" r="2.2" fill="#FFF"/>
-            <circle cx="85" cy="62" r="5.5" fill="#1E293B"/><circle cx="83" cy="60" r="2.2" fill="#FFF"/>
-            ${eyeSparkle}
+            ${eyesSVG}
             <ellipse cx="44" cy="70" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.7"/>
             <ellipse cx="96" cy="70" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.7"/>
             <polygon points="67,70 73,70 70,74" fill="${isBunny ? "#F472B6" : "#7C2D12"}"/>
             ${mouth}
             ${babyPacifier}
-            ${renderAccessorySVG(faceItem, "face")}
+            ${isSleeping ? "" : renderAccessorySVG(faceItem, "face")}
             ${renderAccessorySVG(hatItem, "hat")}
-            ${stage3Sparkles}
+            ${isSleeping ? "" : stage3Sparkles}
           </g>
         </svg>`;
     }
@@ -894,7 +1433,7 @@
 
       const house = HOUSE_LEVELS.find(h => h.level === kid.houseLevel) || HOUSE_LEVELS[0];
       const nextHouse = HOUSE_LEVELS.find(h => h.level === kid.houseLevel + 1);
-      document.getElementById("room-wall").className = `absolute inset-x-0 top-0 h-[55%] transition-all duration-700 ${house.wall}`;
+      document.getElementById("room-wall").className = `absolute inset-x-0 top-0 h-[52%] transition-all duration-700 ${house.wall}`;
       document.getElementById("room-badge").textContent = `${house.icon} Lv.${house.level} ${house.name}`;
       document.getElementById("stage-badge").textContent = evo.badge;
       document.getElementById("evo-hint").textContent = evo.nextLv ? `✨ 再升 ${evo.nextLv - kid.level} 級就會長大變身！` : "👑 已進化到最頂級傳說型態！";
@@ -909,7 +1448,7 @@
         cleanBtn.disabled = false;
         cleanBtn.textContent = "🧹 清大便 (免費)";
         cleanBtn.className = "bg-emerald-500 active:scale-95 text-white font-black py-2.5 rounded-2xl shadow-md text-xs sm:text-sm transition animate-pulse";
-        document.getElementById("pet-speech").textContent = "哎呀！我大便了，快幫我清乾淨吧！💩";
+        if (!activeInteraction) document.getElementById("pet-speech").textContent = "哎呀！我大便了，快幫我清乾淨吧！💩";
       } else {
         poopEl.classList.add("hidden");
         cleanBtn.disabled = true;
@@ -928,10 +1467,18 @@
         upBtn.className = "bg-amber-100 text-amber-700 font-black py-2.5 rounded-2xl text-xs sm:text-sm";
       }
 
+      // 渲染房間內所有可互動家具（每個項目獨立 z-10，可拖曳重疊或點擊直接互動）
       const fCat = getFurnitureCatalog(currentKid);
       document.getElementById("room-furniture-layer").innerHTML = (kid.placedFurniture || []).map(fid => {
         const f = fCat.find(item => item.id === fid);
-        return f ? `<div class="absolute drop-shadow-md" style="${f.pos}">${f.icon}</div>` : "";
+        if (!f) return "";
+        const isCarActive = activeInteraction && activeInteraction.fid === f.id && (f.act === "drive" || f.act === "firetruck");
+        return `
+          <div data-fid="${f.id}" onclick="event.stopPropagation(); startFurnitureInteraction('${f.id}')"
+               class="furniture-item absolute z-10 pointer-events-auto cursor-pointer ${isCarActive ? "car-bounce" : ""}"
+               style="left:${f.x}%; top:${f.y}%; width:${f.w}px; height:${f.h}px; transform: translate(-50%, -50%);">
+            ${getFurnitureBaseHTML(f)}
+          </div>`;
       }).join("");
 
       document.getElementById("kid-coins").textContent = kid.coins;
@@ -942,9 +1489,9 @@
       document.getElementById("pet-hunger-bar").className = `h-full transition-all duration-500 ${kid.hunger < 40 ? "bg-rose-400" : "bg-emerald-400"}`;
       document.getElementById("pet-exp-text").textContent = `${kid.exp}/${maxExp}`;
       document.getElementById("pet-exp-bar").style.width = `${expPct}%`;
-      const petSvgHtml = getPetSVG(currentKid);
-      document.getElementById("pet-avatar").innerHTML = petSvgHtml;
-      document.getElementById("wardrobe-preview").innerHTML = petSvgHtml;
+
+      document.getElementById("pet-avatar").innerHTML = getPetSVG(currentKid, { sleeping: Boolean(activeInteraction && activeInteraction.sleeping) });
+      document.getElementById("wardrobe-preview").innerHTML = getPetSVG(currentKid, { sleeping: false });
 
       const grid = document.getElementById("kid-task-grid");
       grid.innerHTML = "";
@@ -996,7 +1543,7 @@
         }).join("");
       }
 
-      document.getElementById("furniture-title").textContent = currentKid === "sister" ? "🐰 宸希夢幻家具店 (18款)" : "🐯 翔岳酷炫家具店 (18款)";
+      document.getElementById("furniture-title").textContent = currentKid === "sister" ? "🐰 宸希互動家具店 (19款)" : "🐯 翔岳互動家具店 (19款)";
       document.getElementById("kid-furniture-grid").innerHTML = fCat.map(f => {
         const owned = kid.ownedFurniture.includes(f.id);
         const placed = kid.placedFurniture.includes(f.id);
@@ -1004,9 +1551,10 @@
           ? `<button onclick="event.stopPropagation(); toggleFurniture('${f.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${placed ? "bg-slate-200 text-slate-600" : "bg-sky-500 text-white"}">${placed ? "收起來" : "擺進房間 🏠"}</button>`
           : `<button onclick="event.stopPropagation(); buyFurniture('${f.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${kid.coins >= f.cost ? "bg-amber-400 text-amber-950" : "bg-slate-100 text-slate-400"}">${f.cost} 🪙 購買</button>`;
         return `
-          <div onclick="speak('${f.name}')" class="bg-white rounded-2xl p-3 shadow-sm border-2 ${placed ? "border-sky-400 bg-sky-50/30" : "border-slate-100"} flex flex-col items-center text-center cursor-pointer">
+          <div onclick="speak('${f.name}，把寵物拖上去可以${f.tag}喔')" class="bg-white rounded-2xl p-3 shadow-sm border-2 ${placed ? "border-sky-400 bg-sky-50/30" : "border-slate-100"} flex flex-col items-center text-center cursor-pointer">
             <div class="text-4xl my-1">${f.icon}</div>
             <div class="font-black text-xs sm:text-sm text-slate-700">${f.name}</div>
+            <span class="bg-indigo-50 text-indigo-600 font-bold text-[11px] px-2 py-0.5 rounded-full mt-1">✨ ${f.tag}</span>
             ${btn}
           </div>`;
       }).join("");
@@ -1085,7 +1633,12 @@
     }
 
     // ================= 小孩互動邏輯 =================
-    window.switchKid = (k) => { currentKid = k; speak(`現在是${state.kids[k].name}的${getEvolutionInfo(state.kids[k].petType, state.kids[k].level).title}`); renderKidView(); };
+    window.switchKid = (k) => {
+      stopInteraction(false);
+      currentKid = k;
+      speak(`現在是${state.kids[k].name}的${getEvolutionInfo(state.kids[k].petType, state.kids[k].level).title}`);
+      renderKidView();
+    };
     window.setKidTab = (t) => { currentTab = t; renderKidView(); };
     window.setWardrobeMode = (m) => { wardrobeMode = m; renderKidView(); };
     window.setWardrobeSlot = (s) => { wardrobeSlot = s; renderKidView(); };
@@ -1121,7 +1674,6 @@
 
       closeFoodMenu();
 
-      // 觸發寵物吃飯彈跳與食物飄浮動畫
       const av = document.getElementById("pet-avatar");
       av.classList.remove("pet-pop"); void av.offsetWidth; av.classList.add("pet-pop");
       const fx = document.getElementById("pet-eat-fx");
@@ -1152,13 +1704,17 @@
     };
 
     window.petInteract = () => {
+      if (activeInteraction) {
+        speak(activeInteraction.item.msg);
+        return;
+      }
       const el = document.getElementById("pet-avatar");
       el.classList.remove("pet-pop"); void el.offsetWidth; el.classList.add("pet-pop");
       playTone(587, 0.12);
       const kid = state.kids[currentKid];
       const msg = kid.hasPoop
         ? "哎呀！我大便了，快幫我清乾淨吧！"
-        : ["好癢喔哈哈！", "我想吃壽司跟拉麵！", "幫我去衣櫃換新衣服吧！", "這個房間好漂亮喔！"][Math.floor(Math.random() * 4)];
+        : ["把我拖到床上或車子上玩吧！", "我想吃壽司跟拉麵！", "幫我去衣櫃換新衣服吧！", "好癢喔哈哈！"][Math.floor(Math.random() * 4)];
       document.getElementById("pet-speech").textContent = msg;
       speak(msg);
     };
@@ -1225,11 +1781,12 @@
       if (!item || kid.coins < item.cost) return speak("金幣還不夠喔！");
       kid.coins -= item.cost; kid.ownedFurniture.push(fid); kid.placedFurniture.push(fid);
       confetti({ particleCount: 50, spread: 50 }); playTone(659, 0.15);
-      speak(`買到${item.name}了！已經擺進房間囉！`); await saveState();
+      speak(`買到${item.name}了！快把寵物拖上去${item.tag}吧！`); await saveState();
     };
 
     window.toggleFurniture = async (fid) => {
       const kid = state.kids[currentKid];
+      if (activeInteraction && activeInteraction.fid === fid) stopInteraction(false);
       kid.placedFurniture = kid.placedFurniture.includes(fid)
         ? kid.placedFurniture.filter(id => id !== fid)
         : [...kid.placedFurniture, fid];
@@ -1356,6 +1913,8 @@
     window.saveSettings = async () => { state.discordWebhook = document.getElementById("webhook-input").value.trim(); await saveState(); alert("設定已儲存！"); };
 
     // ================= 路由與初始化 =================
+    setupPetDrag();
+
     const role = new URLSearchParams(location.search).get("role");
     if (role === "parent") {
       document.getElementById("parent-view").classList.remove("hidden");
@@ -1370,7 +1929,7 @@
     if (isFirebaseReady) {
       onSnapshot(familyDocRef, (snap) => { if (snap.exists()) { state = snap.data(); renderAll(true); } else saveState(); });
     } else {
-      const saved = localStorage.getItem("joon_home_state_v9");
+      const saved = localStorage.getItem("joon_home_state_v10");
       if (saved) state = JSON.parse(saved);
       renderAll(true);
     }
