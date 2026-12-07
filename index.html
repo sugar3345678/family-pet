@@ -12,12 +12,12 @@
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
-    /* 寵物待機與走路手腳動畫 */
     @keyframes breathe { 0%, 100% { transform: translateY(0px) scaleY(1); } 50% { transform: translateY(-4px) scaleY(1.02); } }
     @keyframes walkBody { 0%, 100% { transform: translateY(0px) rotate(-2deg); } 50% { transform: translateY(-9px) rotate(2deg); } }
     @keyframes swingL { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
     @keyframes swingR { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(-18deg); } }
     @keyframes bouncePop { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-4deg); } 70% { transform: scale(0.94) rotate(4deg); } 100% { transform: scale(1); } }
+    @keyframes twinkle { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
     .pet-idle .pet-rig { animation: breathe 2.4s ease-in-out infinite; transform-origin: 70px 140px; }
     .pet-walking .pet-rig { animation: walkBody 0.42s ease-in-out infinite; transform-origin: 70px 140px; }
     .pet-walking .limb-l { animation: swingL 0.42s ease-in-out infinite; transform-origin: 55px 115px; }
@@ -25,8 +25,8 @@
     .pet-walking .arm-l { animation: swingR 0.42s ease-in-out infinite; transform-origin: 46px 96px; }
     .pet-walking .arm-r { animation: swingL 0.42s ease-in-out infinite; transform-origin: 94px 96px; }
     .pet-pop { animation: bouncePop 0.5s ease; }
+    .sparkle-anim { animation: twinkle 1.8s ease-in-out infinite; transform-origin: center; }
     #pet-mover { transition: left 2.2s ease-in-out, top 2.2s ease-in-out; }
-    /* 溫馨木質地板與壁紙紋理 */
     .wood-floor {
       background-color: #D99B52;
       background-image:
@@ -41,7 +41,7 @@
 <body class="bg-amber-50 min-h-screen text-slate-800 pb-12">
 
   <div id="demo-banner" class="hidden bg-rose-500 text-white text-center text-xs py-1.5 px-3 font-bold">
-    目前為本機測試模式（尚未填入 firebaseConfig，資料不會跨裝置同步）
+    目前為本機測試模式（尚未偵測到 config.js，資料不會跨裝置同步）
   </div>
 
   <!-- ================= 小孩端介面 (iPad mini) ================= -->
@@ -64,10 +64,9 @@
       </div>
     </div>
 
-    <!-- 2.5D 溫馨寵物房間 (含壁紙、木門、小黑板、拉簾窗、木地板) -->
+    <!-- 2.5D 溫馨寵物房間 -->
     <div class="bg-white rounded-3xl p-2.5 sm:p-3 shadow-md border-2 border-amber-100 mb-4">
       <div id="pet-room" onclick="commandPetWalk(event)" class="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden cursor-pointer border-2 border-amber-200 select-none">
-        <!-- 牆壁層 -->
         <div id="room-wall" class="absolute inset-x-0 top-0 h-[55%] transition-all duration-700">
           <!-- 左側木門 -->
           <div class="absolute bottom-0 left-[6%] w-16 sm:w-20 h-32 sm:h-36 bg-amber-700/80 border-4 border-amber-900/40 rounded-t-lg shadow-inner pointer-events-none">
@@ -85,18 +84,18 @@
             <div class="absolute top-2 right-3 w-5 h-5 bg-yellow-300 rounded-full"></div>
             <div class="absolute inset-y-0 left-1/2 w-1 bg-amber-100"></div>
             <div class="absolute inset-x-0 top-1/2 h-1 bg-amber-100"></div>
-            <!-- 窗簾 -->
             <div class="absolute top-0 left-0 w-7 h-full bg-amber-300/90 rounded-br-3xl border-r-2 border-amber-400"></div>
             <div class="absolute top-0 right-0 w-7 h-full bg-amber-300/90 rounded-bl-3xl border-l-2 border-amber-400"></div>
           </div>
         </div>
-        <!-- 踢腳線 -->
         <div class="absolute inset-x-0 top-[55%] h-2.5 bg-amber-100 border-y border-amber-300 z-[5] pointer-events-none"></div>
-        <!-- 木質地板層 -->
         <div id="room-floor" class="absolute inset-x-0 bottom-0 h-[45%] wood-floor transition-all duration-700"></div>
-        <!-- 房子等級標籤 -->
+        <!-- 房子與進化階段標籤 -->
         <div id="room-badge" class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-black text-slate-700 shadow z-10">
-          🏡 Lv.1 溫馨木屋
+          🏡 Lv.1 溫馨點點屋
+        </div>
+        <div id="stage-badge" class="absolute top-2.5 right-2.5 bg-amber-400/95 text-amber-950 px-3 py-1 rounded-full text-xs font-black shadow z-10">
+          🍼 寶寶期
         </div>
         <!-- 家具擺放圖層 -->
         <div id="room-furniture-layer" class="absolute inset-0 pointer-events-none z-10"></div>
@@ -122,14 +121,16 @@
             <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
               <div id="pet-hunger-bar" class="bg-emerald-400 h-full transition-all duration-500" style="width: 100%"></div>
             </div>
+            <div id="evo-hint" class="text-[11px] font-bold text-indigo-600 mt-1">✨ 升到 Lv.3 就會長大變身！</div>
           </div>
           <div>
             <div class="flex justify-between text-xs font-bold mb-1">
-              <span>⭐ <span id="pet-name">甜心兔</span> Lv.<span id="pet-level">1</span></span><span id="pet-exp-text">0/100</span>
+              <span class="truncate">⭐ <span id="pet-name">甜心兔寶寶</span></span><span class="flex-shrink-0">Lv.<span id="pet-level">1</span></span>
             </div>
             <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
               <div id="pet-exp-bar" class="bg-indigo-400 h-full transition-all duration-500" style="width: 0%"></div>
             </div>
+            <div class="text-[11px] font-bold text-slate-400 mt-1 text-right">經驗值 <span id="pet-exp-text">0/100</span></div>
           </div>
         </div>
         <div class="sm:col-span-5 flex gap-2">
@@ -158,7 +159,6 @@
 
     <!-- 分頁 2：獨立衣櫃與專屬精品服飾店 -->
     <div id="kid-wardrobe-section" class="hidden space-y-4">
-      <!-- 試衣鏡預覽區 -->
       <div class="bg-gradient-to-r from-pink-50 via-white to-sky-50 rounded-3xl p-4 border-2 border-amber-200 shadow-sm flex flex-col sm:flex-row items-center gap-4">
         <div id="wardrobe-preview" class="w-40 h-44 flex-shrink-0 flex items-center justify-center bg-white/80 rounded-2xl border-2 border-dashed border-amber-300 shadow-inner"></div>
         <div class="flex-1 w-full">
@@ -166,12 +166,10 @@
             <h3 class="font-black text-lg text-slate-800" id="wardrobe-title">🐰 甜心兔的專屬衣櫃</h3>
             <button onclick="clearAllClothes()" class="text-xs font-bold bg-rose-100 text-rose-600 px-3 py-1 rounded-full">全部脫掉</button>
           </div>
-          <!-- 切換「我的衣櫃」vs「服飾商店」 -->
           <div class="grid grid-cols-2 gap-2 mb-3">
             <button onclick="setWardrobeMode('closet')" id="wmode-closet" class="py-2 rounded-xl font-black text-sm border-2 transition">🚪 我的衣櫃</button>
             <button onclick="setWardrobeMode('buy')" id="wmode-buy" class="py-2 rounded-xl font-black text-sm border-2 transition">🛍️ 買新衣服</button>
           </div>
-          <!-- 4 大部位篩選 -->
           <div class="grid grid-cols-4 gap-1.5">
             <button onclick="setWardrobeSlot('hat')" id="wslot-hat" class="py-1.5 rounded-xl font-black text-xs sm:text-sm border transition">👑 頭冠帽</button>
             <button onclick="setWardrobeSlot('face')" id="wslot-face" class="py-1.5 rounded-xl font-black text-xs sm:text-sm border transition">🕶️ 眼鏡臉</button>
@@ -180,7 +178,6 @@
           </div>
         </div>
       </div>
-      <!-- 服飾網格 -->
       <div id="kid-clothes-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
     </div>
 
@@ -267,26 +264,23 @@
             <button onclick="saveSettings()" class="bg-slate-800 text-white text-xs font-bold px-4 rounded-xl">儲存</button>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2 pt-2">
-          <button onclick="decreaseHunger()" class="bg-orange-100 text-orange-700 font-bold text-xs py-2.5 rounded-xl">⏳ 模擬經過半天</button>
-          <button onclick="bonusCoins()" class="bg-emerald-100 text-emerald-700 font-bold text-xs py-2.5 rounded-xl">🎁 發零用金 (+50🪙)</button>
+        <div class="grid grid-cols-3 gap-2 pt-2">
+          <button onclick="decreaseHunger()" class="bg-orange-100 text-orange-700 font-bold text-xs py-2.5 rounded-xl">⏳ 經過半天</button>
+          <button onclick="bonusCoins()" class="bg-emerald-100 text-emerald-700 font-bold text-xs py-2.5 rounded-xl">🎁 +50金幣</button>
+          <button onclick="testLevelUp()" class="bg-indigo-100 text-indigo-700 font-bold text-xs py-2.5 rounded-xl">⭐ 測試+1級</button>
         </div>
         <button onclick="location.href='?role=kid'" class="w-full bg-sky-100 text-sky-700 font-bold text-xs py-2.5 rounded-xl">👀 切換小孩畫面</button>
       </div>
     </div>
   </div>
 
-  <!-- ================= 核心程式與 Firebase 同步 ================= -->
+  <!-- ================= 核心程式與 Firebase 同步 (沿用 config.js) ================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    // =====================================================================
-    // 【重要】請把你的 Firebase 設定貼回這裡！
-    // =====================================================================
     import { firebaseConfig } from "./config.js";
 
-    const isFirebaseReady = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
+    const isFirebaseReady = Boolean(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId);
     let db = null, familyDocRef = null;
 
     if (isFirebaseReady) {
@@ -295,6 +289,15 @@
       familyDocRef = doc(db, "families", "my_home_v1");
     } else {
       document.getElementById("demo-banner").classList.remove("hidden");
+    }
+
+    // ================= 寵物 4 階段成長進化設定 =================
+    function getEvolutionInfo(petType, level) {
+      const isBunny = petType === "bunny";
+      if (level >= 10) return { stage: 4, scale: 1.15, badge: "👑 傳說王者期", title: isBunny ? "夢幻公主兔" : "傳說虎王", nextLv: null };
+      if (level >= 6)  return { stage: 3, scale: 1.05, badge: "✨ 閃耀星光期", title: isBunny ? "星光甜心兔" : "閃電元氣虎", nextLv: 10 };
+      if (level >= 3)  return { stage: 2, scale: 0.94, badge: "🌟 活潑成長期", title: isBunny ? "活潑甜心兔" : "勇敢元氣虎", nextLv: 6 };
+      return { stage: 1, scale: 0.80, badge: "🍼 可愛寶寶期", title: isBunny ? "甜心兔寶寶" : "元氣虎寶寶", nextLv: 3 };
     }
 
     // ================= 房子升級目錄 =================
@@ -306,9 +309,7 @@
     ];
 
     // ================= 姊姊(甜心兔) 專屬 60 項商品 =================
-    // 42 件服飾配件 + 18 件專屬家具 = 60 項
     const BUNNY_CLOTHES = [
-      // 頭冠與帽飾 (12)
       { id: "b_h1", slot: "hat", name: "鑽石公主皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#38BDF8" },
       { id: "b_h2", slot: "hat", name: "粉紅大蝴蝶結", icon: "🎀", cost: 20, style: "bow", c1: "#F472B6", c2: "#EC4899" },
       { id: "b_h3", slot: "hat", name: "冰雪女王皇冠", icon: "❄️", cost: 45, style: "tiara", c1: "#7DD3FC", c2: "#E0F2FE" },
@@ -321,7 +322,6 @@
       { id: "b_h10", slot: "hat", name: "天空藍蝴蝶結", icon: "🩵", cost: 20, style: "bow", c1: "#38BDF8", c2: "#0284C7" },
       { id: "b_h11", slot: "hat", name: "小紅帽頭巾", icon: "🍒", cost: 30, style: "beret", c1: "#EF4444", c2: "#FCA5A5" },
       { id: "b_h12", slot: "hat", name: "黃金天使光環", icon: "😇", cost: 55, style: "halo", c1: "#FACC15", c2: "#FEF08A" },
-      // 臉部與眼鏡 (8)
       { id: "b_f1", slot: "face", name: "粉紅愛心墨鏡", icon: "🩷", cost: 25, style: "heartg", c1: "#EC4899", c2: "#FBCFE8" },
       { id: "b_f2", slot: "face", name: "星星圓框眼鏡", icon: "⭐", cost: 25, style: "roundg", c1: "#F59E0B", c2: "#FEF08A" },
       { id: "b_f3", slot: "face", name: "紫色夢幻眼鏡", icon: "👓", cost: 20, style: "roundg", c1: "#A855F7", c2: "#F3E8FF" },
@@ -330,7 +330,6 @@
       { id: "b_f6", slot: "face", name: "閃亮臉頰星星", icon: "✨", cost: 15, style: "blush", c1: "#FACC15", c2: "#F472B6" },
       { id: "b_f7", slot: "face", name: "薄荷綠太陽鏡", icon: "🕶️", cost: 25, style: "sung", c1: "#14B8A6", c2: "#99F6E4" },
       { id: "b_f8", slot: "face", name: "櫻花愛心臉貼", icon: "🌸", cost: 15, style: "blush", c1: "#FB7185", c2: "#FBCFE8" },
-      // 衣服與洋裝 (12)
       { id: "b_o1", slot: "outfit", name: "粉紅公主蓬蓬裙", icon: "👗", cost: 35, style: "dress", c1: "#F472B6", c2: "#FBCFE8" },
       { id: "b_o2", slot: "outfit", name: "冰雪藍禮服", icon: "❄️", cost: 50, style: "dress", c1: "#38BDF8", c2: "#E0F2FE" },
       { id: "b_o3", slot: "outfit", name: "紫羅蘭仙女裙", icon: "🪻", cost: 45, style: "dress", c1: "#A855F7", c2: "#E9D5FF" },
@@ -343,7 +342,6 @@
       { id: "b_o10", slot: "outfit", name: "薄荷糖果毛衣", icon: "🧶", cost: 25, style: "hoodie", c1: "#2DD4BF", c2: "#CCFBF1" },
       { id: "b_o11", slot: "outfit", name: "向日葵洋裝", icon: "🌻", cost: 35, style: "dress", c1: "#F59E0B", c2: "#FEF3C7" },
       { id: "b_o12", slot: "outfit", name: "星空夢幻禮服", icon: "🌌", cost: 60, style: "dress", c1: "#4F46E5", c2: "#FDE047" },
-      // 手持與翅膀 (10)
       { id: "b_x1", slot: "hand", name: "愛心魔法棒", icon: "🪄", cost: 35, style: "wand", c1: "#F472B6", c2: "#FACC15" },
       { id: "b_x2", slot: "hand", name: "粉紅仙女翅膀", icon: "🧚‍♀️", cost: 50, style: "wings", c1: "#F9A8D4", c2: "#FDE047" },
       { id: "b_x3", slot: "hand", name: "天使純白翅膀", icon: "🪽", cost: 55, style: "wings", c1: "#FFFFFF", c2: "#BAE6FD" },
@@ -378,9 +376,7 @@
     ];
 
     // ================= 弟弟(元氣虎) 專屬 60 項商品 =================
-    // 42 件服飾配件 + 18 件專屬家具 = 60 項
     const TIGER_CLOTHES = [
-      // 頭冠與帽飾 (12)
       { id: "t_h1", slot: "hat", name: "黃金虎王皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#EF4444" },
       { id: "t_h2", slot: "hat", name: "帥氣紅色棒球帽", icon: "🧢", cost: 20, style: "cap", c1: "#EF4444", c2: "#1E293B" },
       { id: "t_h3", slot: "hat", name: "暴龍造型頭套", icon: "🦖", cost: 40, style: "dino", c1: "#22C55E", c2: "#FACC15" },
@@ -393,7 +389,6 @@
       { id: "t_h10", slot: "hat", name: "忍者護額頭帶", icon: "🥷", cost: 30, style: "headband", c1: "#1E293B", c2: "#CBD5E1" },
       { id: "t_h11", slot: "hat", name: "賽車冠軍安全帽", icon: "🏎️", cost: 45, style: "helmet", c1: "#EF4444", c2: "#FACC15" },
       { id: "t_h12", slot: "hat", name: "暗黑魔導帽", icon: "🎩", cost: 45, style: "witch", c1: "#1E3A8A", c2: "#38BDF8" },
-      // 臉部與眼鏡 (8)
       { id: "t_f1", slot: "face", name: "酷炫黑超墨鏡", icon: "🕶️", cost: 25, style: "sung", c1: "#0F172A", c2: "#38BDF8" },
       { id: "t_f2", slot: "face", name: "紅色超人眼罩", icon: "🦸", cost: 30, style: "mask", c1: "#EF4444", c2: "#FACC15" },
       { id: "t_f3", slot: "face", name: "未來雷射護目鏡", icon: "🥽", cost: 40, style: "visor", c1: "#06B6D4", c2: "#22D3EE" },
@@ -402,7 +397,6 @@
       { id: "t_f6", slot: "face", name: "帥氣閃電臉貼", icon: "⚡", cost: 15, style: "blush", c1: "#FACC15", c2: "#EF4444" },
       { id: "t_f7", slot: "face", name: "藍色英雄面罩", icon: "🔵", cost: 30, style: "mask", c1: "#2563EB", c2: "#93C5FD" },
       { id: "t_f8", slot: "face", name: "火焰紅太陽鏡", icon: "🔥", cost: 30, style: "sung", c1: "#DC2626", c2: "#F97316" },
-      // 衣服與套裝 (12)
       { id: "t_o1", slot: "outfit", name: "超人紅披風裝", icon: "🦸", cost: 40, style: "cape", c1: "#EF4444", c2: "#2563EB" },
       { id: "t_o2", slot: "outfit", name: "綠色恐龍連身衣", icon: "🦖", cost: 45, style: "hoodie", c1: "#22C55E", c2: "#FEF08A" },
       { id: "t_o3", slot: "outfit", name: "銀色騎士鎧甲", icon: "🛡️", cost: 55, style: "armor", c1: "#94A3B8", c2: "#FACC15" },
@@ -415,7 +409,6 @@
       { id: "t_o10", slot: "outfit", name: "小紳士燕尾服", icon: "🤵", cost: 50, style: "tuxedo", c1: "#1E293B", c2: "#FFFFFF" },
       { id: "t_o11", slot: "outfit", name: "森林探險背心", icon: "🧭", cost: 30, style: "apron", c1: "#65A30D", c2: "#FEF3C7" },
       { id: "t_o12", slot: "outfit", name: "黃金龍紋戰甲", icon: "🐉", cost: 65, style: "armor", c1: "#D97706", c2: "#FEF08A" },
-      // 手持與配件 (10)
       { id: "t_x1", slot: "hand", name: "藍色光劍", icon: "⚔️", cost: 40, style: "sword", c1: "#38BDF8", c2: "#1E293B" },
       { id: "t_x2", slot: "hand", name: "黃金勇者寶劍", icon: "🗡️", cost: 45, style: "sword", c1: "#FACC15", c2: "#B45309" },
       { id: "t_x3", slot: "hand", name: "星辰騎士盾牌", icon: "🛡️", cost: 40, style: "shield", c1: "#2563EB", c2: "#FACC15" },
@@ -478,17 +471,14 @@
     let state = JSON.parse(JSON.stringify(defaultData));
     let currentKid = "sister";
     let currentTab = "tasks";
-    let wardrobeMode = "buy"; // "closet" or "buy"
-    let wardrobeSlot = "hat"; // "hat", "face", "outfit", "hand"
+    let wardrobeMode = "buy";
+    let wardrobeSlot = "hat";
     let lastCoins = { sister: 80, brother: 80 };
     let petX = 50, petY = 70, walkTimer = null;
 
-    // 自動無縫相容並升級舊資料為「甜心兔」與「元氣虎」
     function normalizeState() {
       state.kids.sister.petType = "bunny";
-      if (!state.kids.sister.petName || state.kids.sister.petName === "雲朵龍") state.kids.sister.petName = "甜心兔";
       state.kids.brother.petType = "tiger";
-      if (!state.kids.brother.petName || state.kids.brother.petName === "星光狐") state.kids.brother.petName = "元氣虎";
       ["sister", "brother"].forEach(k => {
         const kid = state.kids[k];
         if (!kid.houseLevel) kid.houseLevel = 1;
@@ -522,7 +512,7 @@
 
     async function saveState() {
       if (isFirebaseReady) await setDoc(familyDocRef, state);
-      else { localStorage.setItem("joon_home_state_v3", JSON.stringify(state)); renderAll(); }
+      else { localStorage.setItem("joon_home_state_v4", JSON.stringify(state)); renderAll(); }
     }
 
     async function sendDiscord(msg) {
@@ -557,18 +547,16 @@
       movePetTo(xPct, yPct);
     };
 
-    // ================= 高質感 SVG 寵物＋動態服裝渲染引擎 =================
+    // ================= 動態服裝與 4 階段成長進化 SVG 渲染引擎 =================
     function renderAccessorySVG(item, layer) {
       if (!item) return "";
       const { style, c1, c2 } = item;
-      // 背後配件 (翅膀、噴射背包、披風)
       if (layer === "back") {
         if (style === "wings") return `<path d="M52,96 Q12,62 18,108 Q26,124 54,114 Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/><path d="M88,96 Q128,62 122,108 Q114,124 86,114 Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/>`;
         if (style === "jetpack") return `<rect x="40" y="92" width="16" height="28" rx="6" fill="${c2}" stroke="#475569" stroke-width="2"/><rect x="84" y="92" width="16" height="28" rx="6" fill="${c2}" stroke="#475569" stroke-width="2"/><polygon points="44,120 48,136 52,120" fill="${c1}"/><polygon points="88,120 92,136 96,120" fill="${c1}"/>`;
         if (style === "cape") return `<path d="M46,90 L22,138 Q70,146 118,138 L94,90 Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/>`;
         return "";
       }
-      // 身體服裝
       if (layer === "outfit") {
         if (style === "dress") return `<path d="M48,92 L30,132 Q70,142 110,132 L92,92 Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/><path d="M48,92 Q70,104 92,92" fill="none" stroke="${c2}" stroke-width="4"/><circle cx="70" cy="100" r="4" fill="${c2}"/>`;
         if (style === "apron") return `<rect x="46" y="92" width="48" height="36" rx="10" fill="${c1}"/><rect x="52" y="96" width="36" height="28" rx="6" fill="${c2}"/><circle cx="70" cy="110" r="4" fill="${c1}"/>`;
@@ -581,7 +569,6 @@
         if (style === "cape") return `<rect x="46" y="92" width="48" height="34" rx="12" fill="${c2}"/><circle cx="70" cy="108" r="7" fill="${c1}"/>`;
         return "";
       }
-      // 手持道具 (拿在右手旁)
       if (layer === "hand") {
         if (style === "wand") return `<line x1="106" y1="112" x2="122" y2="74" stroke="${c2}" stroke-width="4" stroke-linecap="round"/><polygon points="122,62 126,72 136,74 128,80 130,90 122,84 114,90 116,80 108,74 118,72" fill="${c1}"/>`;
         if (style === "sword") return `<rect x="112" y="98" width="12" height="5" rx="2" fill="${c2}"/><line x1="118" y1="112" x2="118" y2="56" stroke="${c1}" stroke-width="6" stroke-linecap="round"/>`;
@@ -595,7 +582,6 @@
         if (style === "guitar") return `<line x1="104" y1="112" x2="128" y2="76" stroke="${c2}" stroke-width="5"/><ellipse cx="108" cy="108" rx="12" ry="9" fill="${c1}" stroke="${c2}" stroke-width="2"/>`;
         return "";
       }
-      // 臉部飾品
       if (layer === "face") {
         if (style === "heartg") return `<circle cx="53" cy="64" r="10" fill="${c1}" opacity="0.85" stroke="${c2}" stroke-width="2"/><circle cx="87" cy="64" r="10" fill="${c1}" opacity="0.85" stroke="${c2}" stroke-width="2"/><line x1="63" y1="64" x2="77" y2="64" stroke="${c1}" stroke-width="3"/>`;
         if (style === "roundg") return `<circle cx="53" cy="64" r="10" fill="${c2}" opacity="0.45" stroke="${c1}" stroke-width="3"/><circle cx="87" cy="64" r="10" fill="${c2}" opacity="0.45" stroke="${c1}" stroke-width="3"/><line x1="63" y1="64" x2="77" y2="64" stroke="${c1}" stroke-width="3"/>`;
@@ -606,7 +592,6 @@
         if (style === "blush") return `<circle cx="42" cy="74" r="5" fill="${c1}"/><circle cx="98" cy="74" r="5" fill="${c1}"/><circle cx="42" cy="74" r="2" fill="${c2}"/><circle cx="98" cy="74" r="2" fill="${c2}"/>`;
         return "";
       }
-      // 頭冠與帽飾
       if (layer === "hat") {
         if (style === "crown") return `<polygon points="48,38 52,18 62,30 70,14 78,30 88,18 92,38" fill="${c1}" stroke="#CA8A04" stroke-width="2"/><circle cx="70" cy="28" r="3.5" fill="${c2}"/>`;
         if (style === "tiara") return `<path d="M46,38 Q70,12 94,38 Z" fill="${c1}" stroke="${c2}" stroke-width="2"/><circle cx="70" cy="24" r="4" fill="#FFF"/>`;
@@ -629,6 +614,7 @@
 
     function getPetSVG(kidId) {
       const kid = state.kids[kidId];
+      const evo = getEvolutionInfo(kid.petType, kid.level);
       const catalog = getClothesCatalog(kidId);
       const eq = kid.equipped || {};
       const getItem = (slot) => catalog.find(c => c.id === eq[slot]);
@@ -641,7 +627,28 @@
       const bellyColor = isBunny ? "#FFE4E6" : "#FEF3C7";
       const mouth = isHungry ? `<path d="M62,79 Q70,73 78,79" stroke="#334155" stroke-width="2.8" fill="none" stroke-linecap="round"/>` : `<path d="M62,76 Q66,81 70,76 Q74,81 78,76" stroke="#334155" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
 
-      // 耳朵與尾巴
+      // 階段專屬進化外型細節
+      const stage4Aura = evo.stage >= 4
+        ? `<circle cx="70" cy="84" r="62" fill="none" stroke="${isBunny ? "#F472B6" : "#FACC15"}" stroke-width="3.5" stroke-dasharray="10 6" opacity="0.65" class="sparkle-anim"/>
+           <circle cx="70" cy="84" r="54" fill="${isBunny ? "#FCE7F3" : "#FEF9C3"}" opacity="0.35"/>` : "";
+
+      const stage3Sparkles = evo.stage >= 3
+        ? `<g class="sparkle-anim"><polygon points="18,44 21,51 28,53 21,55 18,62 15,55 8,53 15,51" fill="#FACC15"/><polygon points="122,36 124,42 130,44 124,46 122,52 120,46 114,44 120,42" fill="${isBunny ? "#F472B6" : "#38BDF8"}"/></g>` : "";
+
+      // 階段 3+ 老虎帥氣鬃毛 / 兔子夢幻耳飾
+      const stage3Feature = evo.stage >= 3
+        ? (isBunny
+            ? `<circle cx="46" cy="36" r="4.5" fill="#F472B6"/><circle cx="94" cy="36" r="4.5" fill="#F472B6"/>`
+            : `<circle cx="70" cy="66" r="39" fill="#EA580C" stroke="#9A3412" stroke-width="2.5" stroke-dasharray="12 4"/>`) : "";
+
+      // 階段 1 寶寶奶嘴
+      const babyPacifier = evo.stage === 1
+        ? `<ellipse cx="70" cy="80" rx="8" ry="6" fill="${isBunny ? "#F472B6" : "#38BDF8"}" stroke="#FFF" stroke-width="1.5"/><circle cx="70" cy="81" r="3" fill="#FFF"/>` : "";
+
+      // 階段 2+ 閃亮星星眼
+      const eyeSparkle = evo.stage >= 2
+        ? `<circle cx="57" cy="64" r="1.4" fill="#FFF"/><circle cx="87" cy="64" r="1.4" fill="#FFF"/>` : "";
+
       const earsSVG = isBunny
         ? `<g><ellipse cx="52" cy="24" rx="10" ry="23" transform="rotate(-12 52 24)" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/><ellipse cx="52" cy="25" rx="5" ry="15" transform="rotate(-12 52 25)" fill="#F9A8D4"/><ellipse cx="88" cy="24" rx="10" ry="23" transform="rotate(12 88 24)" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/><ellipse cx="88" cy="25" rx="5" ry="15" transform="rotate(12 88 25)" fill="#F9A8D4"/></g>`
         : `<g><circle cx="44" cy="36" r="12" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/><circle cx="44" cy="36" r="6" fill="#FEF3C7"/><circle cx="96" cy="36" r="12" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/><circle cx="96" cy="36" r="6" fill="#FEF3C7"/></g>`;
@@ -656,38 +663,36 @@
         <ellipse cx="70" cy="75" rx="14" ry="10" fill="#FEF3C7"/>`;
 
       return `
-        <svg viewBox="0 0 140 155" class="w-full h-full drop-shadow-md overflow-visible">
-          <!-- 地板陰影 -->
+        <svg viewBox="0 0 140 155" class="w-full h-full drop-shadow-md overflow-visible" style="transform: scale(${evo.scale}); transform-origin: center bottom; transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);">
+          ${stage4Aura}
           <ellipse cx="70" cy="144" rx="34" ry="8" fill="rgba(0,0,0,0.16)"/>
           <g class="pet-rig">
             ${tailSVG}
             ${renderAccessorySVG(handItem, "back")}
             ${renderAccessorySVG(outfitItem, "back")}
-            <!-- 左右雙腳 -->
             <g class="limb-l"><rect x="50" y="118" width="16" height="24" rx="8" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.2"/><ellipse cx="58" cy="138" rx="9" ry="5" fill="${bellyColor}"/></g>
             <g class="limb-r"><rect x="74" y="118" width="16" height="24" rx="8" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.2"/><ellipse cx="82" cy="138" rx="9" ry="5" fill="${bellyColor}"/></g>
-            <!-- 可愛圓潤身體 -->
             <ellipse cx="70" cy="108" rx="26" ry="24" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/>
             <ellipse cx="70" cy="110" rx="16" ry="15" fill="${bellyColor}"/>
-            <!-- 衣服圖層 -->
             ${renderAccessorySVG(outfitItem, "outfit")}
-            <!-- 左右雙手 -->
             <g class="arm-l"><ellipse cx="42" cy="104" rx="9" ry="13" transform="rotate(24 42 104)" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.2"/></g>
             <g class="arm-r"><ellipse cx="98" cy="104" rx="9" ry="13" transform="rotate(-24 98 104)" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.2"/>${renderAccessorySVG(handItem, "hand")}</g>
-            <!-- 耳朵與頭部 -->
+            ${!isBunny ? stage3Feature : ""}
             ${earsSVG}
+            ${isBunny ? stage3Feature : ""}
             <circle cx="70" cy="64" r="32" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/>
             ${stripesSVG}
-            <!-- 大眼睛與腮紅 -->
             <circle cx="55" cy="62" r="5.5" fill="#1E293B"/><circle cx="53" cy="60" r="2.2" fill="#FFF"/>
             <circle cx="85" cy="62" r="5.5" fill="#1E293B"/><circle cx="83" cy="60" r="2.2" fill="#FFF"/>
+            ${eyeSparkle}
             <ellipse cx="44" cy="70" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.7"/>
             <ellipse cx="96" cy="70" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.7"/>
             <polygon points="67,70 73,70 70,74" fill="${isBunny ? "#F472B6" : "#7C2D12"}"/>
             ${mouth}
-            <!-- 臉部眼鏡與頭冠帽飾 -->
+            ${babyPacifier}
             ${renderAccessorySVG(faceItem, "face")}
             ${renderAccessorySVG(hatItem, "hat")}
+            ${stage3Sparkles}
           </g>
         </svg>`;
     }
@@ -701,20 +706,20 @@
 
     function renderKidView() {
       const kid = state.kids[currentKid];
+      const evo = getEvolutionInfo(kid.petType, kid.level);
+
       if (kid.coins > lastCoins[currentKid]) {
         confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
         playTone(659, 0.2);
       }
       lastCoins[currentKid] = kid.coins;
 
-      // 雙寶切換按鈕
       ["sister", "brother"].forEach(k => {
         document.getElementById(`btn-kid-${k}`).className = k === currentKid
           ? "flex items-center gap-1.5 px-4 py-2 rounded-2xl font-black text-base sm:text-lg shadow border-2 bg-amber-400 border-amber-500 text-amber-950 scale-105 transition-all"
           : "flex items-center gap-1.5 px-4 py-2 rounded-2xl font-black text-base sm:text-lg shadow-sm border-2 bg-white border-slate-200 text-slate-400 transition-all";
       });
 
-      // 主分頁切換
       ["tasks", "wardrobe", "furniture", "shop"].forEach(t => {
         document.getElementById(`kid-${t}-section`).classList.toggle("hidden", currentTab !== t);
         document.getElementById(`tab-btn-${t}`).className = currentTab === t
@@ -722,16 +727,16 @@
           : "py-2.5 rounded-2xl font-black text-sm sm:text-base shadow-sm border-2 bg-white border-slate-200 text-slate-500 transition";
       });
 
-      // 房間外觀與房子升級
       const house = HOUSE_LEVELS.find(h => h.level === kid.houseLevel) || HOUSE_LEVELS[0];
       const nextHouse = HOUSE_LEVELS.find(h => h.level === kid.houseLevel + 1);
       document.getElementById("room-wall").className = `absolute inset-x-0 top-0 h-[55%] transition-all duration-700 ${house.wall}`;
       document.getElementById("room-badge").textContent = `${house.icon} Lv.${house.level} ${house.name}`;
+      document.getElementById("stage-badge").textContent = evo.badge;
+      document.getElementById("evo-hint").textContent = evo.nextLv ? `✨ 再升 ${evo.nextLv - kid.level} 級就會長大變身！` : "👑 已進化到最頂級傳說型態！";
 
       const upBtn = document.getElementById("btn-upgrade-house");
       if (nextHouse) {
-        upBtn.disabled = false;
-        upBtn.textContent = `🏠 升級 (${nextHouse.cost}🪙)`;
+        upBtn.disabled = false; upBtn.textContent = `🏠 升級 (${nextHouse.cost}🪙)`;
         upBtn.className = kid.coins >= nextHouse.cost
           ? "flex-1 bg-violet-500 active:scale-95 text-white font-black py-2.5 rounded-2xl shadow-sm text-sm transition"
           : "flex-1 bg-slate-200 text-slate-500 font-black py-2.5 rounded-2xl text-sm";
@@ -740,16 +745,14 @@
         upBtn.className = "flex-1 bg-amber-100 text-amber-700 font-black py-2.5 rounded-2xl text-sm";
       }
 
-      // 家具圖層渲染
       const fCat = getFurnitureCatalog(currentKid);
       document.getElementById("room-furniture-layer").innerHTML = (kid.placedFurniture || []).map(fid => {
         const f = fCat.find(item => item.id === fid);
         return f ? `<div class="absolute drop-shadow-md" style="${f.pos}">${f.icon}</div>` : "";
       }).join("");
 
-      // 寵物狀態與 SVG
       document.getElementById("kid-coins").textContent = kid.coins;
-      document.getElementById("pet-name").textContent = kid.petName;
+      document.getElementById("pet-name").textContent = evo.title;
       document.getElementById("pet-level").textContent = kid.level;
       document.getElementById("pet-hunger-text").textContent = `${kid.hunger}%`;
       document.getElementById("pet-hunger-bar").style.width = `${kid.hunger}%`;
@@ -760,7 +763,6 @@
       document.getElementById("pet-avatar").innerHTML = petSvgHtml;
       document.getElementById("wardrobe-preview").innerHTML = petSvgHtml;
 
-      // 1. 任務卡片
       const grid = document.getElementById("kid-task-grid");
       grid.innerHTML = "";
       state.tasks.filter(t => t.target === "both" || t.target === currentKid).forEach(t => {
@@ -783,7 +785,6 @@
           </div>`;
       });
 
-      // 2. 衣櫃與專屬服飾商店
       document.getElementById("wardrobe-title").textContent = currentKid === "sister" ? "🐰 甜心兔的專屬衣櫃 (42款)" : "🐯 元氣虎的專屬衣櫃 (42款)";
       document.getElementById("wmode-closet").className = wardrobeMode === "closet" ? "py-2 rounded-xl font-black text-sm border-2 bg-emerald-500 border-emerald-600 text-white" : "py-2 rounded-xl font-black text-sm border-2 bg-white border-slate-200 text-slate-500";
       document.getElementById("wmode-buy").className = wardrobeMode === "buy" ? "py-2 rounded-xl font-black text-sm border-2 bg-amber-400 border-amber-500 text-amber-950" : "py-2 rounded-xl font-black text-sm border-2 bg-white border-slate-200 text-slate-500";
@@ -812,7 +813,6 @@
         }).join("");
       }
 
-      // 3. 專屬家具商店 (18款)
       document.getElementById("furniture-title").textContent = currentKid === "sister" ? "🐰 甜心兔夢幻家具店 (18款)" : "🐯 元氣虎酷炫家具店 (18款)";
       document.getElementById("kid-furniture-grid").innerHTML = fCat.map(f => {
         const owned = kid.ownedFurniture.includes(f.id);
@@ -828,7 +828,6 @@
           </div>`;
       }).join("");
 
-      // 4. 實體獎勵商店
       document.getElementById("kid-shop-grid").innerHTML = state.shop.map(item => {
         const canAfford = kid.coins >= item.coins;
         return `
@@ -891,7 +890,7 @@
     }
 
     // ================= 小孩互動邏輯 =================
-    window.switchKid = (k) => { currentKid = k; speak(`現在是${state.kids[k].name}的${state.kids[k].petName}`); renderKidView(); };
+    window.switchKid = (k) => { currentKid = k; speak(`現在是${state.kids[k].name}的${getEvolutionInfo(state.kids[k].petType, state.kids[k].level).title}`); renderKidView(); };
     window.setKidTab = (t) => { currentTab = t; renderKidView(); };
     window.setWardrobeMode = (m) => { wardrobeMode = m; renderKidView(); };
     window.setWardrobeSlot = (s) => { wardrobeSlot = s; renderKidView(); };
@@ -900,7 +899,7 @@
       const el = document.getElementById("pet-avatar");
       el.classList.remove("pet-pop"); void el.offsetWidth; el.classList.add("pet-pop");
       playTone(587, 0.12);
-      const msgs = ["好癢喔哈哈！", "幫我去衣櫃換新衣服吧！", "最喜歡跟你一起做家事了！", "這個房間好漂亮喔！"];
+      const msgs = ["好癢喔哈哈！", "快餵我吃飯讓我長大變身！", "幫我去衣櫃換新衣服吧！", "這個房間好漂亮喔！"];
       const msg = msgs[Math.floor(Math.random() * msgs.length)];
       document.getElementById("pet-speech").textContent = msg;
       speak(msg);
@@ -909,9 +908,19 @@
     window.feedPet = async () => {
       const kid = state.kids[currentKid];
       if (kid.coins < 10) return speak("金幣不夠喔，快去做任務賺金幣吧！");
-      kid.coins -= 10; kid.hunger = Math.min(100, kid.hunger + 25); kid.exp += 20;
-      if (kid.exp >= 100) { kid.level++; kid.exp -= 100; confetti({ particleCount: 90, spread: 70 }); speak(`哇！${kid.petName}升級到第 ${kid.level} 級了！`); }
-      else { speak("好好吃喔！謝謝你！"); }
+      const oldStage = getEvolutionInfo(kid.petType, kid.level).stage;
+      kid.coins -= 10; kid.hunger = Math.min(100, kid.hunger + 25); kid.exp += 25;
+      if (kid.exp >= 100) {
+        kid.level++; kid.exp -= 100;
+        const newEvo = getEvolutionInfo(kid.petType, kid.level);
+        if (newEvo.stage > oldStage) {
+          confetti({ particleCount: 150, spread: 90 });
+          speak(`太棒了！進化成${newEvo.title}了！長大了好可愛！`);
+        } else {
+          confetti({ particleCount: 90, spread: 70 });
+          speak(`哇！升級到第 ${kid.level} 級了！`);
+        }
+      } else { speak("好好吃喔！謝謝你！"); }
       playTone(660, 0.15); await saveState();
     };
 
@@ -994,7 +1003,7 @@
     window.approveTask = async (taskId, kidId, ok) => {
       const task = state.tasks.find(t => t.id === taskId); if (!task) return;
       if (ok) {
-        task.status[kidId] = "done"; state.kids[kidId].coins += Number(task.coins); state.kids[kidId].exp += 15;
+        task.status[kidId] = "done"; state.kids[kidId].coins += Number(task.coins); state.kids[kidId].exp += 20;
         if (state.kids[kidId].exp >= 100) { state.kids[kidId].level++; state.kids[kidId].exp -= 100; }
       } else task.status[kidId] = "todo";
       await saveState();
@@ -1023,6 +1032,13 @@
         await saveState(); alert("已發送 50 金幣給姊姊和弟弟！");
       } catch (e) { alert("發送失敗：\n" + e.message); }
     };
+    window.testLevelUp = async () => {
+      try {
+        state.kids.sister.level++; state.kids.brother.level++;
+        await saveState();
+        alert(`已幫兩隻寵物升 1 級！\n姊姊：Lv.${state.kids.sister.level} (${getEvolutionInfo("bunny", state.kids.sister.level).title})\n弟弟：Lv.${state.kids.brother.level} (${getEvolutionInfo("tiger", state.kids.brother.level).title})`);
+      } catch (e) { alert("升級失敗：\n" + e.message); }
+    };
     window.saveSettings = async () => { state.discordWebhook = document.getElementById("webhook-input").value.trim(); await saveState(); alert("設定已儲存！"); };
 
     // ================= 路由與初始化 =================
@@ -1033,7 +1049,7 @@
     if (isFirebaseReady) {
       onSnapshot(familyDocRef, (snap) => { if (snap.exists()) { state = snap.data(); renderAll(); } else saveState(); });
     } else {
-      const saved = localStorage.getItem("joon_home_state_v3");
+      const saved = localStorage.getItem("joon_home_state_v4");
       if (saved) state = JSON.parse(saved);
       renderAll();
     }
