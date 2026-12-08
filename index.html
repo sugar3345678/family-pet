@@ -36,7 +36,13 @@
     }
 
     @keyframes breathe { 0%, 100% { transform: translateY(0px) scaleY(1); } 50% { transform: translateY(-4px) scaleY(1.02); } }
-    @keyframes walkBody { 0%, 100% { transform: translateY(0px) rotate(-2deg); } 50% { transform: translateY(-9px) rotate(2deg); } }
+    @keyframes walkBody {
+      0%   { transform: translateY(0px)   rotate(-4.5deg) scale(1.04, 0.95); }
+      25%  { transform: translateY(-10px) rotate(0deg)    scale(0.96, 1.05); }
+      50%  { transform: translateY(0px)   rotate(4.5deg)  scale(1.04, 0.95); }
+      75%  { transform: translateY(-10px) rotate(0deg)    scale(0.96, 1.05); }
+      100% { transform: translateY(0px)   rotate(-4.5deg) scale(1.04, 0.95); }
+    }
     @keyframes swingL { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
     @keyframes swingR { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(-18deg); } }
     @keyframes bouncePop { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-4deg); } 70% { transform: scale(0.94) rotate(4deg); } 100% { transform: scale(1); } }
@@ -53,16 +59,16 @@
     @keyframes ufoFloat { 0%, 100% { transform: translateY(0px) rotate(-4deg); } 50% { transform: translateY(-14px) rotate(4deg); } }
     @keyframes sleepBreath { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.03); } }
 
-    .pet-idle .pet-rig { animation: breathe 2.4s ease-in-out infinite; transform-origin: 70px 140px; }
-    .pet-walking .pet-rig { animation: walkBody 0.42s ease-in-out infinite; transform-origin: 70px 140px; }
+    .pet-idle .pet-rig { animation: breathe 2.4s ease-in-out infinite; transform-origin: center bottom; }
+    .pet-walking .pet-rig { animation: walkBody 0.56s ease-in-out infinite; transform-origin: center bottom; }
     .pet-walking .limb-l { animation: swingL 0.42s ease-in-out infinite; transform-origin: 55px 115px; }
     .pet-walking .limb-r { animation: swingR 0.42s ease-in-out infinite; transform-origin: 85px 115px; }
     .pet-walking .arm-l { animation: swingR 0.42s ease-in-out infinite; transform-origin: 46px 96px; }
     .pet-walking .arm-r { animation: swingL 0.42s ease-in-out infinite; transform-origin: 94px 96px; }
     .pet-sleeping .pet-rig { animation: sleepBreath 2.6s ease-in-out infinite; transform-origin: center center; }
-    .pet-playing .pet-rig { animation: playJump 0.6s ease-in-out infinite; transform-origin: 70px 140px; }
-    .pet-rocking .pet-rig { animation: rockSide 0.7s ease-in-out infinite; transform-origin: 70px 135px; }
-    .pet-floating .pet-rig { animation: ufoFloat 1.4s ease-in-out infinite; transform-origin: 70px 90px; }
+    .pet-playing .pet-rig { animation: playJump 0.6s ease-in-out infinite; transform-origin: center bottom; }
+    .pet-rocking .pet-rig { animation: rockSide 0.7s ease-in-out infinite; transform-origin: center bottom; }
+    .pet-floating .pet-rig { animation: ufoFloat 1.4s ease-in-out infinite; transform-origin: center center; }
     .pet-pop { animation: bouncePop 0.5s ease; }
     .sparkle-anim { animation: twinkle 1.8s ease-in-out infinite; transform-origin: center; }
     .poop-anim { animation: poopWiggle 1.6s ease-in-out infinite; }
@@ -76,7 +82,7 @@
 
     #pet-room-viewport { -webkit-overflow-scrolling: touch; scrollbar-width: none; }
     #pet-room-viewport::-webkit-scrollbar { display: none; }
-    #pet-mover { transition: left 1.8s ease-in-out, top 1.8s ease-in-out; touch-action: none; }
+    #pet-mover { transition: left 1.4s cubic-bezier(0.25, 0.1, 0.25, 1), top 1.4s cubic-bezier(0.25, 0.1, 0.25, 1); touch-action: none; }
     #pet-mover.dragging { transition: none !important; z-index: 40 !important; }
     .furniture-item { transition: transform 0.2s ease, filter 0.2s ease; touch-action: none; }
     .furniture-item.f-dragging { transition: none !important; z-index: 45 !important; filter: drop-shadow(0 12px 16px rgba(0,0,0,0.3)) !important; transform: translate(-50%, -50%) scale(1.07) !important; cursor: grabbing !important; }
@@ -578,7 +584,7 @@
       return { stage: 1, scale: 0.82, badge: "🍼 可愛寶寶期", title: isBunny ? "甜心兔寶寶" : "元氣虎寶寶", nextLv: 3 };
     }
 
-    // ================= 宸希(甜心兔) 服飾 42 款 (b_x1~b_x10 尚未完成，先隱藏不可購買) =================
+    // ================= 宸希(甜心兔) 服飾 42 款 =================
     const BUNNY_CLOTHES = [
       { id: "b_h1", slot: "hat", name: "鑽石公主皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#38BDF8", ready3d: true },
       { id: "b_h2", slot: "hat", name: "粉紅大蝴蝶結", icon: "🎀", cost: 20, style: "bow", c1: "#F472B6", c2: "#EC4899", ready3d: true },
@@ -647,7 +653,7 @@
       { id: "bf18", name: "星星小夜燈",   icon: "🌟", cost: 30, x: 64, y: 20, w: 66,  h: 66,  svg: "star_lamp", act: "night",  tag: "開星空燈",  msg: "打開星星夜燈，房間變成夢幻星空了！", end: "天亮囉，又是開心的一天！", fx: ["🌟","🌙","✨"], ready3d: true }
     ];
 
-    // ================= 翔岳(元氣虎) 服飾 42 款 (四大部位各 10 款共 40 款已納入 ready3d: true) =================
+    // ================= 翔岳(元氣虎) 服飾 42 款 =================
     const TIGER_CLOTHES = [
       { id: "t_h1", slot: "hat", name: "黃金虎王皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#EF4444", ready3d: true },
       { id: "t_h2", slot: "hat", name: "帥氣紅色棒球帽", icon: "🧢", cost: 20, style: "cap", c1: "#EF4444", c2: "#1E293B", ready3d: true },
@@ -671,7 +677,7 @@
       { id: "t_f8", slot: "face", name: "火焰紅太陽鏡", icon: "🔥", cost: 30, style: "sung", c1: "#DC2626", c2: "#F97316", ready3d: true },
       { id: "t_f9", slot: "face", name: "黃金勇者眼罩", icon: "✨", cost: 35, style: "visor", c1: "#FACC15", c2: "#FEF08A", ready3d: true },
       { id: "t_f10", slot: "face", name: "星星酷帥臉貼", icon: "⭐", cost: 20, style: "blush", c1: "#38BDF8", c2: "#FACC15", ready3d: true },
-     { id: "t_o1", slot: "outfit", name: "超人紅披風裝", icon: "🦸", cost: 40, style: "cape", c1: "#EF4444", c2: "#2563EB", ready3d: false },
+      { id: "t_o1", slot: "outfit", name: "超人紅披風裝", icon: "🦸", cost: 40, style: "cape", c1: "#EF4444", c2: "#2563EB", ready3d: false },
       { id: "t_o2", slot: "outfit", name: "綠色恐龍連身衣", icon: "🦖", cost: 45, style: "hoodie", c1: "#22C55E", c2: "#FEF08A", ready3d: true },
       { id: "t_o3", slot: "outfit", name: "銀色騎士鎧甲", icon: "🛡️", cost: 55, style: "armor", c1: "#94A3B8", c2: "#FACC15", ready3d: false },
       { id: "t_o4", slot: "outfit", name: "白色太空探險服", icon: "🚀", cost: 55, style: "armor", c1: "#F8FAFC", c2: "#3B82F6", ready3d: true },
@@ -791,7 +797,6 @@
         if (!kid.furniturePositions) kid.furniturePositions = {};
         if (!kid.poopPos) kid.poopPos = randomPoopPos();
 
-        // 清除已隱藏/尚未開放的服飾穿戴狀態，避免誤套疊
         const validIds = new Set(getClothesCatalog(k).map(c => c.id));
         ["hat", "face", "outfit", "hand"].forEach(slot => {
           if (kid.equipped[slot] && !validIds.has(kid.equipped[slot])) {
@@ -800,7 +805,6 @@
           }
         });
 
-        // 自動隨時間扣飽食度（每 8 小時扣 35%，保留餘數時間）
         if (typeof kid.lastHungerUpdate !== "number") {
           kid.lastHungerUpdate = now;
           needSync = true;
@@ -1026,7 +1030,7 @@
       return `<div class="relative w-full h-full">${floatIcons}</div>`;
     }
 
-    // ================= 10 秒全家具互動引擎 =================
+    // ================= 10 秒全家具互動引擎（單張站姿圖模擬坐／開／躺） =================
     function getInteractionPetLayout(f, pos, roomScale) {
       const s = roomScale || 0.8;
       if (f.svg === "pink_bed" || f.svg === "race_bed") {
@@ -1036,11 +1040,12 @@
           transform: `translate(${(16 * s).toFixed(1)}px, ${(-18 * s).toFixed(1)}px) rotate(-26deg) scaleX(-1) scale(0.75)`,
           clipPath: "",
           sleeping: true,
-          inFurniture: true
+          inFurniture: true,
+          hideClothes: true
         };
       }
       if (f.svg === "tent") {
-        return { pose: "pet-sleeping", flipX: 1, transform: `translate(0px, ${(12 * s).toFixed(1)}px) scale(0.76)`, clipPath: "", sleeping: true, inFurniture: true };
+        return { pose: "pet-sleeping", flipX: 1, transform: `translate(0px, ${(12 * s).toFixed(1)}px) scale(0.76)`, clipPath: "", sleeping: true, inFurniture: true, hideClothes: true };
       }
       if (f.svg === "firetruck") {
         const flipped = pos && pos.x < 35;
@@ -1051,7 +1056,8 @@
           transform: `translate(${(26 * dir * s).toFixed(1)}px, ${(-12 * s).toFixed(1)}px) scale(0.56)`,
           clipPath: "inset(0 0 38% 0)",
           sleeping: false,
-          inFurniture: true
+          inFurniture: true,
+          hideClothes: false
         };
       }
       if (f.svg === "pink_car" || f.svg === "blue_car") {
@@ -1061,7 +1067,8 @@
           transform: `translate(${(12 * s).toFixed(1)}px, ${(-22 * s).toFixed(1)}px) scale(0.68)`,
           clipPath: "inset(0 0 35% 0)",
           sleeping: false,
-          inFurniture: true
+          inFurniture: true,
+          hideClothes: false
         };
       }
       if (f.svg === "bathtub") {
@@ -1071,19 +1078,28 @@
           transform: `translate(0px, ${(-20 * s).toFixed(1)}px) scale(0.74)`,
           clipPath: "inset(0 0 38% 0)",
           sleeping: false,
-          inFurniture: true
+          inFurniture: true,
+          hideClothes: true
         };
       }
       if (f.svg === "pink_sofa" || f.svg === "blue_sofa") {
-        return { pose: "pet-idle", flipX: 1, transform: `translate(0px, ${(-10 * s).toFixed(1)}px) scale(0.84)`, clipPath: "", sleeping: false, inFurniture: true };
+        return {
+          pose: "pet-idle",
+          flipX: 1,
+          transform: `translate(0px, ${(-6 * s).toFixed(1)}px) scale(0.88, 0.76)`,
+          clipPath: "inset(0 0 14% 0 round 0 0 24px 24px)",
+          sleeping: false,
+          inFurniture: true,
+          hideClothes: false
+        };
       }
       if (f.act === "rock") {
-        return { pose: "pet-rocking", flipX: 1, transform: `translate(0px, ${(-8 * s).toFixed(1)}px) scale(0.88)`, clipPath: "", sleeping: false, inFurniture: false };
+        return { pose: "pet-rocking", flipX: 1, transform: `translate(0px, ${(-8 * s).toFixed(1)}px) scale(0.88, 0.84)`, clipPath: "", sleeping: false, inFurniture: false, hideClothes: false };
       }
       if (f.act === "float" || f.act === "ufo") {
-        return { pose: "pet-floating", flipX: 1, transform: f.act === "ufo" ? `translate(0px, ${(60 * s).toFixed(1)}px) scale(0.84)` : `translate(0px, ${(-12 * s).toFixed(1)}px) scale(0.86)`, clipPath: "", sleeping: false, inFurniture: false };
+        return { pose: "pet-floating", flipX: 1, transform: f.act === "ufo" ? `translate(0px, ${(60 * s).toFixed(1)}px) scale(0.84)` : `translate(0px, ${(-12 * s).toFixed(1)}px) scale(0.86)`, clipPath: "", sleeping: false, inFurniture: false, hideClothes: false };
       }
-      return { pose: "pet-playing", flipX: 1, transform: `translate(0px, ${(6 * s).toFixed(1)}px) scale(0.92)`, clipPath: "", sleeping: false, inFurniture: false };
+      return { pose: "pet-playing", flipX: 1, transform: `translate(0px, ${(6 * s).toFixed(1)}px) scale(0.92)`, clipPath: "", sleeping: false, inFurniture: false, hideClothes: false };
     }
 
     function renderActiveInteractionOverlay() {
@@ -1146,9 +1162,9 @@
       avatar.classList.remove("pet-idle", "pet-walking", "pet-sleeping", "pet-playing", "pet-rocking", "pet-floating");
       avatar.classList.add(layout.pose);
 
-      activeInteraction = { fid, item: f, secondsLeft: 10, timerId: null, sleeping: layout.sleeping, inFurniture: layout.inFurniture };
+      activeInteraction = { fid, item: f, secondsLeft: 10, timerId: null, sleeping: layout.sleeping, inFurniture: layout.inFurniture, hideClothes: layout.hideClothes };
       renderKidRoomFurniture();
-      avatar.innerHTML = getPetSVG(currentKid, { sleeping: layout.sleeping, inFurniture: layout.inFurniture });
+      avatar.innerHTML = getPetSVG(currentKid, { sleeping: layout.sleeping, inFurniture: layout.inFurniture, hideClothes: layout.hideClothes });
       document.getElementById("pet-speech").textContent = f.msg;
 
       if (f.act === "sleep") {
@@ -1193,7 +1209,7 @@
       avatar.style.clipPath = "";
       avatar.classList.remove("pet-sleeping", "pet-playing", "pet-rocking", "pet-floating", "pet-walking");
       avatar.classList.add("pet-idle");
-      avatar.innerHTML = getPetSVG(currentKid, { sleeping: false, inFurniture: false });
+      avatar.innerHTML = getPetSVG(currentKid, { sleeping: false, inFurniture: false, hideClothes: false });
       renderKidRoomFurniture();
       renderActiveInteractionOverlay();
 
@@ -1203,7 +1219,6 @@
         petY = 78;
         mover.style.left = `${petX}%`;
         mover.style.top = `${petY}%`;
-        setTimeout(() => { if (!isDraggingPet) mover.style.transition = "left 1.8s ease-in-out, top 1.8s ease-in-out"; }, 650);
 
         avatar.classList.remove("pet-pop"); void avatar.offsetWidth; avatar.classList.add("pet-pop");
         playTone(784, 0.18);
@@ -1393,7 +1408,6 @@
         isDraggingPet = false;
         try { avatar.releasePointerCapture(e.pointerId); } catch (_) {}
         mover.classList.remove("dragging");
-        mover.style.transition = "left 1.8s ease-in-out, top 1.8s ease-in-out";
 
         const dropFid = dragMoved ? findOverlappingFurniture() : null;
         setDropHighlight(null);
@@ -1419,24 +1433,34 @@
       avatar.addEventListener("pointercancel", endDrag);
     }
 
-    // ================= 寵物自由散步引擎 =================
+    // ================= 寵物自然等速散步引擎 =================
     function movePetTo(targetX, targetY) {
       if (isDraggingPet || draggingFurniture || activeInteraction || decorateMode) return;
       const mover = document.getElementById("pet-mover");
       const flipper = document.getElementById("pet-flipper");
       const avatar = document.getElementById("pet-avatar");
       if (!mover) return;
-      mover.style.transition = "left 1.8s ease-in-out, top 1.8s ease-in-out";
+
+      const dist = Math.hypot(targetX - petX, targetY - petY);
+      if (dist < 1.5) return;
+
+      const duration = Math.max(0.55, Math.min(2.6, dist * 0.045));
+      mover.style.transition = `left ${duration.toFixed(2)}s cubic-bezier(0.25, 0.1, 0.25, 1), top ${duration.toFixed(2)}s cubic-bezier(0.25, 0.1, 0.25, 1)`;
       flipper.style.transform = targetX < petX ? "scaleX(-1)" : "scaleX(1)";
       petX = targetX; petY = targetY;
-      avatar.classList.remove("pet-idle"); avatar.classList.add("pet-walking");
-      mover.style.left = `${petX}%`; mover.style.top = `${petY}%`;
+
+      avatar.classList.remove("pet-idle");
+      avatar.classList.add("pet-walking");
+      mover.style.left = `${petX}%`;
+      mover.style.top = `${petY}%`;
+
       clearTimeout(walkTimer);
       walkTimer = setTimeout(() => {
         if (!activeInteraction) {
-          avatar.classList.remove("pet-walking"); avatar.classList.add("pet-idle");
+          avatar.classList.remove("pet-walking");
+          avatar.classList.add("pet-idle");
         }
-      }, 1850);
+      }, Math.round(duration * 1000) + 40);
     }
 
     setInterval(() => {
@@ -1461,44 +1485,44 @@
 
     // ================= 3D 服飾套疊與向量備援渲染 =================
     const CLOTHES_BASE = {
-  hat:    { left: 50, top: 17, width: 52, height: 32, rotate: 0 },
-  face:   { left: 50, top: 41, width: 48, height: 22, rotate: 0 },
-  outfit: { left: 50, top: 80, width: 50, height: 36, rotate: 0 },
-  hand:   { left: 50, top: 64, width: 74, height: 50, rotate: 0 }
-};
-// 物種 → 階段 → 部位。只填有差異的欄位；headClip 是「頭部保留的上半部 %」
-const CLOTHES_TUNE = {
-  bunny: {
-    1: { headClip: 52, outfit: { top: 78, width: 46 }, hat: { top: 15 } },
-    2: { headClip: 50 }, 3: {}, 4: {}
-  },
-  tiger: { 1: {}, 2: {}, 3: {}, 4: {} }
-};
-   function getClothesLayout(petType, stage, slot, item) {
-  return {
-    ...CLOTHES_BASE[slot],
-    ...(CLOTHES_TUNE[petType]?.[stage]?.[slot] || {}),
-    ...(item.adj || {})   // 單件微調，例如衣服資料加 adj: { top: 3, rotate: -4 }
-  };
-}
+      hat:    { left: 50, top: 17, width: 52, height: 32, rotate: 0 },
+      face:   { left: 50, top: 41, width: 48, height: 22, rotate: 0 },
+      outfit: { left: 50, top: 80, width: 50, height: 36, rotate: 0 },
+      hand:   { left: 50, top: 64, width: 74, height: 50, rotate: 0 }
+    };
+    const CLOTHES_TUNE = {
+      bunny: {
+        1: { headClip: 52, outfit: { top: 78, width: 46 }, hat: { top: 15 } },
+        2: { headClip: 50 }, 3: {}, 4: {}
+      },
+      tiger: { 1: {}, 2: {}, 3: {}, 4: {} }
+    };
 
-function render3DClothesOverlayHTML(petType, stage, outfitItem, faceItem, hatItem, handItem) {
-  const slots = [
-    { slot: "outfit", item: outfitItem }, { slot: "hand", item: handItem },
-    { slot: "face", item: faceItem },     { slot: "hat", item: hatItem }
-  ].filter(x => x.item && x.item.ready3d);
+    function getClothesLayout(petType, stage, slot, item) {
+      return {
+        ...CLOTHES_BASE[slot],
+        ...(CLOTHES_TUNE[petType]?.[stage]?.[slot] || {}),
+        ...(item.adj || {})
+      };
+    }
 
-  return slots.map(({ slot, item }) => {
-    const l = getClothesLayout(petType, stage, slot, item);
-    return `
-      <img src="./clothes/${item.id}.webp" alt="${item.name}" draggable="false"
-           class="absolute object-contain pointer-events-none select-none"
-           style="left:${l.left}%; top:${l.top}%; width:${l.width}%; height:${l.height}%;
-                  transform: translate(-50%,-50%) rotate(${l.rotate}deg);
-                  filter: drop-shadow(0 2px 2px rgba(0,0,0,.18));"
-           onerror="this.remove();" />`;
-  }).join("");
-}
+    function render3DClothesOverlayHTML(petType, stage, outfitItem, faceItem, hatItem, handItem) {
+      const slots = [
+        { slot: "outfit", item: outfitItem }, { slot: "hand", item: handItem },
+        { slot: "face", item: faceItem },     { slot: "hat", item: hatItem }
+      ].filter(x => x.item && x.item.ready3d);
+
+      return slots.map(({ slot, item }) => {
+        const l = getClothesLayout(petType, stage, slot, item);
+        return `
+          <img src="./clothes/${item.id}.webp" alt="${item.name}" draggable="false"
+               class="absolute object-contain pointer-events-none select-none"
+               style="left:${l.left}%; top:${l.top}%; width:${l.width}%; height:${l.height}%;
+                      transform: translate(-50%,-50%) rotate(${l.rotate}deg);
+                      filter: drop-shadow(0 2px 2px rgba(0,0,0,.18));"
+               onerror="this.remove();" />`;
+      }).join("");
+    }
 
     function renderAccessorySVG(item, layer) {
       if (!item) return "";
@@ -1612,10 +1636,25 @@ function render3DClothesOverlayHTML(petType, stage, outfitItem, faceItem, hatIte
     }
 
     window._dressedCache = {};
-    window._handlePetImgError = (imgEl, dressedSrc, baseSrc, encodedFallbackHtml) => {
-      if (dressedSrc && !imgEl.dataset.fallbackTried) {
-        imgEl.dataset.fallbackTried = "1";
-        window._dressedCache[dressedSrc] = false;
+
+    window._handlePetImgLoad = (imgEl, dressedKey) => {
+      if (!dressedKey) return;
+      const step = imgEl.dataset.dressedStep;
+      if (step === "webp" || step === "png") {
+        window._dressedCache[dressedKey] = imgEl.getAttribute("src");
+      }
+    };
+
+    window._handlePetImgError = (imgEl, dressedKey, pngSrc, baseSrc, encodedFallbackHtml) => {
+      const step = imgEl.dataset.dressedStep || "";
+      if (step === "webp" && pngSrc) {
+        imgEl.dataset.dressedStep = "png";
+        imgEl.src = pngSrc;
+        return;
+      }
+      if (step === "webp" || step === "png" || step === "cached") {
+        imgEl.dataset.dressedStep = "base";
+        if (dressedKey) window._dressedCache[dressedKey] = false;
         imgEl.src = baseSrc;
         const root = imgEl.closest("[data-pet-root]");
         const fb = root && root.querySelector("[data-outfit-fallback]");
@@ -1640,29 +1679,43 @@ function render3DClothesOverlayHTML(petType, stage, outfitItem, faceItem, hatIte
       const prefix = kidId === "sister" ? "bunny" : "tiger";
       const imgSrc = getPet3DImgSrc(kidId, kid.level, isSleeping);
       const fallbackHtml = getPetFallbackSVG(kidId, opts);
+      const safeFallback = encodeURIComponent(fallbackHtml).replace(/'/g, "%27");
       const imgScale = inFurniture ? 1 : evo.scale;
       const imgOrigin = inFurniture ? "center center" : "center bottom";
-      const hideClothes = isSleeping || inFurniture;
+      const hideClothes = opts.hideClothes !== undefined ? Boolean(opts.hideClothes) : isSleeping;
 
       const headClip = CLOTHES_TUNE[kid.petType]?.[stage]?.headClip ?? 50;
 
-      // 優先嘗試載入一體成型融合圖（例如 ./pets_dressed/bunny_1_b_o1.png）
-      const dressedSrc = (!hideClothes && outfitItem && outfitItem.ready3d)
-        ? `./pets_dressed/${prefix}_${stage}_${outfitItem.id}.webp`
-        : "";
-      const knownMissing = dressedSrc && window._dressedCache[dressedSrc] === false;
-      const activeSrc = (dressedSrc && !knownMissing) ? dressedSrc : imgSrc;
+      const canUseDressed = Boolean(!hideClothes && outfitItem && outfitItem.ready3d);
+      const dressedKey = canUseDressed ? `${prefix}_${stage}_${outfitItem.id}` : "";
+      const webpSrc = dressedKey ? `./pets_dressed/${dressedKey}.webp` : "";
+      const pngSrc = dressedKey ? `./pets_dressed/${dressedKey}.png` : "";
+      const cached = dressedKey ? window._dressedCache[dressedKey] : undefined;
 
-      // 備援衣服疊圖與頭部遮罩：只有找不到融合圖時才會顯示
+      let activeSrc = imgSrc;
+      let dressedStep = "base";
+      let showOutfitFallback = Boolean(!hideClothes && outfitItem);
+
+      if (canUseDressed) {
+        if (typeof cached === "string") {
+          activeSrc = cached;
+          dressedStep = "cached";
+          showOutfitFallback = false;
+        } else if (cached !== false) {
+          activeSrc = webpSrc;
+          dressedStep = "webp";
+          showOutfitFallback = false;
+        }
+      }
+
       const outfitFallbackHTML = (hideClothes || !outfitItem) ? "" : `
-        <div data-outfit-fallback class="${(dressedSrc && !knownMissing) ? "hidden" : ""}">
+        <div data-outfit-fallback class="${showOutfitFallback ? "" : "hidden"}">
           ${render3DClothesOverlayHTML(kid.petType, stage, outfitItem, null, null, null)}
           <img src="${imgSrc}" draggable="false"
                class="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
                style="clip-path: inset(0 0 ${100 - headClip}% 0);" />
         </div>`;
 
-      // 手持物、眼鏡、帽子維持疊圖，不受衣服融合圖影響
       const accessoriesHTML = hideClothes ? "" :
         render3DClothesOverlayHTML(kid.petType, stage, null, faceItem, hatItem, handItem);
 
@@ -1676,9 +1729,10 @@ function render3DClothesOverlayHTML(petType, stage, outfitItem, faceItem, hatIte
           <div class="pet-rig relative w-full h-full">
             <div class="absolute inset-0" style="transform: scale(${imgScale}); transform-origin: ${imgOrigin};">
               <img src="${activeSrc}" alt="${evo.title}" draggable="false"
+                   data-dressed-step="${dressedStep}"
                    class="absolute inset-0 w-full h-full object-contain drop-shadow-md pointer-events-none select-none"
-                   onload="${dressedSrc && !knownMissing ? `window._dressedCache['${dressedSrc}']=true;` : ""}"
-                   onerror="window._handlePetImgError(this, '${dressedSrc && !knownMissing ? dressedSrc : ""}', '${imgSrc}', '${encodeURIComponent(fallbackHtml)}');" />
+                   onload="window._handlePetImgLoad(this, '${dressedKey}')"
+                   onerror="window._handlePetImgError(this, '${dressedKey}', '${pngSrc}', '${imgSrc}', '${safeFallback}')" />
               ${outfitFallbackHTML}
               ${accessoriesHTML}
             </div>
@@ -1837,9 +1891,10 @@ function render3DClothesOverlayHTML(petType, stage, outfitItem, faceItem, hatIte
 
       avEl.innerHTML = getPetSVG(currentKid, {
         sleeping: Boolean(activeInteraction && activeInteraction.sleeping),
-        inFurniture: Boolean(activeInteraction && activeInteraction.inFurniture)
+        inFurniture: Boolean(activeInteraction && activeInteraction.inFurniture),
+        hideClothes: Boolean(activeInteraction && activeInteraction.hideClothes)
       });
-      document.getElementById("wardrobe-preview").innerHTML = getPetSVG(currentKid, { sleeping: false, inFurniture: false });
+      document.getElementById("wardrobe-preview").innerHTML = getPetSVG(currentKid, { sleeping: false, inFurniture: false, hideClothes: false });
 
       const grid = document.getElementById("kid-task-grid");
       grid.innerHTML = "";
@@ -2333,39 +2388,40 @@ function render3DClothesOverlayHTML(petType, stage, outfitItem, faceItem, hatIte
     });
     window.addEventListener("focus", () => window.forceSync(false));
     window.addEventListener("online", () => window.forceSync(false));
-    if (new URLSearchParams(location.search).get("calib") === "1") {
-  const box = document.createElement("div");
-  box.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:999;background:#fff;padding:8px;border-radius:12px;font-size:12px;box-shadow:0 2px 12px #0004;width:220px";
-  box.innerHTML = `
-    <select id="c-slot"><option>outfit</option><option>hat</option><option>face</option><option>hand</option></select>
-    ${["left","top","width","height","rotate"].map(k => `<div>${k} <input type="range" id="c-${k}" min="${k==="rotate"?-30:0}" max="${k==="rotate"?30:100}" step="0.5" style="width:120px"><span id="v-${k}"></span></div>`).join("")}
-    <div>headClip <input type="range" id="c-headClip" min="30" max="70" step="0.5" style="width:100px"></div>
-    <button id="c-print" style="background:#F59E0B;padding:2px 10px;border-radius:8px;margin-top:4px">輸出數值</button>`;
-  document.body.appendChild(box);
 
-  const cur = () => {
-    const kid = state.kids[currentKid], stage = getPetStageNum(kid.level);
-    CLOTHES_TUNE[kid.petType] ??= {};
-    CLOTHES_TUNE[kid.petType][stage] ??= {};
-    return { t: CLOTHES_TUNE[kid.petType][stage], kid, stage };
-  };
-  const apply = () => {
-    const { t } = cur(), slot = box.querySelector("#c-slot").value;
-    t[slot] = {};
-    ["left","top","width","height","rotate"].forEach(k => {
-      t[slot][k] = Number(box.querySelector(`#c-${k}`).value);
-      box.querySelector(`#v-${k}`).textContent = t[slot][k];
-    });
-    t.headClip = Number(box.querySelector("#c-headClip").value);
-    renderKidView();
-  };
-  box.addEventListener("input", apply);
-  box.querySelector("#c-print").onclick = () => {
-    const { kid, stage, t } = cur();
-    const txt = `${kid.petType} 階段${stage}: ${JSON.stringify(t)}`;
-    console.log(txt); alert(txt);
-  };
-}
+    if (new URLSearchParams(location.search).get("calib") === "1") {
+      const box = document.createElement("div");
+      box.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:999;background:#fff;padding:8px;border-radius:12px;font-size:12px;box-shadow:0 2px 12px #0004;width:220px";
+      box.innerHTML = `
+        <select id="c-slot"><option>outfit</option><option>hat</option><option>face</option><option>hand</option></select>
+        ${["left","top","width","height","rotate"].map(k => `<div>${k} <input type="range" id="c-${k}" min="${k==="rotate"?-30:0}" max="${k==="rotate"?30:100}" step="0.5" style="width:120px"><span id="v-${k}"></span></div>`).join("")}
+        <div>headClip <input type="range" id="c-headClip" min="30" max="70" step="0.5" style="width:100px"></div>
+        <button id="c-print" style="background:#F59E0B;padding:2px 10px;border-radius:8px;margin-top:4px">輸出數值</button>`;
+      document.body.appendChild(box);
+
+      const cur = () => {
+        const kid = state.kids[currentKid], stage = getPetStageNum(kid.level);
+        CLOTHES_TUNE[kid.petType] ??= {};
+        CLOTHES_TUNE[kid.petType][stage] ??= {};
+        return { t: CLOTHES_TUNE[kid.petType][stage], kid, stage };
+      };
+      const apply = () => {
+        const { t } = cur(), slot = box.querySelector("#c-slot").value;
+        t[slot] = {};
+        ["left","top","width","height","rotate"].forEach(k => {
+          t[slot][k] = Number(box.querySelector(`#c-${k}`).value);
+          box.querySelector(`#v-${k}`).textContent = t[slot][k];
+        });
+        t.headClip = Number(box.querySelector("#c-headClip").value);
+        renderKidView();
+      };
+      box.addEventListener("input", apply);
+      box.querySelector("#c-print").onclick = () => {
+        const { kid, stage, t } = cur();
+        const txt = `${kid.petType} 階段${stage}: ${JSON.stringify(t)}`;
+        console.log(txt); alert(txt);
+      };
+    }
   </script>
 </body>
 </html>
