@@ -573,8 +573,10 @@
     }
 
     function getMaxExp(level) {
-      return Math.max(1, Number(level || 1)) * 100;
-    }
+      if (level <= 2) return 150;
+        if (level <= 5) return 150 + (level - 2) * 80;
+        return 390 + (level - 5) * 150;
+    }  
 
     function getEvolutionInfo(petType, level) {
       const isBunny = petType === "bunny";
