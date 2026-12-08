@@ -573,9 +573,7 @@
     }
 
     function getMaxExp(level) {
-      if (level <= 2) return 150;
-        if (level <= 5) return 150 + (level - 2) * 80;
-        return 390 + (level - 5) * 150;
+      return Math.round(120 + (level - 1) * 80);
     }  
 
     function getEvolutionInfo(petType, level) {
