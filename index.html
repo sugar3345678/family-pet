@@ -255,11 +255,17 @@
 
     <div id="kid-wardrobe-section" class="hidden space-y-4">
       <div class="bg-gradient-to-r from-pink-50 via-white to-sky-50 rounded-3xl p-4 border-2 border-amber-200 shadow-sm flex flex-col sm:flex-row items-center gap-4">
-        <div id="wardrobe-preview" class="w-40 h-44 flex-shrink-0 flex items-center justify-center bg-white/80 rounded-2xl border-2 border-dashed border-amber-300 shadow-inner"></div>
+        <div class="relative w-40 h-44 flex-shrink-0 flex items-center justify-center bg-white/80 rounded-2xl border-2 border-dashed border-amber-300 shadow-inner">
+          <div id="wardrobe-preview" class="w-full h-full flex items-center justify-center"></div>
+          <span id="wardrobe-preview-badge" class="hidden absolute top-1.5 left-1.5 bg-violet-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow pointer-events-none">✨ 試穿中</span>
+        </div>
         <div class="flex-1 w-full">
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center justify-between mb-2 gap-2">
             <h3 class="font-black text-lg text-slate-800" id="wardrobe-title">🐰 宸希的專屬衣櫃</h3>
-            <button onclick="clearAllClothes()" class="text-xs font-bold bg-rose-100 text-rose-600 px-3 py-1 rounded-full">全部脫掉</button>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-clear-preview" onclick="clearPreviewClothes()" class="hidden text-xs font-bold bg-violet-100 text-violet-700 px-3 py-1 rounded-full">取消試穿</button>
+              <button onclick="clearAllClothes()" class="text-xs font-bold bg-rose-100 text-rose-600 px-3 py-1 rounded-full">全部脫掉</button>
+            </div>
           </div>
           <div class="grid grid-cols-2 gap-2 mb-3">
             <button onclick="setWardrobeMode('closet')" id="wmode-closet" class="py-2 rounded-xl font-black text-sm border-2 transition">🚪 我的衣櫃</button>
@@ -763,6 +769,7 @@
     let currentTab = "tasks";
     let wardrobeMode = "buy";
     let wardrobeSlot = "hat";
+    let previewClothes = {}; // 試穿暫存（不存檔、不影響房間寵物）
     let lastCoins = { sister: 80, brother: 80 };
     let petX = 50, petY = 78, walkTimer = null;
     let lastRoomBgKey = "";
@@ -1628,7 +1635,7 @@
       const kid = state.kids[kidId];
       const evo = getEvolutionInfo(kid.petType, kid.level);
       const catalog = getClothesCatalog(kidId);
-      const eq = kid.equipped || {};
+      const eq = opts.overrideEquipped || kid.equipped || {};
       const getItem = (slot) => catalog.find(c => c.id === eq[slot]);
       const hatItem = getItem("hat"), faceItem = getItem("face"), outfitItem = getItem("outfit"), handItem = getItem("hand");
       const isHungry = kid.hunger < 40;
@@ -1705,7 +1712,7 @@
       const kid = state.kids[kidId];
       const evo = getEvolutionInfo(kid.petType, kid.level);
       const catalog = getClothesCatalog(kidId);
-      const eq = kid.equipped || {};
+      const eq = opts.overrideEquipped || kid.equipped || {};
       const getItem = (slot) => catalog.find(c => c.id === eq[slot]);
       const hatItem = getItem("hat"), faceItem = getItem("face"), outfitItem = getItem("outfit"), handItem = getItem("hand");
       const isSleeping = Boolean(opts.sleeping);
@@ -1929,7 +1936,17 @@
         inFurniture: Boolean(activeInteraction && activeInteraction.inFurniture),
         hideClothes: Boolean(activeInteraction && activeInteraction.hideClothes)
       });
-      document.getElementById("wardrobe-preview").innerHTML = getPetSVG(currentKid, { sleeping: false, inFurniture: false, hideClothes: false });
+
+      const hasPreview = Object.keys(previewClothes).length > 0;
+      const previewEq = { ...(kid.equipped || {}), ...previewClothes };
+      document.getElementById("wardrobe-preview").innerHTML = getPetSVG(currentKid, {
+        sleeping: false,
+        inFurniture: false,
+        hideClothes: false,
+        overrideEquipped: previewEq
+      });
+      document.getElementById("wardrobe-preview-badge")?.classList.toggle("hidden", !hasPreview);
+      document.getElementById("btn-clear-preview")?.classList.toggle("hidden", !hasPreview);
 
       const grid = document.getElementById("kid-task-grid");
       grid.innerHTML = "";
@@ -1973,14 +1990,29 @@
         cGrid.innerHTML = displayClothes.map(c => {
           const owned = kid.ownedClothes.includes(c.id);
           const worn = kid.equipped[c.slot] === c.id;
+          const isPreviewing = !owned && previewClothes[c.slot] === c.id;
+
           const btn = owned
             ? `<button onclick="event.stopPropagation(); toggleClothes('${c.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${worn ? "bg-rose-100 text-rose-600" : "bg-emerald-500 text-white"}">${worn ? "脫下來" : "穿上去 ✨"}</button>`
             : `<button onclick="event.stopPropagation(); buyClothes('${c.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${kid.coins >= c.cost ? "bg-amber-400 text-amber-950" : "bg-slate-100 text-slate-400"}">${c.cost} 🪙 購買</button>`;
+
           const thumbHtml = c.ready3d
             ? `<img src="./clothes/${c.id}.webp" alt="${c.name}" draggable="false" class="w-16 h-16 object-contain my-1 pointer-events-none select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden text-4xl my-1">${c.icon}</div>`
             : `<div class="text-4xl my-1">${c.icon}</div>`;
+
+          const cardBorder = worn
+            ? "border-emerald-400 bg-emerald-50/30"
+            : isPreviewing
+              ? "border-violet-400 bg-violet-50/50"
+              : "border-slate-100";
+
+          const cardClick = owned
+            ? `speak('${c.name}，已經有了，點按鈕就可以穿脫')`
+            : `tryOnClothes('${c.id}')`;
+
           return `
-            <div onclick="speak('${c.name}，${owned ? "已經有了，點按鈕就可以試穿" : c.cost + "個金幣"}')" class="bg-white rounded-2xl p-3 shadow-sm border-2 ${worn ? "border-emerald-400 bg-emerald-50/30" : "border-slate-100"} flex flex-col items-center text-center cursor-pointer">
+            <div onclick="${cardClick}" class="relative bg-white rounded-2xl p-3 shadow-sm border-2 ${cardBorder} flex flex-col items-center text-center cursor-pointer active:scale-95 transition">
+              ${isPreviewing ? `<span class="absolute top-1.5 right-1.5 bg-violet-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">👀 試穿中</span>` : (!owned ? `<span class="absolute top-1.5 right-1.5 bg-slate-100 text-slate-400 text-[10px] font-bold px-1.5 py-0.5 rounded-full">點我試穿</span>` : "")}
               ${thumbHtml}
               <div class="font-black text-xs sm:text-sm text-slate-700">${c.name}</div>
               ${btn}
@@ -2088,12 +2120,21 @@
     window.switchKid = (k) => {
       stopInteraction(false);
       if (decorateMode) toggleDecorateMode();
+      previewClothes = {};
       currentKid = k;
       speak(`現在是${state.kids[k].name}的${getEvolutionInfo(state.kids[k].petType, state.kids[k].level).title}`);
       renderKidView();
     };
-    window.setKidTab = (t) => { currentTab = t; renderKidView(); };
-    window.setWardrobeMode = (m) => { wardrobeMode = m; renderKidView(); };
+    window.setKidTab = (t) => {
+      if (t !== "wardrobe") previewClothes = {};
+      currentTab = t;
+      renderKidView();
+    };
+    window.setWardrobeMode = (m) => {
+      if (m === "closet") previewClothes = {};
+      wardrobeMode = m;
+      renderKidView();
+    };
     window.setWardrobeSlot = (s) => { wardrobeSlot = s; renderKidView(); };
 
     window.openFoodMenu = () => {
@@ -2210,12 +2251,33 @@
       await saveState();
     };
 
+    window.tryOnClothes = (cid) => {
+      const item = getClothesCatalog(currentKid).find(c => c.id === cid);
+      if (!item) return;
+      if (previewClothes[item.slot] === cid) {
+        delete previewClothes[item.slot];
+        playTone(440, 0.08);
+      } else {
+        previewClothes[item.slot] = cid;
+        playTone(587, 0.1);
+        speak(`試穿${item.name}，需要 ${item.cost} 個金幣`);
+      }
+      renderKidView();
+    };
+
+    window.clearPreviewClothes = () => {
+      previewClothes = {};
+      playTone(440, 0.08);
+      renderKidView();
+    };
+
     window.buyClothes = async (cid) => {
       const kid = state.kids[currentKid];
       const item = getClothesCatalog(currentKid).find(c => c.id === cid);
       if (!item || item.ready3d === false) return speak("這件衣服還在製作中喔！");
       if (kid.coins < item.cost) return speak("金幣還不夠喔！");
       kid.coins -= item.cost; kid.ownedClothes.push(cid); kid.equipped[item.slot] = cid;
+      delete previewClothes[item.slot];
       confetti({ particleCount: 50, spread: 50 }); playTone(659, 0.15);
       speak(`買到${item.name}了！穿起來好可愛！`); await saveState();
     };
@@ -2225,10 +2287,12 @@
       const item = getClothesCatalog(currentKid).find(c => c.id === cid);
       if (!item) return;
       kid.equipped[item.slot] = kid.equipped[item.slot] === cid ? null : cid;
+      delete previewClothes[item.slot];
       playTone(523, 0.1); await saveState();
     };
 
     window.clearAllClothes = async () => {
+      previewClothes = {};
       state.kids[currentKid].equipped = { hat: null, face: null, outfit: null, hand: null };
       playTone(440, 0.1); await saveState();
     };
