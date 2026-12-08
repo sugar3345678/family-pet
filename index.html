@@ -578,7 +578,7 @@
       return { stage: 1, scale: 0.82, badge: "🍼 可愛寶寶期", title: isBunny ? "甜心兔寶寶" : "元氣虎寶寶", nextLv: 3 };
     }
 
-    // ================= 宸希(甜心兔) 服飾 42 款 (ready3d: true 為已完成3D化，false 為尚未完成先隱藏) =================
+    // ================= 宸希(甜心兔) 服飾 42 款 (b_x1~b_x10 尚未完成，先隱藏不可購買) =================
     const BUNNY_CLOTHES = [
       { id: "b_h1", slot: "hat", name: "鑽石公主皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#38BDF8", ready3d: true },
       { id: "b_h2", slot: "hat", name: "粉紅大蝴蝶結", icon: "🎀", cost: 20, style: "bow", c1: "#F472B6", c2: "#EC4899", ready3d: true },
@@ -604,14 +604,14 @@
       { id: "b_o2", slot: "outfit", name: "冰雪藍華麗禮服", icon: "❄️", cost: 50, style: "dress", c1: "#38BDF8", c2: "#E0F2FE", ready3d: true },
       { id: "b_o3", slot: "outfit", name: "紫羅蘭花仙子裙", icon: "🪻", cost: 45, style: "dress", c1: "#A855F7", c2: "#E9D5FF", ready3d: true },
       { id: "b_o4", slot: "outfit", name: "草莓甜點圍裙裝", icon: "🍰", cost: 30, style: "apron", c1: "#FB7185", c2: "#FFFFFF", ready3d: true },
-      { id: "b_o5", slot: "outfit", name: "櫻花小和服", icon: "👘", cost: 50, style: "kimono", c1: "#FDA4AF", c2: "#E11D48", ready3d: false },
-      { id: "b_o6", slot: "outfit", name: "學院水手服", icon: "🎀", cost: 35, style: "sailor", c1: "#3B82F6", c2: "#FFFFFF", ready3d: false },
-      { id: "b_o7", slot: "outfit", name: "黃色小鴨雨衣", icon: "🐥", cost: 30, style: "hoodie", c1: "#FACC15", c2: "#FEF08A", ready3d: false },
-      { id: "b_o8", slot: "outfit", name: "芭蕾天鵝舞裙", icon: "🩰", cost: 45, style: "dress", c1: "#FFFFFF", c2: "#F9A8D4", ready3d: false },
-      { id: "b_o9", slot: "outfit", name: "小紅帽紅斗篷", icon: "🧣", cost: 40, style: "cape", c1: "#EF4444", c2: "#FDE68A", ready3d: false },
-      { id: "b_o10", slot: "outfit", name: "薄荷糖果毛衣", icon: "🧶", cost: 25, style: "hoodie", c1: "#2DD4BF", c2: "#CCFBF1", ready3d: false },
-      { id: "b_o11", slot: "outfit", name: "向日葵洋裝", icon: "🌻", cost: 35, style: "dress", c1: "#F59E0B", c2: "#FEF3C7", ready3d: false },
-      { id: "b_o12", slot: "outfit", name: "星空夢幻禮服", icon: "🌌", cost: 60, style: "dress", c1: "#4F46E5", c2: "#FDE047", ready3d: false },
+      { id: "b_o5", slot: "outfit", name: "櫻花小和服", icon: "👘", cost: 50, style: "kimono", c1: "#FDA4AF", c2: "#E11D48", ready3d: true },
+      { id: "b_o6", slot: "outfit", name: "學院水手服", icon: "🎀", cost: 35, style: "sailor", c1: "#3B82F6", c2: "#FFFFFF", ready3d: true },
+      { id: "b_o7", slot: "outfit", name: "黃色小鴨雨衣", icon: "🐥", cost: 30, style: "hoodie", c1: "#FACC15", c2: "#FEF08A", ready3d: true },
+      { id: "b_o8", slot: "outfit", name: "芭蕾天鵝舞裙", icon: "🩰", cost: 45, style: "dress", c1: "#FFFFFF", c2: "#F9A8D4", ready3d: true },
+      { id: "b_o9", slot: "outfit", name: "小紅帽紅斗篷", icon: "🧣", cost: 40, style: "cape", c1: "#EF4444", c2: "#FDE68A", ready3d: true },
+      { id: "b_o10", slot: "outfit", name: "薄荷糖果毛衣", icon: "🧶", cost: 25, style: "hoodie", c1: "#2DD4BF", c2: "#CCFBF1", ready3d: true },
+      { id: "b_o11", slot: "outfit", name: "向日葵洋裝", icon: "🌻", cost: 35, style: "dress", c1: "#F59E0B", c2: "#FEF3C7", ready3d: true },
+      { id: "b_o12", slot: "outfit", name: "星空夢幻禮服", icon: "🌌", cost: 60, style: "dress", c1: "#4F46E5", c2: "#FDE047", ready3d: true },
       { id: "b_x1", slot: "hand", name: "愛心魔法棒", icon: "🪄", cost: 35, style: "wand", c1: "#F472B6", c2: "#FACC15", ready3d: false },
       { id: "b_x2", slot: "hand", name: "粉紅仙女翅膀", icon: "🧚‍♀️", cost: 50, style: "wings", c1: "#F9A8D4", c2: "#FDE047", ready3d: false },
       { id: "b_x3", slot: "hand", name: "天使純白翅膀", icon: "🪽", cost: 55, style: "wings", c1: "#FFFFFF", c2: "#BAE6FD", ready3d: false },
@@ -624,7 +624,7 @@
       { id: "b_x10", slot: "hand", name: "甜心小提包", icon: "👜", cost: 30, style: "bag", c1: "#EC4899", c2: "#FACC15", ready3d: false }
     ];
 
-    // ================= 宸希(甜心兔) 全互動可移動家具 19 款 (全部 3D 化完成) =================
+    // ================= 宸希(甜心兔) 全互動可移動家具 19 款 =================
     const BUNNY_FURNITURE = [
       { id: "bf1",  name: "粉紅公主床",   icon: "🛏️", cost: 45, x: 24, y: 76, w: 230, h: 172, svg: "pink_bed",  act: "sleep",  tag: "睡覺 10秒", msg: "晚安喔！蓋好草莓被被睡覺囉！", end: "睡飽飽了！精神好好喔！", fx: ["💤","✨","🌙"], ready3d: true },
       { id: "bf19", name: "粉紅公主跑車", icon: "🚗", cost: 50, x: 78, y: 78, w: 205, h: 154, svg: "pink_car",  act: "drive",  tag: "開車兜風",  msg: "叭叭！開粉紅跑車出去兜風囉！", end: "兜風好好玩喔！安全停車！", fx: ["💖","💨","✨"], ready3d: true },
@@ -647,53 +647,55 @@
       { id: "bf18", name: "星星小夜燈",   icon: "🌟", cost: 30, x: 64, y: 20, w: 66,  h: 66,  svg: "star_lamp", act: "night",  tag: "開星空燈",  msg: "打開星星夜燈，房間變成夢幻星空了！", end: "天亮囉，又是開心的一天！", fx: ["🌟","🌙","✨"], ready3d: true }
     ];
 
-    // ================= 翔岳(元氣虎) 服飾 42 款 (尚未完成，先隱藏不可購買) =================
+    // ================= 翔岳(元氣虎) 服飾 42 款 (四大部位各 10 款共 40 款已納入 ready3d: true) =================
     const TIGER_CLOTHES = [
-      { id: "t_h1", slot: "hat", name: "黃金虎王皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#EF4444", ready3d: false },
-      { id: "t_h2", slot: "hat", name: "帥氣紅色棒球帽", icon: "🧢", cost: 20, style: "cap", c1: "#EF4444", c2: "#1E293B", ready3d: false },
-      { id: "t_h3", slot: "hat", name: "暴龍造型頭套", icon: "🦖", cost: 40, style: "dino", c1: "#22C55E", c2: "#FACC15", ready3d: false },
-      { id: "t_h4", slot: "hat", name: "太空人頭盔", icon: "👩‍🚀", cost: 50, style: "helmet", c1: "#F8FAFC", c2: "#38BDF8", ready3d: false },
-      { id: "t_h5", slot: "hat", name: "銀色騎士鐵盔", icon: "⚔️", cost: 45, style: "knight", c1: "#94A3B8", c2: "#EF4444", ready3d: false },
-      { id: "t_h6", slot: "hat", name: "海盜船長帽", icon: "🏴‍☠️", cost: 40, style: "pirate", c1: "#1E293B", c2: "#FACC15", ready3d: false },
-      { id: "t_h7", slot: "hat", name: "消防英雄頭盔", icon: "🚒", cost: 35, style: "cap", c1: "#DC2626", c2: "#FACC15", ready3d: false },
-      { id: "t_h8", slot: "hat", name: "藍色閃電棒球帽", icon: "⚡", cost: 20, style: "cap", c1: "#2563EB", c2: "#FACC15", ready3d: false },
-      { id: "t_h9", slot: "hat", name: "西部牛仔帽", icon: "🤠", cost: 30, style: "sunhat", c1: "#92400E", c2: "#F59E0B", ready3d: false },
-      { id: "t_h10", slot: "hat", name: "忍者護額頭帶", icon: "🥷", cost: 30, style: "headband", c1: "#1E293B", c2: "#CBD5E1", ready3d: false },
+      { id: "t_h1", slot: "hat", name: "黃金虎王皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#EF4444", ready3d: true },
+      { id: "t_h2", slot: "hat", name: "帥氣紅色棒球帽", icon: "🧢", cost: 20, style: "cap", c1: "#EF4444", c2: "#1E293B", ready3d: true },
+      { id: "t_h3", slot: "hat", name: "暴龍造型頭套", icon: "🦖", cost: 40, style: "dino", c1: "#22C55E", c2: "#FACC15", ready3d: true },
+      { id: "t_h4", slot: "hat", name: "太空人頭盔", icon: "👩‍🚀", cost: 50, style: "helmet", c1: "#F8FAFC", c2: "#38BDF8", ready3d: true },
+      { id: "t_h5", slot: "hat", name: "銀色騎士鐵盔", icon: "⚔️", cost: 45, style: "knight", c1: "#94A3B8", c2: "#EF4444", ready3d: true },
+      { id: "t_h6", slot: "hat", name: "海盜船長帽", icon: "🏴‍☠️", cost: 40, style: "pirate", c1: "#1E293B", c2: "#FACC15", ready3d: true },
+      { id: "t_h7", slot: "hat", name: "消防英雄頭盔", icon: "🚒", cost: 35, style: "cap", c1: "#DC2626", c2: "#FACC15", ready3d: true },
+      { id: "t_h8", slot: "hat", name: "藍色閃電棒球帽", icon: "⚡", cost: 20, style: "cap", c1: "#2563EB", c2: "#FACC15", ready3d: true },
+      { id: "t_h9", slot: "hat", name: "西部牛仔帽", icon: "🤠", cost: 30, style: "sunhat", c1: "#92400E", c2: "#F59E0B", ready3d: true },
+      { id: "t_h10", slot: "hat", name: "忍者護額頭帶", icon: "🥷", cost: 30, style: "headband", c1: "#1E293B", c2: "#CBD5E1", ready3d: true },
       { id: "t_h11", slot: "hat", name: "賽車冠軍安全帽", icon: "🏎️", cost: 45, style: "helmet", c1: "#EF4444", c2: "#FACC15", ready3d: false },
       { id: "t_h12", slot: "hat", name: "暗黑魔導帽", icon: "🎩", cost: 45, style: "witch", c1: "#1E3A8A", c2: "#38BDF8", ready3d: false },
-      { id: "t_f1", slot: "face", name: "酷炫黑超墨鏡", icon: "🕶️", cost: 25, style: "sung", c1: "#0F172A", c2: "#38BDF8", ready3d: false },
-      { id: "t_f2", slot: "face", name: "紅色超人眼罩", icon: "🦸", cost: 30, style: "mask", c1: "#EF4444", c2: "#FACC15", ready3d: false },
-      { id: "t_f3", slot: "face", name: "未來雷射護目鏡", icon: "🥽", cost: 40, style: "visor", c1: "#06B6D4", c2: "#22D3EE", ready3d: false },
-      { id: "t_f4", slot: "face", name: "海盜獨眼罩", icon: "🏴‍☠️", cost: 25, style: "eyepatch", c1: "#0F172A", c2: "#64748B", ready3d: false },
-      { id: "t_f5", slot: "face", name: "飛行員防風鏡", icon: "✈️", cost: 30, style: "roundg", c1: "#B45309", c2: "#7DD3FC", ready3d: false },
-      { id: "t_f6", slot: "face", name: "帥氣閃電臉貼", icon: "⚡", cost: 15, style: "blush", c1: "#FACC15", c2: "#EF4444", ready3d: false },
-      { id: "t_f7", slot: "face", name: "藍色英雄面罩", icon: "🔵", cost: 30, style: "mask", c1: "#2563EB", c2: "#93C5FD", ready3d: false },
-      { id: "t_f8", slot: "face", name: "火焰紅太陽鏡", icon: "🔥", cost: 30, style: "sung", c1: "#DC2626", c2: "#F97316", ready3d: false },
-      { id: "t_o1", slot: "outfit", name: "超人紅披風裝", icon: "🦸", cost: 40, style: "cape", c1: "#EF4444", c2: "#2563EB", ready3d: false },
-      { id: "t_o2", slot: "outfit", name: "綠色恐龍連身衣", icon: "🦖", cost: 45, style: "hoodie", c1: "#22C55E", c2: "#FEF08A", ready3d: false },
-      { id: "t_o3", slot: "outfit", name: "銀色騎士鎧甲", icon: "🛡️", cost: 55, style: "armor", c1: "#94A3B8", c2: "#FACC15", ready3d: false },
-      { id: "t_o4", slot: "outfit", name: "白色太空探險服", icon: "🚀", cost: 55, style: "armor", c1: "#F8FAFC", c2: "#3B82F6", ready3d: false },
-      { id: "t_o5", slot: "outfit", name: "極速賽車服", icon: "🏎️", cost: 45, style: "hoodie", c1: "#DC2626", c2: "#FFFFFF", ready3d: false },
-      { id: "t_o6", slot: "outfit", name: "深藍忍者服", icon: "🥷", cost: 45, style: "kimono", c1: "#1E293B", c2: "#EF4444", ready3d: false },
-      { id: "t_o7", slot: "outfit", name: "冠軍籃球球衣", icon: "🏀", cost: 30, style: "jersey", c1: "#EA580C", c2: "#FACC15", ready3d: false },
-      { id: "t_o8", slot: "outfit", name: "海盜船長大衣", icon: "⚓", cost: 45, style: "cape", c1: "#0F172A", c2: "#FACC15", ready3d: false },
-      { id: "t_o9", slot: "outfit", name: "消防員戰袍", icon: "🚒", cost: 40, style: "hoodie", c1: "#B91C1C", c2: "#FDE047", ready3d: false },
-      { id: "t_o10", slot: "outfit", name: "小紳士燕尾服", icon: "🤵", cost: 50, style: "tuxedo", c1: "#1E293B", c2: "#FFFFFF", ready3d: false },
+      { id: "t_f1", slot: "face", name: "酷炫黑超墨鏡", icon: "🕶️", cost: 25, style: "sung", c1: "#0F172A", c2: "#38BDF8", ready3d: true },
+      { id: "t_f2", slot: "face", name: "紅色超人眼罩", icon: "🦸", cost: 30, style: "mask", c1: "#EF4444", c2: "#FACC15", ready3d: true },
+      { id: "t_f3", slot: "face", name: "未來雷射護目鏡", icon: "🥽", cost: 40, style: "visor", c1: "#06B6D4", c2: "#22D3EE", ready3d: true },
+      { id: "t_f4", slot: "face", name: "海盜獨眼罩", icon: "🏴‍☠️", cost: 25, style: "eyepatch", c1: "#0F172A", c2: "#64748B", ready3d: true },
+      { id: "t_f5", slot: "face", name: "飛行員防風鏡", icon: "✈️", cost: 30, style: "roundg", c1: "#B45309", c2: "#7DD3FC", ready3d: true },
+      { id: "t_f6", slot: "face", name: "帥氣閃電臉貼", icon: "⚡", cost: 15, style: "blush", c1: "#FACC15", c2: "#EF4444", ready3d: true },
+      { id: "t_f7", slot: "face", name: "藍色英雄面罩", icon: "🔵", cost: 30, style: "mask", c1: "#2563EB", c2: "#93C5FD", ready3d: true },
+      { id: "t_f8", slot: "face", name: "火焰紅太陽鏡", icon: "🔥", cost: 30, style: "sung", c1: "#DC2626", c2: "#F97316", ready3d: true },
+      { id: "t_f9", slot: "face", name: "黃金勇者眼罩", icon: "✨", cost: 35, style: "visor", c1: "#FACC15", c2: "#FEF08A", ready3d: true },
+      { id: "t_f10", slot: "face", name: "星星酷帥臉貼", icon: "⭐", cost: 20, style: "blush", c1: "#38BDF8", c2: "#FACC15", ready3d: true },
+      { id: "t_o1", slot: "outfit", name: "超人紅披風裝", icon: "🦸", cost: 40, style: "cape", c1: "#EF4444", c2: "#2563EB", ready3d: true },
+      { id: "t_o2", slot: "outfit", name: "綠色恐龍連身衣", icon: "🦖", cost: 45, style: "hoodie", c1: "#22C55E", c2: "#FEF08A", ready3d: true },
+      { id: "t_o3", slot: "outfit", name: "銀色騎士鎧甲", icon: "🛡️", cost: 55, style: "armor", c1: "#94A3B8", c2: "#FACC15", ready3d: true },
+      { id: "t_o4", slot: "outfit", name: "白色太空探險服", icon: "🚀", cost: 55, style: "armor", c1: "#F8FAFC", c2: "#3B82F6", ready3d: true },
+      { id: "t_o5", slot: "outfit", name: "極速賽車服", icon: "🏎️", cost: 45, style: "hoodie", c1: "#DC2626", c2: "#FFFFFF", ready3d: true },
+      { id: "t_o6", slot: "outfit", name: "深藍忍者服", icon: "🥷", cost: 45, style: "kimono", c1: "#1E293B", c2: "#EF4444", ready3d: true },
+      { id: "t_o7", slot: "outfit", name: "冠軍籃球球衣", icon: "🏀", cost: 30, style: "jersey", c1: "#EA580C", c2: "#FACC15", ready3d: true },
+      { id: "t_o8", slot: "outfit", name: "海盜船長大衣", icon: "⚓", cost: 45, style: "cape", c1: "#0F172A", c2: "#FACC15", ready3d: true },
+      { id: "t_o9", slot: "outfit", name: "消防員戰袍", icon: "🚒", cost: 40, style: "hoodie", c1: "#B91C1C", c2: "#FDE047", ready3d: true },
+      { id: "t_o10", slot: "outfit", name: "小紳士燕尾服", icon: "🤵", cost: 50, style: "tuxedo", c1: "#1E293B", c2: "#FFFFFF", ready3d: true },
       { id: "t_o11", slot: "outfit", name: "森林探險背心", icon: "🧭", cost: 30, style: "apron", c1: "#65A30D", c2: "#FEF3C7", ready3d: false },
       { id: "t_o12", slot: "outfit", name: "黃金龍紋戰甲", icon: "🐉", cost: 65, style: "armor", c1: "#D97706", c2: "#FEF08A", ready3d: false },
-      { id: "t_x1", slot: "hand", name: "藍色光劍", icon: "⚔️", cost: 40, style: "sword", c1: "#38BDF8", c2: "#1E293B", ready3d: false },
-      { id: "t_x2", slot: "hand", name: "黃金勇者寶劍", icon: "🗡️", cost: 45, style: "sword", c1: "#FACC15", c2: "#B45309", ready3d: false },
-      { id: "t_x3", slot: "hand", name: "星辰騎士盾牌", icon: "🛡️", cost: 40, style: "shield", c1: "#2563EB", c2: "#FACC15", ready3d: false },
-      { id: "t_x4", slot: "hand", name: "火箭噴射背包", icon: "🚀", cost: 55, style: "jetpack", c1: "#EF4444", c2: "#CBD5E1", ready3d: false },
-      { id: "t_x5", slot: "hand", name: "酷炫飛龍翅膀", icon: "🐲", cost: 60, style: "wings", c1: "#16A34A", c2: "#FACC15", ready3d: false },
-      { id: "t_x6", slot: "hand", name: "橘色籃球", icon: "🏀", cost: 20, style: "ball", c1: "#F97316", c2: "#1E293B", ready3d: false },
-      { id: "t_x7", slot: "hand", name: "世界盃足球", icon: "⚽", cost: 20, style: "ball", c1: "#FFFFFF", c2: "#0F172A", ready3d: false },
-      { id: "t_x8", slot: "hand", name: "火焰光劍", icon: "🔥", cost: 45, style: "sword", c1: "#EF4444", c2: "#FDE047", ready3d: false },
-      { id: "t_x9", slot: "hand", name: "搖滾電吉他", icon: "🎸", cost: 35, style: "guitar", c1: "#DC2626", c2: "#F8FAFC", ready3d: false },
-      { id: "t_x10", slot: "hand", name: "能量雷射盾", icon: "💠", cost: 50, style: "shield", c1: "#06B6D4", c2: "#E0F2FE", ready3d: false }
+      { id: "t_x1", slot: "hand", name: "藍色光劍", icon: "⚔️", cost: 40, style: "sword", c1: "#38BDF8", c2: "#1E293B", ready3d: true },
+      { id: "t_x2", slot: "hand", name: "黃金勇者寶劍", icon: "🗡️", cost: 45, style: "sword", c1: "#FACC15", c2: "#B45309", ready3d: true },
+      { id: "t_x3", slot: "hand", name: "星辰騎士盾牌", icon: "🛡️", cost: 40, style: "shield", c1: "#2563EB", c2: "#FACC15", ready3d: true },
+      { id: "t_x4", slot: "hand", name: "火箭噴射背包", icon: "🚀", cost: 55, style: "jetpack", c1: "#EF4444", c2: "#CBD5E1", ready3d: true },
+      { id: "t_x5", slot: "hand", name: "酷炫飛龍翅膀", icon: "🐲", cost: 60, style: "wings", c1: "#16A34A", c2: "#FACC15", ready3d: true },
+      { id: "t_x6", slot: "hand", name: "橘色籃球", icon: "🏀", cost: 20, style: "ball", c1: "#F97316", c2: "#1E293B", ready3d: true },
+      { id: "t_x7", slot: "hand", name: "世界盃足球", icon: "⚽", cost: 20, style: "ball", c1: "#FFFFFF", c2: "#0F172A", ready3d: true },
+      { id: "t_x8", slot: "hand", name: "火焰光劍", icon: "🔥", cost: 45, style: "sword", c1: "#EF4444", c2: "#FDE047", ready3d: true },
+      { id: "t_x9", slot: "hand", name: "搖滾電吉他", icon: "🎸", cost: 35, style: "guitar", c1: "#DC2626", c2: "#F8FAFC", ready3d: true },
+      { id: "t_x10", slot: "hand", name: "能量雷射盾", icon: "💠", cost: 50, style: "shield", c1: "#06B6D4", c2: "#E0F2FE", ready3d: true }
     ];
 
-    // ================= 翔岳(元氣虎) 全互動可移動家具 19 款 (全部 3D 化完成) =================
+    // ================= 翔岳(元氣虎) 全互動可移動家具 19 款 =================
     const TIGER_FURNITURE = [
       { id: "tf1",  name: "極速賽車床",   icon: "🛏️", cost: 50, x: 24, y: 76, w: 230, h: 172, svg: "race_bed",  act: "sleep",     tag: "睡覺 10秒",   msg: "晚安！蓋好星星被被充飽電囉！", end: "充飽電力起床啦！衝啊！", fx: ["💤","⭐","🌙"], ready3d: true },
       { id: "tf10", name: "消防車",       icon: "🚒", cost: 35, x: 78, y: 78, w: 215, h: 161, svg: "firetruck", act: "firetruck", tag: "噴水滅火 10秒", msg: "嗚伊嗚伊！消防英雄出動，噴水滅火！", end: "太棒了！火全部撲滅囉，英雄大成功！", fx: ["💦","🚨","💧"], ready3d: true },
@@ -956,7 +958,6 @@
         </div>`;
     }
 
-    // 互動進行中蓋在寵物前面的「夾心前景層 + 特效」（z-30：3D 草莓棉被 / 藍星棉被 / 消防水柱）
     function getInteractionForegroundHTML(f, secondsLeft, pos) {
       const fx = f.fx || ["✨", "💖", "🎵"];
       const floatIcons = `
@@ -964,7 +965,6 @@
         <div class="absolute -top-10 left-[58%] text-3xl fx-float" style="animation-delay:0.55s;">${fx[1]}</div>
         <div class="absolute -top-6 left-[80%] text-2xl fx-float" style="animation-delay:1.1s;">${fx[2]}</div>`;
 
-      // 1. 粉紅公主床 & 極速賽車床：優先疊上 3D 去背立體棉被 (pink_quilt.png / blue_quilt.png)
       if (f.svg === "pink_bed" || f.svg === "race_bed") {
         const quiltSrc = QUILT_3D_IMAGES[f.svg];
         const fallbackSvg = f.svg === "pink_bed"
@@ -981,7 +981,6 @@
         </div>`;
       }
 
-      // 2. 消防車：對齊 3D 消防車頂左方藍紅警燈與右上方銀色水砲，往左前方噴水滅火 10 秒（靠左側時自動翻轉往右噴）
       if (f.svg === "firetruck") {
         const isExtinguished = secondsLeft <= 2;
         const shootRight = pos && pos.x < 35;
@@ -1002,12 +1001,10 @@
         </div>`;
       }
 
-      // 3. 泡泡浴缸：保留立體 3D 泡泡，不再疊加 2D 白圓圈
       if (f.svg === "bathtub") {
         return `<div class="relative w-full h-full">${floatIcons}</div>`;
       }
 
-      // 4. 帳篷前景門簾與營火
       if (f.svg === "tent") {
         return `<div class="relative w-full h-full">
           ${floatIcons}
@@ -1464,10 +1461,10 @@
 
     // ================= 3D 服飾套疊與向量備援渲染 =================
     const CLOTHES_3D_LAYOUT = {
-      hat:    { left: "50%", top: "21%", width: "54%", height: "34%" },
-      face:   { left: "50%", top: "43%", width: "50%", height: "24%" },
-      outfit: { left: "50%", top: "73%", width: "66%", height: "42%" },
-      hand:   { left: "50%", top: "62%", width: "78%", height: "54%" }
+      hat:    { left: "50%", top: "17%", width: "52%", height: "32%" },
+      face:   { left: "50%", top: "41%", width: "48%", height: "22%" },
+      outfit: { left: "50%", top: "83%", width: "52%", height: "36%" },
+      hand:   { left: "50%", top: "64%", width: "74%", height: "50%" }
     };
 
     function render3DClothesOverlayHTML(hatItem, faceItem, outfitItem, handItem) {
@@ -1825,7 +1822,7 @@
       const displayClothes = wardrobeMode === "closet" ? cCat.filter(c => kid.ownedClothes.includes(c.id)) : cCat;
       const cGrid = document.getElementById("kid-clothes-grid");
       if (displayClothes.length === 0) {
-        cGrid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-8 text-center text-slate-400 font-bold">${currentKid === "brother" ? "翔岳的新衣櫃正在趕工製作中，敬請期待！" : "這個分類目前沒有可穿或可買的衣服喔！"}</div>`;
+        cGrid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-8 text-center text-slate-400 font-bold">這個分類目前沒有可穿或可買的衣服喔！</div>`;
       } else {
         cGrid.innerHTML = displayClothes.map(c => {
           const owned = kid.ownedClothes.includes(c.id);
