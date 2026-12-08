@@ -1485,14 +1485,14 @@
 
     // ================= 3D 服飾套疊與向量備援渲染 =================
     const CLOTHES_BASE = {
-      hat:    { left: 50, top: 17, width: 52, height: 32, rotate: 0 },
+      hat:    { left: 50, top: 32, width: 88, height: 62, rotate: 0 },
       face:   { left: 50, top: 41, width: 48, height: 22, rotate: 0 },
       outfit: { left: 50, top: 80, width: 50, height: 36, rotate: 0 },
       hand:   { left: 50, top: 64, width: 74, height: 50, rotate: 0 }
     };
     const CLOTHES_TUNE = {
       bunny: {
-        1: { headClip: 52, outfit: { top: 78, width: 46 }, hat: { top: 15 } },
+        1: { headClip: 52, outfit: { top: 78, width: 46 } },
         2: { headClip: 50 }, 3: {}, 4: {}
       },
       tiger: { 1: {}, 2: {}, 3: {}, 4: {} }
@@ -1508,8 +1508,10 @@
 
     function render3DClothesOverlayHTML(petType, stage, outfitItem, faceItem, hatItem, handItem) {
       const slots = [
-        { slot: "outfit", item: outfitItem }, { slot: "hand", item: handItem },
-        { slot: "face", item: faceItem },     { slot: "hat", item: hatItem }
+        { slot: "outfit", item: outfitItem },
+        { slot: "hat",    item: hatItem },  // 整顆頭放在眼鏡下面
+        { slot: "face",   item: faceItem }, // 眼鏡疊在最上層
+        { slot: "hand",   item: handItem }
       ].filter(x => x.item && x.item.ready3d);
 
       return slots.map(({ slot, item }) => {
