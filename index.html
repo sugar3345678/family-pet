@@ -1460,31 +1460,45 @@
     };
 
     // ================= 3D 服飾套疊與向量備援渲染 =================
-    const CLOTHES_3D_LAYOUT = {
-      hat:    { left: "50%", top: "17%", width: "52%", height: "32%" },
-      face:   { left: "50%", top: "41%", width: "48%", height: "22%" },
-      outfit: { left: "50%", top: "83%", width: "52%", height: "36%" },
-      hand:   { left: "50%", top: "64%", width: "74%", height: "50%" }
-    };
+    const CLOTHES_BASE = {
+  hat:    { left: 50, top: 17, width: 52, height: 32, rotate: 0 },
+  face:   { left: 50, top: 41, width: 48, height: 22, rotate: 0 },
+  outfit: { left: 50, top: 80, width: 50, height: 36, rotate: 0 },
+  hand:   { left: 50, top: 64, width: 74, height: 50, rotate: 0 }
+};
+// 物種 → 階段 → 部位。只填有差異的欄位；headClip 是「頭部保留的上半部 %」
+const CLOTHES_TUNE = {
+  bunny: {
+    1: { headClip: 52, outfit: { top: 78, width: 46 }, hat: { top: 15 } },
+    2: { headClip: 50 }, 3: {}, 4: {}
+  },
+  tiger: { 1: {}, 2: {}, 3: {}, 4: {} }
+};
+   function getClothesLayout(petType, stage, slot, item) {
+  return {
+    ...CLOTHES_BASE[slot],
+    ...(CLOTHES_TUNE[petType]?.[stage]?.[slot] || {}),
+    ...(item.adj || {})   // 單件微調，例如衣服資料加 adj: { top: 3, rotate: -4 }
+  };
+}
 
-    function render3DClothesOverlayHTML(hatItem, faceItem, outfitItem, handItem) {
-      const slots = [
-        { slot: "outfit", item: outfitItem },
-        { slot: "face",   item: faceItem },
-        { slot: "hat",    item: hatItem },
-        { slot: "hand",   item: handItem }
-      ].filter(x => x.item && x.item.ready3d);
+function render3DClothesOverlayHTML(petType, stage, outfitItem, faceItem, hatItem, handItem) {
+  const slots = [
+    { slot: "outfit", item: outfitItem }, { slot: "hand", item: handItem },
+    { slot: "face", item: faceItem },     { slot: "hat", item: hatItem }
+  ].filter(x => x.item && x.item.ready3d);
 
-      if (slots.length === 0) return "";
-      return slots.map(({ slot, item }) => {
-        const lay = CLOTHES_3D_LAYOUT[slot];
-        return `
-          <img src="./clothes/${item.id}.webp" alt="${item.name}" draggable="false"
-               class="absolute -translate-x-1/2 -translate-y-1/2 object-contain pointer-events-none select-none drop-shadow-sm"
-               style="left:${lay.left}; top:${lay.top}; width:${lay.width}; height:${lay.height};"
-               onerror="this.remove();" />`;
-      }).join("");
-    }
+  return slots.map(({ slot, item }) => {
+    const l = getClothesLayout(petType, stage, slot, item);
+    return `
+      <img src="./clothes/${item.id}.webp" alt="${item.name}" draggable="false"
+           class="absolute object-contain pointer-events-none select-none"
+           style="left:${l.left}%; top:${l.top}%; width:${l.width}%; height:${l.height}%;
+                  transform: translate(-50%,-50%) rotate(${l.rotate}deg);
+                  filter: drop-shadow(0 2px 2px rgba(0,0,0,.18));"
+           onerror="this.remove();" />`;
+  }).join("");
+}
 
     function renderAccessorySVG(item, layer) {
       if (!item) return "";
@@ -1598,38 +1612,56 @@
     }
 
     function getPetSVG(kidId, opts = {}) {
-      const kid = state.kids[kidId];
-      const evo = getEvolutionInfo(kid.petType, kid.level);
-      const catalog = getClothesCatalog(kidId);
-      const eq = kid.equipped || {};
-      const getItem = (slot) => catalog.find(c => c.id === eq[slot]);
-      const hatItem = getItem("hat"), faceItem = getItem("face"), outfitItem = getItem("outfit"), handItem = getItem("hand");
-      const isSleeping = Boolean(opts.sleeping);
-      const inFurniture = Boolean(opts.inFurniture);
+  const kid = state.kids[kidId];
+  const evo = getEvolutionInfo(kid.petType, kid.level);
+  const catalog = getClothesCatalog(kidId);
+  const eq = kid.equipped || {};
+  const getItem = (slot) => catalog.find(c => c.id === eq[slot]);
+  const hatItem = getItem("hat"), faceItem = getItem("face"), outfitItem = getItem("outfit"), handItem = getItem("hand");
+  const isSleeping = Boolean(opts.sleeping);
+  const inFurniture = Boolean(opts.inFurniture);
 
-      const imgSrc = getPet3DImgSrc(kidId, kid.level, isSleeping);
-      const fallbackHtml = getPetFallbackSVG(kidId, opts);
-      const imgScale = inFurniture ? 1 : evo.scale;
-      const imgOrigin = inFurniture ? "center center" : "center bottom";
+  const stage = getPetStageNum(kid.level);
+  const imgSrc = getPet3DImgSrc(kidId, kid.level, isSleeping);
+  const fallbackHtml = getPetFallbackSVG(kidId, opts);
+  const imgScale = inFurniture ? 1 : evo.scale;
+  const imgOrigin = inFurniture ? "center center" : "center bottom";
+  const hideClothes = isSleeping || inFurniture;
 
-      const clothes3DOverlay = isSleeping ? "" : render3DClothesOverlayHTML(hatItem, faceItem, outfitItem, handItem);
-      const fallbackSvgOverlay = isSleeping ? "" : `
-        <svg viewBox="0 0 140 155" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" style="transform: scale(${imgScale}); transform-origin: ${imgOrigin};">
-          ${[outfitItem, faceItem, hatItem, handItem].filter(x => x && !x.ready3d).map(x => renderAccessorySVG(x, x.slot)).join("")}
-        </svg>`;
+  const headClip = CLOTHES_TUNE[kid.petType]?.[stage]?.headClip ?? 50;
 
-      return `
-        <div class="relative w-full h-full flex items-center justify-center">
-          <div class="pet-rig relative w-full h-full flex items-center justify-center">
-            <img src="${imgSrc}" alt="${evo.title}" draggable="false"
-                 class="w-full h-full object-contain drop-shadow-md pointer-events-none select-none transition-transform duration-500"
-                 style="transform: scale(${imgScale}); transform-origin: ${imgOrigin};"
-                 onerror="this.parentElement.parentElement.innerHTML = decodeURIComponent('${encodeURIComponent(fallbackHtml)}');" />
-            ${inFurniture ? "" : clothes3DOverlay}
-          </div>
-          ${inFurniture ? "" : fallbackSvgOverlay}
-        </div>`;
-    }
+  // 衣服與手持物（在身體上、頭的下面）
+  const clothesBack = hideClothes ? "" :
+    render3DClothesOverlayHTML(kid.petType, stage, outfitItem, null, null, handItem);
+  // 眼鏡與帽子（最上層）
+  const clothesFront = hideClothes ? "" :
+    render3DClothesOverlayHTML(kid.petType, stage, null, faceItem, hatItem, null);
+  // 頭部覆蓋層：同一張圖只露出上半部，蓋住衣服領口
+  const headCover = (hideClothes || !outfitItem) ? "" : `
+    <img src="${imgSrc}" draggable="false"
+         class="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
+         style="clip-path: inset(0 0 ${100 - headClip}% 0);" />`;
+
+  const fallbackSvgOverlay = hideClothes ? "" : `
+    <svg viewBox="0 0 140 155" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" style="transform: scale(${imgScale}); transform-origin: ${imgOrigin};">
+      ${[outfitItem, faceItem, hatItem, handItem].filter(x => x && !x.ready3d).map(x => renderAccessorySVG(x, x.slot)).join("")}
+    </svg>`;
+
+  return `
+    <div data-pet-root class="relative w-full h-full flex items-center justify-center">
+      <div class="pet-rig relative w-full h-full">
+        <div class="absolute inset-0" style="transform: scale(${imgScale}); transform-origin: ${imgOrigin};">
+          <img src="${imgSrc}" alt="${evo.title}" draggable="false"
+               class="absolute inset-0 w-full h-full object-contain drop-shadow-md pointer-events-none select-none"
+               onerror="this.closest('[data-pet-root]').innerHTML = decodeURIComponent('${encodeURIComponent(fallbackHtml)}');" />
+          ${clothesBack}
+          ${headCover}
+          ${clothesFront}
+        </div>
+      </div>
+      ${fallbackSvgOverlay}
+    </div>`;
+}
 
     function renderFoodModal() {
       const kid = state.kids[currentKid];
@@ -2277,6 +2309,39 @@
     });
     window.addEventListener("focus", () => window.forceSync(false));
     window.addEventListener("online", () => window.forceSync(false));
+    if (new URLSearchParams(location.search).get("calib") === "1") {
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:999;background:#fff;padding:8px;border-radius:12px;font-size:12px;box-shadow:0 2px 12px #0004;width:220px";
+  box.innerHTML = `
+    <select id="c-slot"><option>outfit</option><option>hat</option><option>face</option><option>hand</option></select>
+    ${["left","top","width","height","rotate"].map(k => `<div>${k} <input type="range" id="c-${k}" min="${k==="rotate"?-30:0}" max="${k==="rotate"?30:100}" step="0.5" style="width:120px"><span id="v-${k}"></span></div>`).join("")}
+    <div>headClip <input type="range" id="c-headClip" min="30" max="70" step="0.5" style="width:100px"></div>
+    <button id="c-print" style="background:#F59E0B;padding:2px 10px;border-radius:8px;margin-top:4px">輸出數值</button>`;
+  document.body.appendChild(box);
+
+  const cur = () => {
+    const kid = state.kids[currentKid], stage = getPetStageNum(kid.level);
+    CLOTHES_TUNE[kid.petType] ??= {};
+    CLOTHES_TUNE[kid.petType][stage] ??= {};
+    return { t: CLOTHES_TUNE[kid.petType][stage], kid, stage };
+  };
+  const apply = () => {
+    const { t } = cur(), slot = box.querySelector("#c-slot").value;
+    t[slot] = {};
+    ["left","top","width","height","rotate"].forEach(k => {
+      t[slot][k] = Number(box.querySelector(`#c-${k}`).value);
+      box.querySelector(`#v-${k}`).textContent = t[slot][k];
+    });
+    t.headClip = Number(box.querySelector("#c-headClip").value);
+    renderKidView();
+  };
+  box.addEventListener("input", apply);
+  box.querySelector("#c-print").onclick = () => {
+    const { kid, stage, t } = cur();
+    const txt = `${kid.petType} 階段${stage}: ${JSON.stringify(t)}`;
+    console.log(txt); alert(txt);
+  };
+}
   </script>
 </body>
 </html>
