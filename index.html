@@ -2277,9 +2277,9 @@
     });
     window.addEventListener("focus", () => window.forceSync(false));
     window.addEventListener("online", () => window.forceSync(false));
-    /* =====================================================================
+   /* =====================================================================
    純向量寵物＋服飾 patch（不需要 pets/ clothes/ 圖片）
-   貼法：整段貼在 index.html「最後一個 </script> 之前」（forceSync 那幾行監聽器的後面）
+   貼法：整段貼在 index.html 最後一個結尾 script 標籤的前面（forceSync 那幾行監聽器的後面）
    rooms/ 背景圖照舊讀取，其他功能完全不動。
    ===================================================================== */
 (() => {
