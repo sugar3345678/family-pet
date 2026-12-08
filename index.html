@@ -1500,10 +1500,12 @@
     };
 
     function getClothesLayout(petType, stage, slot, item) {
+      const isCalib = new URLSearchParams(location.search).get("calib") === "1";
+      const tuned = CLOTHES_TUNE[petType]?.[stage]?.[slot] || {};
+      const adj = item?.adj || {};
       return {
         ...CLOTHES_BASE[slot],
-        ...(CLOTHES_TUNE[petType]?.[stage]?.[slot] || {}),
-        ...(item.adj || {})
+        ...(isCalib ? { ...adj, ...tuned } : { ...tuned, ...adj })
       };
     }
 
@@ -1743,7 +1745,6 @@
           ${fallbackSvgOverlay}
         </div>`;
     }
-
     function renderFoodModal() {
       const kid = state.kids[currentKid];
       document.getElementById("modal-coins").textContent = kid.coins;
