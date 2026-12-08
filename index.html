@@ -40,7 +40,6 @@
     @keyframes swingL { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
     @keyframes swingR { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(-18deg); } }
     @keyframes bouncePop { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-4deg); } 70% { transform: scale(0.94) rotate(4deg); } 100% { transform: scale(1); } }
-    @keyframes twinkle { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
     @keyframes poopWiggle { 0%, 100% { transform: translate(-50%, -50%) rotate(-5deg) scale(1); } 50% { transform: translate(-50%, -54%) rotate(5deg) scale(1.08); } }
     @keyframes eatFloat { 0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); } 40% { opacity: 1; transform: translate(-50%, -26px) scale(1.3); } 100% { opacity: 0; transform: translate(-50%, -54px) scale(1); } }
     @keyframes floatUpLoop { 0% { opacity: 0; transform: translateY(8px) scale(0.7); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-48px) scale(1.15); } }
@@ -64,7 +63,6 @@
     .pet-rocking .pet-rig { animation: rockSide 0.7s ease-in-out infinite; transform-origin: 70px 135px; }
     .pet-floating .pet-rig { animation: ufoFloat 1.4s ease-in-out infinite; transform-origin: 70px 90px; }
     .pet-pop { animation: bouncePop 0.5s ease; }
-    .sparkle-anim { animation: twinkle 1.8s ease-in-out infinite; transform-origin: center; }
     .poop-anim { animation: poopWiggle 1.6s ease-in-out infinite; }
     .eat-fx-anim { animation: eatFloat 1.1s ease-out forwards; }
     .fx-float { animation: floatUpLoop 1.8s ease-out infinite; }
@@ -119,10 +117,9 @@
       </div>
     </div>
 
-    <!-- 3D 黏土風格全景寵物房間 -->
+    <!-- 純 HTML / SVG 全景寵物房間 -->
     <div class="bg-white rounded-3xl p-2.5 sm:p-3 shadow-md border-2 border-amber-100 mb-4">
       <div id="pet-room-frame" class="relative w-full h-[360px] sm:h-[430px] rounded-2xl overflow-hidden border-2 border-amber-200 select-none bg-amber-100">
-        <!-- 頂部狀態標籤列 (自動並排不重疊) -->
         <div class="absolute top-2 inset-x-2 z-40 flex items-center justify-between gap-1.5 pointer-events-none">
           <div id="room-badge" class="bg-white/90 backdrop-blur px-2.5 py-0.5 rounded-full text-[11px] font-black text-slate-700 shadow truncate">
             🏡 Lv.1 溫馨小屋
@@ -139,7 +136,6 @@
           ▶
         </button>
 
-        <!-- 佈置房間控制鈕 (固定左下角，不與其他標籤重疊) -->
         <div class="absolute bottom-2 left-2 z-40 flex items-center gap-1.5" onclick="event.stopPropagation()">
           <button id="btn-decorate" onclick="toggleDecorateMode()" class="bg-white/95 hover:bg-amber-100 text-amber-900 border-2 border-amber-300 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow active:scale-95 transition">
             📐 佈置房間
@@ -153,7 +149,6 @@
           ✨ 拖曳家具自由佈置，放開自動存檔！
         </div>
 
-        <!-- 互動倒數提示條 (固定頂部中央下方，與底部按鈕完全分開) -->
         <div id="interaction-bar" class="hidden absolute top-11 left-1/2 -translate-x-1/2 z-40 bg-slate-900/80 text-white px-3 py-0.5 rounded-full text-[11px] font-black shadow-lg flex items-center gap-1.5 whitespace-nowrap pointer-events-none">
           <span id="interaction-text">💤 睡覺中...</span>
           <span id="interaction-timer" class="bg-amber-400 text-amber-950 px-2 py-0.2 rounded-full">10秒</span>
@@ -161,12 +156,11 @@
 
         <div id="pet-room-viewport" class="w-full h-full overflow-x-auto overflow-y-hidden scroll-smooth">
           <div id="pet-room" onclick="commandPetWalk(event)" class="relative h-full cursor-pointer transition-all duration-700" style="width: 100%;">
-            <img id="room-bg-img" alt="寵物房間" draggable="false" class="absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none select-none z-[1] transition-opacity duration-500" />
-
             <div id="room-fallback-bg" class="absolute inset-0 z-0 pointer-events-none">
               <div id="room-wall" class="absolute inset-x-0 top-0 h-[56%] transition-all duration-700"></div>
               <div class="absolute inset-x-0 top-[56%] h-2.5 bg-amber-100 border-y border-amber-300"></div>
               <div id="room-floor" class="absolute inset-x-0 bottom-0 h-[44%] wood-floor"></div>
+              <div id="room-decor-layer" class="absolute inset-0"></div>
             </div>
 
             <div id="room-ambient" class="hidden absolute inset-0 pointer-events-none z-[8] transition-all duration-500"></div>
@@ -193,7 +187,7 @@
               </div>
             </div>
 
-            <!-- 家具前景覆蓋與特效層 (z-30：3D 草莓棉被／藍星棉被／消防水柱／泡泡) -->
+            <!-- 家具前景覆蓋與特效層 (z-30) -->
             <div id="room-fg-layer" class="absolute inset-0 pointer-events-none z-30"></div>
           </div>
         </div>
@@ -444,7 +438,7 @@
     </div>
   </div>
 
-  <!-- ================= 核心程式與 Firebase 同步 (沿用 config.js) ================= -->
+  <!-- ================= 核心程式與 Firebase 同步 (純 HTML / SVG 驅動) ================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { initializeFirestore, doc, setDoc, onSnapshot, getDocFromServer } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -468,66 +462,6 @@
       document.getElementById("demo-banner").classList.remove("hidden");
     }
 
-    // ================= 3D 去背圖片路徑設定 (pets/、furniture/、clothes/) =================
-    const FURNITURE_3D_IMAGES = {
-      pink_bed:  "./furniture/pink_bed.png",
-      race_bed:  "./furniture/race_bed.png",
-      pink_car:  "./furniture/pink_car.png",
-      blue_car:  "./furniture/blue_car.png",
-      firetruck: "./furniture/firetruck.png",
-      bathtub:   "./furniture/bathtub.png",
-      pink_sofa: "./furniture/bf2.webp",
-      sakura:    "./furniture/bf3.webp",
-      mirror:    "./furniture/bf4.webp",
-      piano:     "./furniture/bf5.webp",
-      cloud_rug: "./furniture/bf6.webp",
-      teddy:     "./furniture/bf7.webp",
-      carousel:  "./furniture/bf8.webp",
-      tea_set:   "./furniture/bf9.webp",
-      lamp_pink: "./furniture/bf10.webp",
-      uni_horse: "./furniture/bf12.webp",
-      clock_flw: "./furniture/bf13.webp",
-      bookshelf: "./furniture/bf14.webp",
-      pillows:   "./furniture/bf15.webp",
-      tv_pink:   "./furniture/bf16.webp",
-      roses:     "./furniture/bf17.webp",
-      star_lamp: "./furniture/bf18.webp",
-      blue_sofa: "./furniture/tf2.webp",
-      dino_toy:  "./furniture/tf3.webp",
-      rocket:    "./furniture/tf4.webp",
-      tv_game:   "./furniture/tf5.webp",
-      hoop:      "./furniture/tf6.webp",
-      space_rug: "./furniture/tf7.webp",
-      mecha:     "./furniture/tf8.webp",
-      tent:      "./furniture/tf9.webp",
-      trophy:    "./furniture/tf11.webp",
-      globe_desk:"./furniture/tf12.webp",
-      cactus:    "./furniture/tf13.webp",
-      drums:     "./furniture/tf14.webp",
-      ufo_lamp:  "./furniture/tf15.webp",
-      dino_egg:  "./furniture/tf16.webp",
-      traffic:   "./furniture/tf17.webp",
-      skateboard:"./furniture/tf18.webp"
-    };
-
-    const QUILT_3D_IMAGES = {
-      pink_bed: "./furniture/pink_quilt.png",
-      race_bed: "./furniture/blue_quilt.png"
-    };
-
-    function getPetStageNum(level) {
-      if (level >= 10) return 4;
-      if (level >= 6)  return 3;
-      if (level >= 3)  return 2;
-      return 1;
-    }
-
-    function getPet3DImgSrc(kidId, level, isSleeping) {
-      const prefix = kidId === "sister" ? "bunny" : "tiger";
-      if (isSleeping) return `./pets/${prefix}_sleep.png`;
-      return `./pets/${prefix}_${getPetStageNum(level)}.png`;
-    }
-
     // ================= 4 階段豪華空間擴張設定 =================
     const HOUSE_LEVELS = [
       { level: 1, sisterName: "溫馨粉嫩屋",   brotherName: "溫馨晴空屋",   icon: "🏡", cost: 0,   widthPct: 100, scale: 0.82, sizeLabel: "1倍空間",     wall: "bg-pink-100 wall-dots" },
@@ -540,9 +474,34 @@
       const h = HOUSE_LEVELS.find(x => x.level === Number(level)) || HOUSE_LEVELS[0];
       return {
         ...h,
-        name: kidId === "sister" ? h.sisterName : h.brotherName,
-        bgImg: `./rooms/${kidId}_room_${h.level}.jpg`
+        name: kidId === "sister" ? h.sisterName : h.brotherName
       };
+    }
+
+    function renderRoomDecor(kidId, level) {
+      const decor = document.getElementById("room-decor-layer");
+      if (!decor) return;
+      const isSister = kidId === "sister";
+      const winStroke = isSister ? "#F9A8D4" : "#93C5FD";
+      const accent = isSister ? "#F472B6" : "#38BDF8";
+      const stars = level >= 3
+        ? `<div class="absolute top-12 left-[22%] text-xl opacity-80">✨</div><div class="absolute top-16 right-[24%] text-lg opacity-80">⭐</div>`
+        : "";
+      decor.innerHTML = `
+        ${stars}
+        <div class="absolute top-14 left-[12%] w-24 h-24 rounded-2xl bg-white/75 border-4 shadow-inner overflow-hidden" style="border-color:${winStroke};">
+          <div class="w-full h-full bg-gradient-to-b from-sky-200 to-sky-50 relative">
+            <div class="absolute inset-x-0 top-1/2 h-1" style="background:${winStroke};"></div>
+            <div class="absolute inset-y-0 left-1/2 w-1" style="background:${winStroke};"></div>
+          </div>
+        </div>
+        <div class="absolute top-14 right-[12%] w-24 h-24 rounded-2xl bg-white/75 border-4 shadow-inner overflow-hidden" style="border-color:${winStroke};">
+          <div class="w-full h-full bg-gradient-to-b from-sky-200 to-amber-50 relative">
+            <div class="w-7 h-7 rounded-full bg-amber-300/90 absolute top-2 right-2"></div>
+            <div class="absolute inset-x-0 top-1/2 h-1" style="background:${accent};"></div>
+            <div class="absolute inset-y-0 left-1/2 w-1" style="background:${accent};"></div>
+          </div>
+        </div>`;
     }
 
     // ================= 美食餐廳菜單 =================
@@ -578,148 +537,148 @@
       return { stage: 1, scale: 0.82, badge: "🍼 可愛寶寶期", title: isBunny ? "甜心兔寶寶" : "元氣虎寶寶", nextLv: 3 };
     }
 
-    // ================= 宸希(甜心兔) 服飾 42 款 (b_x1~b_x10 尚未完成，先隱藏不可購買) =================
+    // ================= 宸希(甜心兔) 服飾 42 款 =================
     const BUNNY_CLOTHES = [
-      { id: "b_h1", slot: "hat", name: "鑽石公主皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#38BDF8", ready3d: true },
-      { id: "b_h2", slot: "hat", name: "粉紅大蝴蝶結", icon: "🎀", cost: 20, style: "bow", c1: "#F472B6", c2: "#EC4899", ready3d: true },
-      { id: "b_h3", slot: "hat", name: "冰雪女王皇冠", icon: "❄️", cost: 45, style: "tiara", c1: "#7DD3FC", c2: "#E0F2FE", ready3d: true },
-      { id: "b_h4", slot: "hat", name: "草莓貝雷帽", icon: "🍓", cost: 25, style: "beret", c1: "#FB7185", c2: "#22C55E", ready3d: true },
-      { id: "b_h5", slot: "hat", name: "粉紅愛心蝴蝶結髮箍", icon: "🌸", cost: 35, style: "halo", c1: "#F9A8D4", c2: "#FDE047", ready3d: true },
-      { id: "b_h6", slot: "hat", name: "草莓奶油貝雷帽", icon: "🦄", cost: 40, style: "unicorn", c1: "#E879F9", c2: "#38BDF8", ready3d: true },
-      { id: "b_h7", slot: "hat", name: "夢幻小花花環髮箍", icon: "🧙‍♀️", cost: 40, style: "witch", c1: "#9333EA", c2: "#FACC15", ready3d: true },
-      { id: "b_h8", slot: "hat", name: "粉彩獨角獸髮箍", icon: "👒", cost: 25, style: "sunhat", c1: "#FDE68A", c2: "#F59E0B", ready3d: true },
-      { id: "b_h9", slot: "hat", name: "星月魔法女巫帽", icon: "💎", cost: 50, style: "crown", c1: "#F472B6", c2: "#FFFFFF", ready3d: true },
-      { id: "b_h10", slot: "hat", name: "奶油金愛心珍珠皇冠", icon: "🩵", cost: 20, style: "bow", c1: "#38BDF8", c2: "#0284C7", ready3d: true },
-      { id: "b_h11", slot: "hat", name: "櫻桃緞帶草帽", icon: "🍒", cost: 30, style: "beret", c1: "#EF4444", c2: "#FCA5A5", ready3d: true },
-      { id: "b_h12", slot: "hat", name: "雲朵天使光環髮箍", icon: "😇", cost: 55, style: "halo", c1: "#FACC15", c2: "#FEF08A", ready3d: true },
-      { id: "b_f1", slot: "face", name: "粉紅珍珠愛心眼鏡", icon: "🩷", cost: 25, style: "heartg", c1: "#EC4899", c2: "#FBCFE8", ready3d: true },
-      { id: "b_f2", slot: "face", name: "奶油雛菊圓框墨鏡", icon: "⭐", cost: 25, style: "roundg", c1: "#F59E0B", c2: "#FEF08A", ready3d: true },
-      { id: "b_f3", slot: "face", name: "紫羅蘭夢幻眼鏡", icon: "👓", cost: 20, style: "roundg", c1: "#A855F7", c2: "#F3E8FF", ready3d: true },
-      { id: "b_f4", slot: "face", name: "蝴蝶仙子舞會面具", icon: "🦋", cost: 40, style: "mask", c1: "#C084FC", c2: "#F472B6", ready3d: true },
-      { id: "b_f5", slot: "face", name: "紅寶石愛心眼鏡", icon: "❤️", cost: 30, style: "heartg", c1: "#E11D48", c2: "#FDA4AF", ready3d: true },
-      { id: "b_f6", slot: "face", name: "閃亮臉頰星星貼飾", icon: "✨", cost: 15, style: "blush", c1: "#FACC15", c2: "#F472B6", ready3d: true },
-      { id: "b_f7", slot: "face", name: "薄荷綠甜心墨鏡", icon: "🕶️", cost: 25, style: "sung", c1: "#14B8A6", c2: "#99F6E4", ready3d: true },
-      { id: "b_f8", slot: "face", name: "櫻花愛心臉頰貼飾", icon: "🌸", cost: 15, style: "blush", c1: "#FB7185", c2: "#FBCFE8", ready3d: true },
-      { id: "b_o1", slot: "outfit", name: "粉紅公主蓬蓬裙", icon: "👗", cost: 35, style: "dress", c1: "#F472B6", c2: "#FBCFE8", ready3d: true },
-      { id: "b_o2", slot: "outfit", name: "冰雪藍華麗禮服", icon: "❄️", cost: 50, style: "dress", c1: "#38BDF8", c2: "#E0F2FE", ready3d: true },
-      { id: "b_o3", slot: "outfit", name: "紫羅蘭花仙子裙", icon: "🪻", cost: 45, style: "dress", c1: "#A855F7", c2: "#E9D5FF", ready3d: true },
-      { id: "b_o4", slot: "outfit", name: "草莓甜點圍裙裝", icon: "🍰", cost: 30, style: "apron", c1: "#FB7185", c2: "#FFFFFF", ready3d: true },
-      { id: "b_o5", slot: "outfit", name: "櫻花小和服", icon: "👘", cost: 50, style: "kimono", c1: "#FDA4AF", c2: "#E11D48", ready3d: true },
-      { id: "b_o6", slot: "outfit", name: "學院水手服", icon: "🎀", cost: 35, style: "sailor", c1: "#3B82F6", c2: "#FFFFFF", ready3d: true },
-      { id: "b_o7", slot: "outfit", name: "黃色小鴨雨衣", icon: "🐥", cost: 30, style: "hoodie", c1: "#FACC15", c2: "#FEF08A", ready3d: true },
-      { id: "b_o8", slot: "outfit", name: "芭蕾天鵝舞裙", icon: "🩰", cost: 45, style: "dress", c1: "#FFFFFF", c2: "#F9A8D4", ready3d: true },
-      { id: "b_o9", slot: "outfit", name: "小紅帽紅斗篷", icon: "🧣", cost: 40, style: "cape", c1: "#EF4444", c2: "#FDE68A", ready3d: true },
-      { id: "b_o10", slot: "outfit", name: "薄荷糖果毛衣", icon: "🧶", cost: 25, style: "hoodie", c1: "#2DD4BF", c2: "#CCFBF1", ready3d: true },
-      { id: "b_o11", slot: "outfit", name: "向日葵洋裝", icon: "🌻", cost: 35, style: "dress", c1: "#F59E0B", c2: "#FEF3C7", ready3d: true },
-      { id: "b_o12", slot: "outfit", name: "星空夢幻禮服", icon: "🌌", cost: 60, style: "dress", c1: "#4F46E5", c2: "#FDE047", ready3d: true },
-      { id: "b_x1", slot: "hand", name: "愛心魔法棒", icon: "🪄", cost: 35, style: "wand", c1: "#F472B6", c2: "#FACC15", ready3d: false },
-      { id: "b_x2", slot: "hand", name: "粉紅仙女翅膀", icon: "🧚‍♀️", cost: 50, style: "wings", c1: "#F9A8D4", c2: "#FDE047", ready3d: false },
-      { id: "b_x3", slot: "hand", name: "天使純白翅膀", icon: "🪽", cost: 55, style: "wings", c1: "#FFFFFF", c2: "#BAE6FD", ready3d: false },
-      { id: "b_x4", slot: "hand", name: "草莓冰淇淋", icon: "🍦", cost: 20, style: "icecream", c1: "#FB7185", c2: "#FDE68A", ready3d: false },
-      { id: "b_x5", slot: "hand", name: "彩虹氣球", icon: "🎈", cost: 25, style: "balloon", c1: "#EC4899", c2: "#38BDF8", ready3d: false },
-      { id: "b_x6", slot: "hand", name: "大棒棒糖", icon: "🍭", cost: 20, style: "lollipop", c1: "#F472B6", c2: "#FFFFFF", ready3d: false },
-      { id: "b_x7", slot: "hand", name: "夢幻紫蝴蝶翅", icon: "🦋", cost: 55, style: "wings", c1: "#C084FC", c2: "#F472B6", ready3d: false },
-      { id: "b_x8", slot: "hand", name: "玫瑰花束", icon: "💐", cost: 30, style: "flower", c1: "#E11D48", c2: "#22C55E", ready3d: false },
-      { id: "b_x9", slot: "hand", name: "冰雪魔法杖", icon: "❄️", cost: 45, style: "wand", c1: "#38BDF8", c2: "#E0F2FE", ready3d: false },
-      { id: "b_x10", slot: "hand", name: "甜心小提包", icon: "👜", cost: 30, style: "bag", c1: "#EC4899", c2: "#FACC15", ready3d: false }
+      { id: "b_h1", slot: "hat", name: "鑽石公主皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#38BDF8" },
+      { id: "b_h2", slot: "hat", name: "粉紅大蝴蝶結", icon: "🎀", cost: 20, style: "bow", c1: "#F472B6", c2: "#EC4899" },
+      { id: "b_h3", slot: "hat", name: "冰雪女王皇冠", icon: "❄️", cost: 45, style: "tiara", c1: "#7DD3FC", c2: "#E0F2FE" },
+      { id: "b_h4", slot: "hat", name: "草莓貝雷帽", icon: "🍓", cost: 25, style: "beret", c1: "#FB7185", c2: "#22C55E" },
+      { id: "b_h5", slot: "hat", name: "花仙子花環", icon: "🌸", cost: 35, style: "halo", c1: "#F9A8D4", c2: "#FDE047" },
+      { id: "b_h6", slot: "hat", name: "獨角獸角髮箍", icon: "🦄", cost: 40, style: "unicorn", c1: "#E879F9", c2: "#38BDF8" },
+      { id: "b_h7", slot: "hat", name: "紫羅蘭魔女帽", icon: "🧙‍♀️", cost: 40, style: "witch", c1: "#9333EA", c2: "#FACC15" },
+      { id: "b_h8", slot: "hat", name: "向日葵草帽", icon: "👒", cost: 25, style: "sunhat", c1: "#FDE68A", c2: "#F59E0B" },
+      { id: "b_h9", slot: "hat", name: "甜心珍珠皇冠", icon: "💎", cost: 50, style: "crown", c1: "#F472B6", c2: "#FFFFFF" },
+      { id: "b_h10", slot: "hat", name: "天空藍蝴蝶結", icon: "🩵", cost: 20, style: "bow", c1: "#38BDF8", c2: "#0284C7" },
+      { id: "b_h11", slot: "hat", name: "小紅帽頭巾", icon: "🍒", cost: 30, style: "beret", c1: "#EF4444", c2: "#FCA5A5" },
+      { id: "b_h12", slot: "hat", name: "黃金天使光環", icon: "😇", cost: 55, style: "halo", c1: "#FACC15", c2: "#FEF08A" },
+      { id: "b_f1", slot: "face", name: "粉紅愛心墨鏡", icon: "🩷", cost: 25, style: "heartg", c1: "#EC4899", c2: "#FBCFE8" },
+      { id: "b_f2", slot: "face", name: "星星圓框眼鏡", icon: "⭐", cost: 25, style: "roundg", c1: "#F59E0B", c2: "#FEF08A" },
+      { id: "b_f3", slot: "face", name: "紫色夢幻眼鏡", icon: "👓", cost: 20, style: "roundg", c1: "#A855F7", c2: "#F3E8FF" },
+      { id: "b_f4", slot: "face", name: "蝴蝶舞會面具", icon: "🦋", cost: 40, style: "mask", c1: "#C084FC", c2: "#F472B6" },
+      { id: "b_f5", slot: "face", name: "紅寶石愛心鏡", icon: "❤️", cost: 30, style: "heartg", c1: "#E11D48", c2: "#FDA4AF" },
+      { id: "b_f6", slot: "face", name: "閃亮臉頰星星", icon: "✨", cost: 15, style: "blush", c1: "#FACC15", c2: "#F472B6" },
+      { id: "b_f7", slot: "face", name: "薄荷綠太陽鏡", icon: "🕶️", cost: 25, style: "sung", c1: "#14B8A6", c2: "#99F6E4" },
+      { id: "b_f8", slot: "face", name: "櫻花愛心臉貼", icon: "🌸", cost: 15, style: "blush", c1: "#FB7185", c2: "#FBCFE8" },
+      { id: "b_o1", slot: "outfit", name: "粉紅公主蓬蓬裙", icon: "👗", cost: 35, style: "dress", c1: "#F472B6", c2: "#FBCFE8" },
+      { id: "b_o2", slot: "outfit", name: "冰雪藍禮服", icon: "❄️", cost: 50, style: "dress", c1: "#38BDF8", c2: "#E0F2FE" },
+      { id: "b_o3", slot: "outfit", name: "紫羅蘭仙女裙", icon: "🪻", cost: 45, style: "dress", c1: "#A855F7", c2: "#E9D5FF" },
+      { id: "b_o4", slot: "outfit", name: "草莓甜點圍裙", icon: "🍰", cost: 30, style: "apron", c1: "#FB7185", c2: "#FFFFFF" },
+      { id: "b_o5", slot: "outfit", name: "櫻花小和服", icon: "👘", cost: 50, style: "kimono", c1: "#FDA4AF", c2: "#E11D48" },
+      { id: "b_o6", slot: "outfit", name: "學院水手服", icon: "🎀", cost: 35, style: "sailor", c1: "#3B82F6", c2: "#FFFFFF" },
+      { id: "b_o7", slot: "outfit", name: "黃色小鴨雨衣", icon: "🐥", cost: 30, style: "hoodie", c1: "#FACC15", c2: "#FEF08A" },
+      { id: "b_o8", slot: "outfit", name: "芭蕾天鵝舞裙", icon: "🩰", cost: 45, style: "dress", c1: "#FFFFFF", c2: "#F9A8D4" },
+      { id: "b_o9", slot: "outfit", name: "小紅帽紅斗篷", icon: "🧣", cost: 40, style: "cape", c1: "#EF4444", c2: "#FDE68A" },
+      { id: "b_o10", slot: "outfit", name: "薄荷糖果毛衣", icon: "🧶", cost: 25, style: "hoodie", c1: "#2DD4BF", c2: "#CCFBF1" },
+      { id: "b_o11", slot: "outfit", name: "向日葵洋裝", icon: "🌻", cost: 35, style: "dress", c1: "#F59E0B", c2: "#FEF3C7" },
+      { id: "b_o12", slot: "outfit", name: "星空夢幻禮服", icon: "🌌", cost: 60, style: "dress", c1: "#4F46E5", c2: "#FDE047" },
+      { id: "b_x1", slot: "hand", name: "愛心魔法棒", icon: "🪄", cost: 35, style: "wand", c1: "#F472B6", c2: "#FACC15" },
+      { id: "b_x2", slot: "hand", name: "粉紅仙女翅膀", icon: "🧚‍♀️", cost: 50, style: "wings", c1: "#F9A8D4", c2: "#FDE047" },
+      { id: "b_x3", slot: "hand", name: "天使純白翅膀", icon: "🪽", cost: 55, style: "wings", c1: "#FFFFFF", c2: "#BAE6FD" },
+      { id: "b_x4", slot: "hand", name: "草莓冰淇淋", icon: "🍦", cost: 20, style: "icecream", c1: "#FB7185", c2: "#FDE68A" },
+      { id: "b_x5", slot: "hand", name: "彩虹氣球", icon: "🎈", cost: 25, style: "balloon", c1: "#EC4899", c2: "#38BDF8" },
+      { id: "b_x6", slot: "hand", name: "大棒棒糖", icon: "🍭", cost: 20, style: "lollipop", c1: "#F472B6", c2: "#FFFFFF" },
+      { id: "b_x7", slot: "hand", name: "夢幻紫蝴蝶翅", icon: "🦋", cost: 55, style: "wings", c1: "#C084FC", c2: "#F472B6" },
+      { id: "b_x8", slot: "hand", name: "玫瑰花束", icon: "💐", cost: 30, style: "flower", c1: "#E11D48", c2: "#22C55E" },
+      { id: "b_x9", slot: "hand", name: "冰雪魔法杖", icon: "❄️", cost: 45, style: "wand", c1: "#38BDF8", c2: "#E0F2FE" },
+      { id: "b_x10", slot: "hand", name: "甜心小提包", icon: "👜", cost: 30, style: "bag", c1: "#EC4899", c2: "#FACC15" }
     ];
 
     // ================= 宸希(甜心兔) 全互動可移動家具 19 款 =================
     const BUNNY_FURNITURE = [
-      { id: "bf1",  name: "粉紅公主床",   icon: "🛏️", cost: 45, x: 24, y: 76, w: 230, h: 172, svg: "pink_bed",  act: "sleep",  tag: "睡覺 10秒", msg: "晚安喔！蓋好草莓被被睡覺囉！", end: "睡飽飽了！精神好好喔！", fx: ["💤","✨","🌙"], ready3d: true },
-      { id: "bf19", name: "粉紅公主跑車", icon: "🚗", cost: 50, x: 78, y: 78, w: 205, h: 154, svg: "pink_car",  act: "drive",  tag: "開車兜風",  msg: "叭叭！開粉紅跑車出去兜風囉！", end: "兜風好好玩喔！安全停車！", fx: ["💖","💨","✨"], ready3d: true },
-      { id: "bf2",  name: "草莓軟沙發",   icon: "🛋️", cost: 45, x: 76, y: 64, w: 166, h: 104, svg: "pink_sofa", act: "sit",    tag: "坐沙發",    msg: "草莓沙發軟綿綿的好舒服！", end: "休息夠了，繼續玩吧！", fx: ["💖","🎵","✨"], ready3d: true },
-      { id: "bf11", name: "夢幻泡泡浴缸", icon: "🛁", cost: 50, x: 52, y: 78, w: 196, h: 147, svg: "bathtub",   act: "bath",   tag: "泡泡泡澡",  msg: "呼呼！好多香香的泡泡喔！", end: "洗完澡香噴噴的好乾淨！", fx: ["🫧","✨","🫧"], ready3d: true },
-      { id: "bf3",  name: "櫻花大盆栽",   icon: "🌸", cost: 25, x: 28, y: 62, w: 72,  h: 72,  svg: "sakura",    act: "play",   tag: "賞櫻花",    msg: "幫櫻花澆澆水，花瓣飄下來了！", end: "櫻花開得好漂亮喔！", fx: ["🌸","💧","🌸"], ready3d: true },
-      { id: "bf4",  name: "夢幻梳妝鏡",   icon: "🪞", cost: 35, x: 58, y: 54, w: 76,  h: 82,  svg: "mirror",    act: "play",   tag: "照鏡子",    msg: "魔鏡魔鏡，我今天是不是超可愛！", end: "打扮得漂漂亮亮囉！", fx: ["✨","💖","💎"], ready3d: true },
-      { id: "bf5",  name: "粉紅小鋼琴",   icon: "🎹", cost: 60, x: 38, y: 66, w: 86,  h: 76,  svg: "piano",     act: "music",  tag: "彈鋼琴",    msg: "噹噹噹！我彈一首好聽的歌給你聽！", end: "謝謝大家的掌聲！", fx: ["🎵","🎶","✨"], ready3d: true },
-      { id: "bf6",  name: "彩虹雲朵地毯", icon: "🌈", cost: 30, x: 46, y: 86, w: 110, h: 64,  svg: "cloud_rug", act: "rock",   tag: "地毯打滾",  msg: "在彩虹雲朵上滾來滾去好開心！", end: "軟軟的地毯最棒了！", fx: ["🌈","☁️","✨"], ready3d: true },
-      { id: "bf7",  name: "泰迪大熊熊",   icon: "🧸", cost: 35, x: 88, y: 74, w: 80,  h: 80,  svg: "teddy",     act: "play",   tag: "抱抱熊熊",  msg: "給泰迪大熊熊一個大大的擁抱！", end: "熊熊說他也好喜歡你喔！", fx: ["💕","🧸","✨"], ready3d: true },
-      { id: "bf8",  name: "旋轉木馬擺飾", icon: "🎠", cost: 55, x: 16, y: 86, w: 86,  h: 86,  svg: "carousel",  act: "rock",   tag: "騎木馬",    msg: "哇！搭上旋轉木馬轉圈圈囉！", end: "旋轉木馬太好玩啦！", fx: ["✨","🎵","🎠"], ready3d: true },
-      { id: "bf9",  name: "草莓下午茶",   icon: "🍰", cost: 25, x: 54, y: 70, w: 68,  h: 68,  svg: "tea_set",   act: "play",   tag: "喝下午茶",  msg: "一起來享受草莓蛋糕下午茶吧！", end: "甜點吃得好滿足喔！", fx: ["🍰","☕","💖"], ready3d: true },
-      { id: "bf10", name: "水晶愛心吊燈", icon: "🎐", cost: 40, x: 48, y: 18, w: 72,  h: 72,  svg: "lamp_pink", act: "glow",   tag: "點亮吊燈",  msg: "哇！水晶吊燈發出夢幻光芒了！", end: "房間變得亮晶晶的！", fx: ["✨","💎","💖"], ready3d: true },
-      { id: "bf12", name: "獨角獸搖搖馬", icon: "🦄", cost: 50, x: 32, y: 82, w: 84,  h: 84,  svg: "uni_horse", act: "rock",   tag: "騎獨角獸",  msg: "駕！騎著獨角獸搖搖馬飛起來囉！", end: "獨角獸跑得好開心！", fx: ["🦄","🌈","✨"], ready3d: true },
-      { id: "bf13", name: "花朵小壁鐘",   icon: "⏰", cost: 20, x: 24, y: 26, w: 62,  h: 62,  svg: "clock_flw", act: "music",  tag: "聽報時",    msg: "叮咚叮咚！花朵時鐘唱歌報時了！", end: "記得當個守時的小寶貝喔！", fx: ["🎵","⏰","🌸"], ready3d: true },
-      { id: "bf14", name: "童話故事書架", icon: "📚", cost: 30, x: 66, y: 62, w: 76,  h: 76,  svg: "bookshelf", act: "play",   tag: "看故事書",  msg: "翻開童話書，裡面有公主跟城堡喔！", end: "看完一本精彩的故事書了！", fx: ["📖","✨","👑"], ready3d: true },
-      { id: "bf15", name: "愛心抱枕堆",   icon: "🩷", cost: 20, x: 90, y: 64, w: 66,  h: 66,  svg: "pillows",   act: "play",   tag: "跳抱枕堆",  msg: "撲通！跳進滿滿的愛心抱枕裡面！", end: "軟呼呼的好好玩！", fx: ["🩷","💖","✨"], ready3d: true },
-      { id: "bf16", name: "蝴蝶結電視",   icon: "📺", cost: 45, x: 46, y: 58, w: 80,  h: 72,  svg: "tv_pink",   act: "play",   tag: "看卡通",    msg: "打開蝴蝶結電視看可愛卡通囉！", end: "看完一集，讓眼睛休息一下！", fx: ["📺","✨","🎀"], ready3d: true },
-      { id: "bf17", name: "玫瑰花瓶",     icon: "💐", cost: 25, x: 34, y: 68, w: 66,  h: 66,  svg: "roses",     act: "play",   tag: "聞花香",    msg: "深呼吸，玫瑰花聞起來好香喔！", end: "心情都變漂亮了！", fx: ["🌹","✨","💖"], ready3d: true },
-      { id: "bf18", name: "星星小夜燈",   icon: "🌟", cost: 30, x: 64, y: 20, w: 66,  h: 66,  svg: "star_lamp", act: "night",  tag: "開星空燈",  msg: "打開星星夜燈，房間變成夢幻星空了！", end: "天亮囉，又是開心的一天！", fx: ["🌟","🌙","✨"], ready3d: true }
+      { id: "bf1",  name: "粉紅公主床",   icon: "🛏️", cost: 45, x: 24, y: 76, w: 185, h: 112, svg: "pink_bed",  act: "sleep",  tag: "睡覺 10秒", msg: "晚安喔！蓋好粉紅被被睡覺囉！", end: "睡飽飽了！精神好好喔！", fx: ["💤","✨","🌙"] },
+      { id: "bf19", name: "粉紅公主跑車", icon: "🚗", cost: 50, x: 78, y: 78, w: 175, h: 102, svg: "pink_car",  act: "drive",  tag: "開車兜風",  msg: "叭叭！開粉紅跑車出去兜風囉！", end: "兜風好好玩喔！安全停車！", fx: ["💖","💨","✨"] },
+      { id: "bf2",  name: "草莓軟沙發",   icon: "🛋️", cost: 45, x: 76, y: 64, w: 160, h: 102, svg: "pink_sofa", act: "sit",    tag: "坐沙發",    msg: "草莓沙發軟綿綿的好舒服！", end: "休息夠了，繼續玩吧！", fx: ["💖","🎵","✨"] },
+      { id: "bf11", name: "夢幻泡泡浴缸", icon: "🛁", cost: 50, x: 52, y: 78, w: 168, h: 105, svg: "bathtub",   act: "bath",   tag: "泡泡泡澡",  msg: "呼呼！好多香香的泡泡喔！", end: "洗完澡香噴噴的好乾淨！", fx: ["🫧","✨","🫧"] },
+      { id: "bf3",  name: "櫻花大盆栽",   icon: "🌸", cost: 25, x: 28, y: 62, w: 72,  h: 72,  svg: "sakura",    act: "play",   tag: "賞櫻花",    msg: "幫櫻花澆澆水，花瓣飄下來了！", end: "櫻花開得好漂亮喔！", fx: ["🌸","💧","🌸"] },
+      { id: "bf4",  name: "夢幻梳妝鏡",   icon: "🪞", cost: 35, x: 58, y: 54, w: 76,  h: 82,  svg: "mirror",    act: "play",   tag: "照鏡子",    msg: "魔鏡魔鏡，我今天是不是超可愛！", end: "打扮得漂漂亮亮囉！", fx: ["✨","💖","💎"] },
+      { id: "bf5",  name: "粉紅小鋼琴",   icon: "🎹", cost: 60, x: 38, y: 66, w: 86,  h: 76,  svg: "piano",     act: "music",  tag: "彈鋼琴",    msg: "噹噹噹！我彈一首好聽的歌給你聽！", end: "謝謝大家的掌聲！", fx: ["🎵","🎶","✨"] },
+      { id: "bf6",  name: "彩虹雲朵地毯", icon: "🌈", cost: 30, x: 46, y: 86, w: 110, h: 64,  svg: "cloud_rug", act: "rock",   tag: "地毯打滾",  msg: "在彩虹雲朵上滾來滾去好開心！", end: "軟軟的地毯最棒了！", fx: ["🌈","☁️","✨"] },
+      { id: "bf7",  name: "泰迪大熊熊",   icon: "🧸", cost: 35, x: 88, y: 74, w: 80,  h: 80,  svg: "teddy",     act: "play",   tag: "抱抱熊熊",  msg: "給泰迪大熊熊一個大大的擁抱！", end: "熊熊說他也好喜歡你喔！", fx: ["💕","🧸","✨"] },
+      { id: "bf8",  name: "旋轉木馬擺飾", icon: "🎠", cost: 55, x: 16, y: 86, w: 86,  h: 86,  svg: "carousel",  act: "rock",   tag: "騎木馬",    msg: "哇！搭上旋轉木馬轉圈圈囉！", end: "旋轉木馬太好玩啦！", fx: ["✨","🎵","🎠"] },
+      { id: "bf9",  name: "草莓下午茶",   icon: "🍰", cost: 25, x: 54, y: 70, w: 68,  h: 68,  svg: "tea_set",   act: "play",   tag: "喝下午茶",  msg: "一起來享受草莓蛋糕下午茶吧！", end: "甜點吃得好滿足喔！", fx: ["🍰","☕","💖"] },
+      { id: "bf10", name: "水晶愛心吊燈", icon: "🎐", cost: 40, x: 48, y: 18, w: 72,  h: 72,  svg: "lamp_pink", act: "glow",   tag: "點亮吊燈",  msg: "哇！水晶吊燈發出夢幻光芒了！", end: "房間變得亮晶晶的！", fx: ["✨","💎","💖"] },
+      { id: "bf12", name: "獨角獸搖搖馬", icon: "🦄", cost: 50, x: 32, y: 82, w: 84,  h: 84,  svg: "uni_horse", act: "rock",   tag: "騎獨角獸",  msg: "駕！騎著獨角獸搖搖馬飛起來囉！", end: "獨角獸跑得好開心！", fx: ["🦄","🌈","✨"] },
+      { id: "bf13", name: "花朵小壁鐘",   icon: "⏰", cost: 20, x: 24, y: 26, w: 62,  h: 62,  svg: "clock_flw", act: "music",  tag: "聽報時",    msg: "叮咚叮咚！花朵時鐘唱歌報時了！", end: "記得當個守時的小寶貝喔！", fx: ["🎵","⏰","🌸"] },
+      { id: "bf14", name: "童話故事書架", icon: "📚", cost: 30, x: 66, y: 62, w: 76,  h: 76,  svg: "bookshelf", act: "play",   tag: "看故事書",  msg: "翻開童話書，裡面有公主跟城堡喔！", end: "看完一本精彩的故事書了！", fx: ["📖","✨","👑"] },
+      { id: "bf15", name: "愛心抱枕堆",   icon: "🩷", cost: 20, x: 90, y: 64, w: 66,  h: 66,  svg: "pillows",   act: "play",   tag: "跳抱枕堆",  msg: "撲通！跳進滿滿的愛心抱枕裡面！", end: "軟呼呼的好好玩！", fx: ["🩷","💖","✨"] },
+      { id: "bf16", name: "蝴蝶結電視",   icon: "📺", cost: 45, x: 46, y: 58, w: 80,  h: 72,  svg: "tv_pink",   act: "play",   tag: "看卡通",    msg: "打開蝴蝶結電視看可愛卡通囉！", end: "看完一集，讓眼睛休息一下！", fx: ["📺","✨","🎀"] },
+      { id: "bf17", name: "玫瑰花瓶",     icon: "💐", cost: 25, x: 34, y: 68, w: 66,  h: 66,  svg: "roses",     act: "play",   tag: "聞花香",    msg: "深呼吸，玫瑰花聞起來好香喔！", end: "心情都變漂亮了！", fx: ["🌹","✨","💖"] },
+      { id: "bf18", name: "星星小夜燈",   icon: "🌟", cost: 30, x: 64, y: 20, w: 66,  h: 66,  svg: "star_lamp", act: "night",  tag: "開星空燈",  msg: "打開星星夜燈，房間變成夢幻星空了！", end: "天亮囉，又是開心的一天！", fx: ["🌟","🌙","✨"] }
     ];
 
-    // ================= 翔岳(元氣虎) 服飾 42 款 (四大部位各 10 款共 40 款已納入 ready3d: true) =================
+    // ================= 翔岳(元氣虎) 服飾 42 款 =================
     const TIGER_CLOTHES = [
-      { id: "t_h1", slot: "hat", name: "黃金虎王皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#EF4444", ready3d: true },
-      { id: "t_h2", slot: "hat", name: "帥氣紅色棒球帽", icon: "🧢", cost: 20, style: "cap", c1: "#EF4444", c2: "#1E293B", ready3d: true },
-      { id: "t_h3", slot: "hat", name: "暴龍造型頭套", icon: "🦖", cost: 40, style: "dino", c1: "#22C55E", c2: "#FACC15", ready3d: true },
-      { id: "t_h4", slot: "hat", name: "太空人頭盔", icon: "👩‍🚀", cost: 50, style: "helmet", c1: "#F8FAFC", c2: "#38BDF8", ready3d: true },
-      { id: "t_h5", slot: "hat", name: "銀色騎士鐵盔", icon: "⚔️", cost: 45, style: "knight", c1: "#94A3B8", c2: "#EF4444", ready3d: true },
-      { id: "t_h6", slot: "hat", name: "海盜船長帽", icon: "🏴‍☠️", cost: 40, style: "pirate", c1: "#1E293B", c2: "#FACC15", ready3d: true },
-      { id: "t_h7", slot: "hat", name: "消防英雄頭盔", icon: "🚒", cost: 35, style: "cap", c1: "#DC2626", c2: "#FACC15", ready3d: true },
-      { id: "t_h8", slot: "hat", name: "藍色閃電棒球帽", icon: "⚡", cost: 20, style: "cap", c1: "#2563EB", c2: "#FACC15", ready3d: true },
-      { id: "t_h9", slot: "hat", name: "西部牛仔帽", icon: "🤠", cost: 30, style: "sunhat", c1: "#92400E", c2: "#F59E0B", ready3d: true },
-      { id: "t_h10", slot: "hat", name: "忍者護額頭帶", icon: "🥷", cost: 30, style: "headband", c1: "#1E293B", c2: "#CBD5E1", ready3d: true },
-      { id: "t_h11", slot: "hat", name: "賽車冠軍安全帽", icon: "🏎️", cost: 45, style: "helmet", c1: "#EF4444", c2: "#FACC15", ready3d: false },
-      { id: "t_h12", slot: "hat", name: "暗黑魔導帽", icon: "🎩", cost: 45, style: "witch", c1: "#1E3A8A", c2: "#38BDF8", ready3d: false },
-      { id: "t_f1", slot: "face", name: "酷炫黑超墨鏡", icon: "🕶️", cost: 25, style: "sung", c1: "#0F172A", c2: "#38BDF8", ready3d: true },
-      { id: "t_f2", slot: "face", name: "紅色超人眼罩", icon: "🦸", cost: 30, style: "mask", c1: "#EF4444", c2: "#FACC15", ready3d: true },
-      { id: "t_f3", slot: "face", name: "未來雷射護目鏡", icon: "🥽", cost: 40, style: "visor", c1: "#06B6D4", c2: "#22D3EE", ready3d: true },
-      { id: "t_f4", slot: "face", name: "海盜獨眼罩", icon: "🏴‍☠️", cost: 25, style: "eyepatch", c1: "#0F172A", c2: "#64748B", ready3d: true },
-      { id: "t_f5", slot: "face", name: "飛行員防風鏡", icon: "✈️", cost: 30, style: "roundg", c1: "#B45309", c2: "#7DD3FC", ready3d: true },
-      { id: "t_f6", slot: "face", name: "帥氣閃電臉貼", icon: "⚡", cost: 15, style: "blush", c1: "#FACC15", c2: "#EF4444", ready3d: true },
-      { id: "t_f7", slot: "face", name: "藍色英雄面罩", icon: "🔵", cost: 30, style: "mask", c1: "#2563EB", c2: "#93C5FD", ready3d: true },
-      { id: "t_f8", slot: "face", name: "火焰紅太陽鏡", icon: "🔥", cost: 30, style: "sung", c1: "#DC2626", c2: "#F97316", ready3d: true },
-      { id: "t_f9", slot: "face", name: "黃金勇者眼罩", icon: "✨", cost: 35, style: "visor", c1: "#FACC15", c2: "#FEF08A", ready3d: true },
-      { id: "t_f10", slot: "face", name: "星星酷帥臉貼", icon: "⭐", cost: 20, style: "blush", c1: "#38BDF8", c2: "#FACC15", ready3d: true },
-      { id: "t_o1", slot: "outfit", name: "超人紅披風裝", icon: "🦸", cost: 40, style: "cape", c1: "#EF4444", c2: "#2563EB", ready3d: true },
-      { id: "t_o2", slot: "outfit", name: "綠色恐龍連身衣", icon: "🦖", cost: 45, style: "hoodie", c1: "#22C55E", c2: "#FEF08A", ready3d: true },
-      { id: "t_o3", slot: "outfit", name: "銀色騎士鎧甲", icon: "🛡️", cost: 55, style: "armor", c1: "#94A3B8", c2: "#FACC15", ready3d: true },
-      { id: "t_o4", slot: "outfit", name: "白色太空探險服", icon: "🚀", cost: 55, style: "armor", c1: "#F8FAFC", c2: "#3B82F6", ready3d: true },
-      { id: "t_o5", slot: "outfit", name: "極速賽車服", icon: "🏎️", cost: 45, style: "hoodie", c1: "#DC2626", c2: "#FFFFFF", ready3d: true },
-      { id: "t_o6", slot: "outfit", name: "深藍忍者服", icon: "🥷", cost: 45, style: "kimono", c1: "#1E293B", c2: "#EF4444", ready3d: true },
-      { id: "t_o7", slot: "outfit", name: "冠軍籃球球衣", icon: "🏀", cost: 30, style: "jersey", c1: "#EA580C", c2: "#FACC15", ready3d: true },
-      { id: "t_o8", slot: "outfit", name: "海盜船長大衣", icon: "⚓", cost: 45, style: "cape", c1: "#0F172A", c2: "#FACC15", ready3d: true },
-      { id: "t_o9", slot: "outfit", name: "消防員戰袍", icon: "🚒", cost: 40, style: "hoodie", c1: "#B91C1C", c2: "#FDE047", ready3d: true },
-      { id: "t_o10", slot: "outfit", name: "小紳士燕尾服", icon: "🤵", cost: 50, style: "tuxedo", c1: "#1E293B", c2: "#FFFFFF", ready3d: true },
-      { id: "t_o11", slot: "outfit", name: "森林探險背心", icon: "🧭", cost: 30, style: "apron", c1: "#65A30D", c2: "#FEF3C7", ready3d: false },
-      { id: "t_o12", slot: "outfit", name: "黃金龍紋戰甲", icon: "🐉", cost: 65, style: "armor", c1: "#D97706", c2: "#FEF08A", ready3d: false },
-      { id: "t_x1", slot: "hand", name: "藍色光劍", icon: "⚔️", cost: 40, style: "sword", c1: "#38BDF8", c2: "#1E293B", ready3d: true },
-      { id: "t_x2", slot: "hand", name: "黃金勇者寶劍", icon: "🗡️", cost: 45, style: "sword", c1: "#FACC15", c2: "#B45309", ready3d: true },
-      { id: "t_x3", slot: "hand", name: "星辰騎士盾牌", icon: "🛡️", cost: 40, style: "shield", c1: "#2563EB", c2: "#FACC15", ready3d: true },
-      { id: "t_x4", slot: "hand", name: "火箭噴射背包", icon: "🚀", cost: 55, style: "jetpack", c1: "#EF4444", c2: "#CBD5E1", ready3d: true },
-      { id: "t_x5", slot: "hand", name: "酷炫飛龍翅膀", icon: "🐲", cost: 60, style: "wings", c1: "#16A34A", c2: "#FACC15", ready3d: true },
-      { id: "t_x6", slot: "hand", name: "橘色籃球", icon: "🏀", cost: 20, style: "ball", c1: "#F97316", c2: "#1E293B", ready3d: true },
-      { id: "t_x7", slot: "hand", name: "世界盃足球", icon: "⚽", cost: 20, style: "ball", c1: "#FFFFFF", c2: "#0F172A", ready3d: true },
-      { id: "t_x8", slot: "hand", name: "火焰光劍", icon: "🔥", cost: 45, style: "sword", c1: "#EF4444", c2: "#FDE047", ready3d: true },
-      { id: "t_x9", slot: "hand", name: "搖滾電吉他", icon: "🎸", cost: 35, style: "guitar", c1: "#DC2626", c2: "#F8FAFC", ready3d: true },
-      { id: "t_x10", slot: "hand", name: "能量雷射盾", icon: "💠", cost: 50, style: "shield", c1: "#06B6D4", c2: "#E0F2FE", ready3d: true }
+      { id: "t_h1", slot: "hat", name: "黃金虎王皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#EF4444" },
+      { id: "t_h2", slot: "hat", name: "帥氣紅色棒球帽", icon: "🧢", cost: 20, style: "cap", c1: "#EF4444", c2: "#1E293B" },
+      { id: "t_h3", slot: "hat", name: "暴龍造型頭套", icon: "🦖", cost: 40, style: "dino", c1: "#22C55E", c2: "#FACC15" },
+      { id: "t_h4", slot: "hat", name: "太空人頭盔", icon: "👩‍🚀", cost: 50, style: "helmet", c1: "#F8FAFC", c2: "#38BDF8" },
+      { id: "t_h5", slot: "hat", name: "銀色騎士鐵盔", icon: "⚔️", cost: 45, style: "knight", c1: "#94A3B8", c2: "#EF4444" },
+      { id: "t_h6", slot: "hat", name: "海盜船長帽", icon: "🏴‍☠️", cost: 40, style: "pirate", c1: "#1E293B", c2: "#FACC15" },
+      { id: "t_h7", slot: "hat", name: "消防英雄頭盔", icon: "🚒", cost: 35, style: "cap", c1: "#DC2626", c2: "#FACC15" },
+      { id: "t_h8", slot: "hat", name: "藍色閃電棒球帽", icon: "⚡", cost: 20, style: "cap", c1: "#2563EB", c2: "#FACC15" },
+      { id: "t_h9", slot: "hat", name: "西部牛仔帽", icon: "🤠", cost: 30, style: "sunhat", c1: "#92400E", c2: "#F59E0B" },
+      { id: "t_h10", slot: "hat", name: "忍者護額頭帶", icon: "🥷", cost: 30, style: "headband", c1: "#1E293B", c2: "#CBD5E1" },
+      { id: "t_h11", slot: "hat", name: "賽車冠軍安全帽", icon: "🏎️", cost: 45, style: "helmet", c1: "#EF4444", c2: "#FACC15" },
+      { id: "t_h12", slot: "hat", name: "暗黑魔導帽", icon: "🎩", cost: 45, style: "witch", c1: "#1E3A8A", c2: "#38BDF8" },
+      { id: "t_f1", slot: "face", name: "酷炫黑超墨鏡", icon: "🕶️", cost: 25, style: "sung", c1: "#0F172A", c2: "#38BDF8" },
+      { id: "t_f2", slot: "face", name: "紅色超人眼罩", icon: "🦸", cost: 30, style: "mask", c1: "#EF4444", c2: "#FACC15" },
+      { id: "t_f3", slot: "face", name: "未來雷射護目鏡", icon: "🥽", cost: 40, style: "visor", c1: "#06B6D4", c2: "#22D3EE" },
+      { id: "t_f4", slot: "face", name: "海盜獨眼罩", icon: "🏴‍☠️", cost: 25, style: "eyepatch", c1: "#0F172A", c2: "#64748B" },
+      { id: "t_f5", slot: "face", name: "飛行員防風鏡", icon: "✈️", cost: 30, style: "roundg", c1: "#B45309", c2: "#7DD3FC" },
+      { id: "t_f6", slot: "face", name: "帥氣閃電臉貼", icon: "⚡", cost: 15, style: "blush", c1: "#FACC15", c2: "#EF4444" },
+      { id: "t_f7", slot: "face", name: "藍色英雄面罩", icon: "🔵", cost: 30, style: "mask", c1: "#2563EB", c2: "#93C5FD" },
+      { id: "t_f8", slot: "face", name: "火焰紅太陽鏡", icon: "🔥", cost: 30, style: "sung", c1: "#DC2626", c2: "#F97316" },
+      { id: "t_f9", slot: "face", name: "黃金勇者眼罩", icon: "✨", cost: 35, style: "visor", c1: "#FACC15", c2: "#FEF08A" },
+      { id: "t_f10", slot: "face", name: "星星酷帥臉貼", icon: "⭐", cost: 20, style: "blush", c1: "#38BDF8", c2: "#FACC15" },
+      { id: "t_o1", slot: "outfit", name: "超人紅披風裝", icon: "🦸", cost: 40, style: "cape", c1: "#EF4444", c2: "#2563EB" },
+      { id: "t_o2", slot: "outfit", name: "綠色恐龍連身衣", icon: "🦖", cost: 45, style: "hoodie", c1: "#22C55E", c2: "#FEF08A" },
+      { id: "t_o3", slot: "outfit", name: "銀色騎士鎧甲", icon: "🛡️", cost: 55, style: "armor", c1: "#94A3B8", c2: "#FACC15" },
+      { id: "t_o4", slot: "outfit", name: "白色太空探險服", icon: "🚀", cost: 55, style: "armor", c1: "#F8FAFC", c2: "#3B82F6" },
+      { id: "t_o5", slot: "outfit", name: "極速賽車服", icon: "🏎️", cost: 45, style: "hoodie", c1: "#DC2626", c2: "#FFFFFF" },
+      { id: "t_o6", slot: "outfit", name: "深藍忍者服", icon: "🥷", cost: 45, style: "kimono", c1: "#1E293B", c2: "#EF4444" },
+      { id: "t_o7", slot: "outfit", name: "冠軍籃球球衣", icon: "🏀", cost: 30, style: "jersey", c1: "#EA580C", c2: "#FACC15" },
+      { id: "t_o8", slot: "outfit", name: "海盜船長大衣", icon: "⚓", cost: 45, style: "cape", c1: "#0F172A", c2: "#FACC15" },
+      { id: "t_o9", slot: "outfit", name: "消防員戰袍", icon: "🚒", cost: 40, style: "hoodie", c1: "#B91C1C", c2: "#FDE047" },
+      { id: "t_o10", slot: "outfit", name: "小紳士燕尾服", icon: "🤵", cost: 50, style: "tuxedo", c1: "#1E293B", c2: "#FFFFFF" },
+      { id: "t_o11", slot: "outfit", name: "森林探險背心", icon: "🧭", cost: 30, style: "apron", c1: "#65A30D", c2: "#FEF3C7" },
+      { id: "t_o12", slot: "outfit", name: "黃金龍紋戰甲", icon: "🐉", cost: 65, style: "armor", c1: "#D97706", c2: "#FEF08A" },
+      { id: "t_x1", slot: "hand", name: "藍色光劍", icon: "⚔️", cost: 40, style: "sword", c1: "#38BDF8", c2: "#1E293B" },
+      { id: "t_x2", slot: "hand", name: "黃金勇者寶劍", icon: "🗡️", cost: 45, style: "sword", c1: "#FACC15", c2: "#B45309" },
+      { id: "t_x3", slot: "hand", name: "星辰騎士盾牌", icon: "🛡️", cost: 40, style: "shield", c1: "#2563EB", c2: "#FACC15" },
+      { id: "t_x4", slot: "hand", name: "火箭噴射背包", icon: "🚀", cost: 55, style: "jetpack", c1: "#EF4444", c2: "#CBD5E1" },
+      { id: "t_x5", slot: "hand", name: "酷炫飛龍翅膀", icon: "🐲", cost: 60, style: "wings", c1: "#16A34A", c2: "#FACC15" },
+      { id: "t_x6", slot: "hand", name: "橘色籃球", icon: "🏀", cost: 20, style: "ball", c1: "#F97316", c2: "#1E293B" },
+      { id: "t_x7", slot: "hand", name: "世界盃足球", icon: "⚽", cost: 20, style: "ball", c1: "#FFFFFF", c2: "#0F172A" },
+      { id: "t_x8", slot: "hand", name: "火焰光劍", icon: "🔥", cost: 45, style: "sword", c1: "#EF4444", c2: "#FDE047" },
+      { id: "t_x9", slot: "hand", name: "搖滾電吉他", icon: "🎸", cost: 35, style: "guitar", c1: "#DC2626", c2: "#F8FAFC" },
+      { id: "t_x10", slot: "hand", name: "能量雷射盾", icon: "💠", cost: 50, style: "shield", c1: "#06B6D4", c2: "#E0F2FE" }
     ];
 
     // ================= 翔岳(元氣虎) 全互動可移動家具 19 款 =================
     const TIGER_FURNITURE = [
-      { id: "tf1",  name: "極速賽車床",   icon: "🛏️", cost: 50, x: 24, y: 76, w: 230, h: 172, svg: "race_bed",  act: "sleep",     tag: "睡覺 10秒",   msg: "晚安！蓋好星星被被充飽電囉！", end: "充飽電力起床啦！衝啊！", fx: ["💤","⭐","🌙"], ready3d: true },
-      { id: "tf10", name: "消防車",       icon: "🚒", cost: 35, x: 78, y: 78, w: 215, h: 161, svg: "firetruck", act: "firetruck", tag: "噴水滅火 10秒", msg: "嗚伊嗚伊！消防英雄出動，噴水滅火！", end: "太棒了！火全部撲滅囉，英雄大成功！", fx: ["💦","🚨","💧"], ready3d: true },
-      { id: "tf19", name: "酷炫藍跑車",   icon: "🏎️", cost: 50, x: 50, y: 80, w: 205, h: 154, svg: "blue_car",  act: "drive",     tag: "開車飆速",    msg: "轟隆隆！坐進藍跑車極速出發！", end: "第一名衝線！安全停車！", fx: ["💨","⚡","🏁"], ready3d: true },
-      { id: "tf2",  name: "藍白酷沙發",   icon: "🛋️", cost: 45, x: 78, y: 64, w: 166, h: 104, svg: "blue_sofa", act: "sit",       tag: "坐沙發",      msg: "坐在帥氣大沙發上休息一下！", end: "休息好了，繼續冒險！", fx: ["⚡","🎵","✨"], ready3d: true },
-      { id: "tf9",  name: "探險小帳篷",   icon: "⛺", cost: 45, x: 24, y: 86, w: 170, h: 128, svg: "tent",      act: "sleep",     tag: "露營睡覺",    msg: "在秘密探險帳篷裡露營睡覺囉！", end: "早安！露營睡得好舒服！", fx: ["💤","⛺","⭐"], ready3d: true },
-      { id: "tf3",  name: "大暴龍公仔",   icon: "🦖", cost: 40, x: 88, y: 74, w: 86,  h: 86,  svg: "dino_toy",  act: "play",      tag: "跟恐龍玩",    msg: "吼嗚！跟超巨大暴龍一起探險！", end: "暴龍跟你擊掌變好朋友了！", fx: ["🦖","⚡","💥"], ready3d: true },
-      { id: "tf4",  name: "太空火箭模型", icon: "🚀", cost: 55, x: 26, y: 58, w: 86,  h: 92,  svg: "rocket",    act: "float",     tag: "火箭升空",    msg: "三二一，點火！搭火箭飛向外太空！", end: "安全降落回地球基地囉！", fx: ["🚀","🔥","🌟"], ready3d: true },
-      { id: "tf5",  name: "電玩大電視",   icon: "🎮", cost: 50, x: 46, y: 58, w: 84,  h: 76,  svg: "tv_game",   act: "play",      tag: "打電動",      msg: "開打啦！連招過關破紀錄囉！", end: "破關成功！記得休息保護眼睛喔！", fx: ["🎮","⚡","🏆"], ready3d: true },
-      { id: "tf6",  name: "室內籃球架",   icon: "🏀", cost: 40, x: 64, y: 54, w: 82,  h: 82,  svg: "hoop",      act: "play",      tag: "灌籃投球",    msg: "起跳！超帥氣大灌籃進球啦！", end: "百發百中，神射手就是你！", fx: ["🏀","🔥","✨"], ready3d: true },
-      { id: "tf7",  name: "星球宇宙地毯", icon: "🪐", cost: 35, x: 48, y: 88, w: 110, h: 64,  svg: "space_rug", act: "float",     tag: "太空漫步",    msg: "哇！在宇宙地毯上無重力飄起來了！", end: "太空漫步超酷的！", fx: ["🪐","🌟","✨"], ready3d: true },
-      { id: "tf8",  name: "變形機器人",   icon: "🤖", cost: 45, x: 86, y: 84, w: 84,  h: 84,  svg: "mecha",     act: "play",      tag: "機器人合體",  msg: "嗶嗶波波！變形機器人啟動出擊！", end: "任務完成，機器人敬禮！", fx: ["🤖","⚡","✨"], ready3d: true },
-      { id: "tf11", name: "冠軍獎盃櫃",   icon: "🏆", cost: 50, x: 35, y: 58, w: 74,  h: 74,  svg: "trophy",    act: "play",      tag: "領冠軍獎盃",  msg: "高舉黃金冠軍獎盃，我是第一名！", end: "歡呼聲掌聲不斷！", fx: ["🏆","✨","🎉"], ready3d: true },
-      { id: "tf12", name: "地球儀書桌",   icon: "🌍", cost: 30, x: 56, y: 66, w: 74,  h: 74,  svg: "globe_desk",act: "play",      tag: "轉地球儀",    msg: "轉一轉地球儀，今天要去哪裡探險呢？", end: "環遊世界大冒險真有趣！", fx: ["🌍","✈️","✨"], ready3d: true },
-      { id: "tf13", name: "仙人掌盆栽",   icon: "🌵", cost: 20, x: 90, y: 62, w: 66,  h: 66,  svg: "cactus",    act: "play",      tag: "幫植物澆水",  msg: "幫小仙人掌澆澆水，開出可愛小花了！", end: "仙人掌長得更高更壯了！", fx: ["💧","🌸","✨"], ready3d: true },
-      { id: "tf14", name: "搖滾爵士鼓",   icon: "🥁", cost: 45, x: 62, y: 74, w: 82,  h: 76,  svg: "drums",     act: "music",     tag: "打爵士鼓",    msg: "咚咚鏘！搖滾小鼓手開始表演啦！", end: "這段鼓聲節奏太帥了！", fx: ["🥁","🎵","🎶"], ready3d: true },
-      { id: "tf15", name: "飛碟太空吊燈", icon: "🛸", cost: 45, x: 48, y: 18, w: 78,  h: 68,  svg: "ufo_lamp",  act: "ufo",       tag: "飛碟光束",    msg: "嗡嗡嗡！飛碟放出神秘光束把我吸起來了！", end: "外星人跟我揮手說掰掰囉！", fx: ["🛸","✨","💚"], ready3d: true },
-      { id: "tf16", name: "恐龍蛋化石",   icon: "🥚", cost: 25, x: 36, y: 72, w: 68,  h: 68,  svg: "dino_egg",  act: "rock",      tag: "孵恐龍蛋",    msg: "喀嚓喀嚓！恐龍蛋在搖晃，小恐龍探頭了！", end: "小恐龍跟你說哈囉喔！", fx: ["🥚","🦖","✨"], ready3d: true },
-      { id: "tf17", name: "交通紅綠燈",   icon: "🚦", cost: 25, x: 24, y: 24, w: 64,  h: 68,  svg: "traffic",   act: "play",      tag: "紅綠燈遊戲",  msg: "紅燈停，綠燈行！我是交通指揮小隊長！", end: "大家都好遵守交通規則喔！", fx: ["🔴","🟡","🟢"], ready3d: true },
-      { id: "tf18", name: "極限滑板架",   icon: "🛹", cost: 30, x: 66, y: 22, w: 74,  h: 64,  svg: "skateboard",act: "rock",      tag: "玩滑板",      msg: "咻！踩上極限滑板表演空中特技！", end: "完美落地！太帥了吧！", fx: ["🛹","💨","⚡"], ready3d: true }
+      { id: "tf1",  name: "極速賽車床",   icon: "🛏️", cost: 50, x: 24, y: 76, w: 185, h: 112, svg: "race_bed",  act: "sleep",     tag: "睡覺 10秒",   msg: "晚安！蓋好藍星被被充飽電囉！", end: "充飽電力起床啦！衝啊！", fx: ["💤","⭐","🌙"] },
+      { id: "tf10", name: "消防車",       icon: "🚒", cost: 35, x: 78, y: 78, w: 180, h: 108, svg: "firetruck", act: "firetruck", tag: "噴水滅火 10秒", msg: "嗚伊嗚伊！消防英雄出動，噴水滅火！", end: "太棒了！火全部撲滅囉，英雄大成功！", fx: ["💦","🚨","💧"] },
+      { id: "tf19", name: "酷炫藍跑車",   icon: "🏎️", cost: 50, x: 50, y: 80, w: 175, h: 102, svg: "blue_car",  act: "drive",     tag: "開車飆速",    msg: "轟隆隆！坐進藍跑車極速出發！", end: "第一名衝線！安全停車！", fx: ["💨","⚡","🏁"] },
+      { id: "tf2",  name: "藍白酷沙發",   icon: "🛋️", cost: 45, x: 78, y: 64, w: 160, h: 102, svg: "blue_sofa", act: "sit",       tag: "坐沙發",      msg: "坐在帥氣大沙發上休息一下！", end: "休息好了，繼續冒險！", fx: ["⚡","🎵","✨"] },
+      { id: "tf9",  name: "探險小帳篷",   icon: "⛺", cost: 45, x: 24, y: 86, w: 165, h: 115, svg: "tent",      act: "sleep",     tag: "露營睡覺",    msg: "在秘密探險帳篷裡露營睡覺囉！", end: "早安！露營睡得好舒服！", fx: ["💤","⛺","⭐"] },
+      { id: "tf3",  name: "大暴龍公仔",   icon: "🦖", cost: 40, x: 88, y: 74, w: 86,  h: 86,  svg: "dino_toy",  act: "play",      tag: "跟恐龍玩",    msg: "吼嗚！跟超巨大暴龍一起探險！", end: "暴龍跟你擊掌變好朋友了！", fx: ["🦖","⚡","💥"] },
+      { id: "tf4",  name: "太空火箭模型", icon: "🚀", cost: 55, x: 26, y: 58, w: 86,  h: 92,  svg: "rocket",    act: "float",     tag: "火箭升空",    msg: "三二一，點火！搭火箭飛向外太空！", end: "安全降落回地球基地囉！", fx: ["🚀","🔥","🌟"] },
+      { id: "tf5",  name: "電玩大電視",   icon: "🎮", cost: 50, x: 46, y: 58, w: 84,  h: 76,  svg: "tv_game",   act: "play",      tag: "打電動",      msg: "開打啦！連招過關破紀錄囉！", end: "破關成功！記得休息保護眼睛喔！", fx: ["🎮","⚡","🏆"] },
+      { id: "tf6",  name: "室內籃球架",   icon: "🏀", cost: 40, x: 64, y: 54, w: 82,  h: 82,  svg: "hoop",      act: "play",      tag: "灌籃投球",    msg: "起跳！超帥氣大灌籃進球啦！", end: "百發百中，神射手就是你！", fx: ["🏀","🔥","✨"] },
+      { id: "tf7",  name: "星球宇宙地毯", icon: "🪐", cost: 35, x: 48, y: 88, w: 110, h: 64,  svg: "space_rug", act: "float",     tag: "太空漫步",    msg: "哇！在宇宙地毯上無重力飄起來了！", end: "太空漫步超酷的！", fx: ["🪐","🌟","✨"] },
+      { id: "tf8",  name: "變形機器人",   icon: "🤖", cost: 45, x: 86, y: 84, w: 84,  h: 84,  svg: "mecha",     act: "play",      tag: "機器人合體",  msg: "嗶嗶波波！變形機器人啟動出擊！", end: "任務完成，機器人敬禮！", fx: ["🤖","⚡","✨"] },
+      { id: "tf11", name: "冠軍獎盃櫃",   icon: "🏆", cost: 50, x: 35, y: 58, w: 74,  h: 74,  svg: "trophy",    act: "play",      tag: "領冠軍獎盃",  msg: "高舉黃金冠軍獎盃，我是第一名！", end: "歡呼聲掌聲不斷！", fx: ["🏆","✨","🎉"] },
+      { id: "tf12", name: "地球儀書桌",   icon: "🌍", cost: 30, x: 56, y: 66, w: 74,  h: 74,  svg: "globe_desk",act: "play",      tag: "轉地球儀",    msg: "轉一轉地球儀，今天要去哪裡探險呢？", end: "環遊世界大冒險真有趣！", fx: ["🌍","✈️","✨"] },
+      { id: "tf13", name: "仙人掌盆栽",   icon: "🌵", cost: 20, x: 90, y: 62, w: 66,  h: 66,  svg: "cactus",    act: "play",      tag: "幫植物澆水",  msg: "幫小仙人掌澆澆水，開出可愛小花了！", end: "仙人掌長得更高更壯了！", fx: ["💧","🌸","✨"] },
+      { id: "tf14", name: "搖滾爵士鼓",   icon: "🥁", cost: 45, x: 62, y: 74, w: 82,  h: 76,  svg: "drums",     act: "music",     tag: "打爵士鼓",    msg: "咚咚鏘！搖滾小鼓手開始表演啦！", end: "這段鼓聲節奏太帥了！", fx: ["🥁","🎵","🎶"] },
+      { id: "tf15", name: "飛碟太空吊燈", icon: "🛸", cost: 45, x: 48, y: 18, w: 78,  h: 68,  svg: "ufo_lamp",  act: "ufo",       tag: "飛碟光束",    msg: "嗡嗡嗡！飛碟放出神秘光束把我吸起來了！", end: "外星人跟我揮手說掰掰囉！", fx: ["🛸","✨","💚"] },
+      { id: "tf16", name: "恐龍蛋化石",   icon: "🥚", cost: 25, x: 36, y: 72, w: 68,  h: 68,  svg: "dino_egg",  act: "rock",      tag: "孵恐龍蛋",    msg: "喀嚓喀嚓！恐龍蛋在搖晃，小恐龍探頭了！", end: "小恐龍跟你說哈囉喔！", fx: ["🥚","🦖","✨"] },
+      { id: "tf17", name: "交通紅綠燈",   icon: "🚦", cost: 25, x: 24, y: 24, w: 64,  h: 68,  svg: "traffic",   act: "play",      tag: "紅綠燈遊戲",  msg: "紅燈停，綠燈行！我是交通指揮小隊長！", end: "大家都好遵守交通規則喔！", fx: ["🔴","🟡","🟢"] },
+      { id: "tf18", name: "極限滑板架",   icon: "🛹", cost: 30, x: 66, y: 22, w: 74,  h: 64,  svg: "skateboard",act: "rock",      tag: "玩滑板",      msg: "咻！踩上極限滑板表演空中特技！", end: "完美落地！太帥了吧！", fx: ["🛹","💨","⚡"] }
     ];
 
-    const getClothesCatalog = (kidId) => (kidId === "sister" ? BUNNY_CLOTHES : TIGER_CLOTHES).filter(c => c.ready3d !== false);
-    const getFurnitureCatalog = (kidId) => (kidId === "sister" ? BUNNY_FURNITURE : TIGER_FURNITURE).filter(f => f.ready3d !== false);
+    const getClothesCatalog = (kidId) => kidId === "sister" ? BUNNY_CLOTHES : TIGER_CLOTHES;
+    const getFurnitureCatalog = (kidId) => kidId === "sister" ? BUNNY_FURNITURE : TIGER_FURNITURE;
 
     function getFurniturePos(kid, f) {
       const saved = kid.furniturePositions && kid.furniturePositions[f.id];
@@ -759,7 +718,7 @@
     let wardrobeSlot = "hat";
     let lastCoins = { sister: 80, brother: 80 };
     let petX = 50, petY = 78, walkTimer = null;
-    let lastRoomBgKey = "";
+    let lastRoomKey = "";
 
     let activeInteraction = null;
     let decorateMode = false;
@@ -791,16 +750,6 @@
         if (!kid.furniturePositions) kid.furniturePositions = {};
         if (!kid.poopPos) kid.poopPos = randomPoopPos();
 
-        // 清除已隱藏/尚未開放的服飾穿戴狀態，避免誤套疊
-        const validIds = new Set(getClothesCatalog(k).map(c => c.id));
-        ["hat", "face", "outfit", "hand"].forEach(slot => {
-          if (kid.equipped[slot] && !validIds.has(kid.equipped[slot])) {
-            kid.equipped[slot] = null;
-            needSync = true;
-          }
-        });
-
-        // 自動隨時間扣飽食度（每 8 小時扣 35%，保留餘數時間）
         if (typeof kid.lastHungerUpdate !== "number") {
           kid.lastHungerUpdate = now;
           needSync = true;
@@ -878,26 +827,30 @@
       });
     }
 
-    // ================= 3D 去背圖片渲染 + 自動向量備援 =================
-    function getFurnitureFallbackSVG(f, isActiveHere, pos) {
+    // ================= 純 HTML / SVG 家具與互動特效渲染 =================
+    function getFurnitureSVG(f, isActiveHere, pos) {
       if (f.svg === "pink_bed") {
-        const idleFoldedQuilt = isActiveHere ? "" : `<path d="M126,52 H190 Q196,52 196,64 V88 H126 Z" fill="#F472B6" stroke="#DB2777" stroke-width="2.5"/>`;
+        const blanket = isActiveHere
+          ? `<path d="M92,50 Q140,42 184,56 L178,94 Q134,102 88,90 Z" fill="#EC4899" stroke="#BE185D" stroke-width="2.5" class="blanket-breath"/>`
+          : `<path d="M126,52 H186 Q192,52 192,64 V88 H126 Z" fill="#F472B6" stroke="#DB2777" stroke-width="2.5"/>`;
         return `<svg viewBox="0 0 210 126" class="w-full h-full drop-shadow-md overflow-visible">
           <path d="M10,106 V32 Q10,12 36,16 Q56,6 58,36 V106 Z" fill="#F472B6" stroke="#DB2777" stroke-width="3"/>
-          <rect x="192" y="56" width="12" height="52" rx="5" fill="#F472B6" stroke="#DB2777" stroke-width="2.5"/>
-          <rect x="14" y="80" width="184" height="28" rx="8" fill="#FBCFE8" stroke="#DB2777" stroke-width="3"/>
-          <rect x="20" y="54" width="174" height="32" rx="11" fill="#FFF1F2" stroke="#F9A8D4" stroke-width="2.5"/>
+          <rect x="190" y="56" width="12" height="52" rx="5" fill="#F472B6" stroke="#DB2777" stroke-width="2.5"/>
+          <rect x="14" y="80" width="182" height="28" rx="8" fill="#FBCFE8" stroke="#DB2777" stroke-width="3"/>
+          <rect x="20" y="54" width="172" height="32" rx="11" fill="#FFF1F2" stroke="#F9A8D4" stroke-width="2.5"/>
           <ellipse cx="64" cy="56" rx="26" ry="14" fill="#FFFFFF" stroke="#FBCFE8" stroke-width="2.5"/>
-          ${idleFoldedQuilt}
+          ${blanket}
         </svg>`;
       }
       if (f.svg === "race_bed") {
-        const idleFoldedQuilt = isActiveHere ? "" : `<path d="M126,52 H184 V84 H126 Z" fill="#2563EB" stroke="#1E40AF" stroke-width="2.5"/>`;
+        const blanket = isActiveHere
+          ? `<path d="M92,50 Q140,42 182,56 L176,90 Q132,96 88,86 Z" fill="#2563EB" stroke="#1E40AF" stroke-width="2.5" class="blanket-breath"/>`
+          : `<path d="M126,52 H184 V84 H126 Z" fill="#2563EB" stroke="#1E40AF" stroke-width="2.5"/>`;
         return `<svg viewBox="0 0 210 126" class="w-full h-full drop-shadow-md overflow-visible">
           <path d="M8,92 L20,28 H56 L62,56 H176 L200,74 V102 H8 Z" fill="#EF4444" stroke="#991B1B" stroke-width="3"/>
           <rect x="24" y="54" width="160" height="30" rx="9" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2.5"/>
           <ellipse cx="64" cy="56" rx="24" ry="13" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2.5"/>
-          ${idleFoldedQuilt}
+          ${blanket}
           <circle cx="50" cy="104" r="16" fill="#1E293B"/><circle cx="164" cy="104" r="16" fill="#1E293B"/>
         </svg>`;
       }
@@ -907,21 +860,27 @@
           <rect x="10" y="36" width="112" height="58" rx="8" fill="#DC2626" stroke="#7F1D1D" stroke-width="3"/>
           <rect x="118" y="30" width="66" height="64" rx="10" fill="#EF4444" stroke="#7F1D1D" stroke-width="3"/>
           <rect x="128" y="36" width="46" height="32" rx="6" fill="#1E293B"/>
+          <rect x="134" y="18" width="18" height="12" rx="4" class="${isActiveHere ? "siren-blink" : ""}" fill="#FACC15" stroke="#1E293B" stroke-width="2"/>
           <circle cx="48" cy="98" r="16" fill="#1E293B"/><circle cx="150" cy="98" r="16" fill="#1E293B"/>
         </svg>`;
       }
       if (f.svg === "pink_car" || f.svg === "blue_car") {
         const c1 = f.svg === "pink_car" ? "#F472B6" : "#2563EB";
+        const c2 = f.svg === "pink_car" ? "#DB2777" : "#1E3A8A";
         return `<svg viewBox="0 0 190 110" class="w-full h-full drop-shadow-md overflow-visible">
-          <path d="M18,58 Q26,48 56,50 H144 Q174,52 178,72 V84 H14 Z" fill="${c1}" stroke="#1E293B" stroke-width="3"/>
+          <path d="M18,58 Q26,48 56,50 H144 Q174,52 178,72 V84 H14 Z" fill="${c1}" stroke="${c2}" stroke-width="3"/>
+          <path d="M44,50 L62,24 H126 L146,50 Z" fill="#BAE6FD" stroke="${c2}" stroke-width="2.5"/>
           <circle cx="50" cy="86" r="16" fill="#1E293B"/><circle cx="142" cy="86" r="16" fill="#1E293B"/>
         </svg>`;
       }
       if (f.svg === "pink_sofa" || f.svg === "blue_sofa") {
         const c1 = f.svg === "pink_sofa" ? "#FB7185" : "#3B82F6";
+        const c2 = f.svg === "pink_sofa" ? "#BE123C" : "#1E40AF";
         return `<svg viewBox="0 0 170 108" class="w-full h-full drop-shadow-md overflow-visible">
-          <rect x="20" y="18" width="130" height="58" rx="18" fill="${c1}" stroke="#1E293B" stroke-width="3"/>
-          <rect x="28" y="54" width="114" height="32" rx="12" fill="#FFFFFF"/>
+          <rect x="20" y="18" width="130" height="58" rx="18" fill="${c1}" stroke="${c2}" stroke-width="3"/>
+          <rect x="28" y="54" width="114" height="32" rx="12" fill="#FFFFFF" stroke="${c2}" stroke-width="2"/>
+          <rect x="10" y="48" width="26" height="40" rx="10" fill="${c1}" stroke="${c2}" stroke-width="2.5"/>
+          <rect x="134" y="48" width="26" height="40" rx="10" fill="${c1}" stroke="${c2}" stroke-width="2.5"/>
         </svg>`;
       }
       if (f.svg === "bathtub") {
@@ -942,22 +901,6 @@
       </div>`;
     }
 
-    function getFurnitureBaseHTML(f, isActiveHere, pos) {
-      const img3d = FURNITURE_3D_IMAGES[f.svg];
-      const fallbackHtml = getFurnitureFallbackSVG(f, isActiveHere, pos);
-      if (!img3d) return fallbackHtml;
-
-      const flipStyle = (f.svg === "firetruck" && pos && pos.x < 35) ? "transform: scaleX(-1);" : "";
-      return `
-        <div class="relative w-full h-full flex items-center justify-center">
-          <img src="${img3d}" alt="${f.name}" draggable="false"
-               class="w-full h-full object-contain drop-shadow-md pointer-events-none select-none"
-               style="${flipStyle}"
-               onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-          <div class="hidden w-full h-full">${fallbackHtml}</div>
-        </div>`;
-    }
-
     function getInteractionForegroundHTML(f, secondsLeft, pos) {
       const fx = f.fx || ["✨", "💖", "🎵"];
       const floatIcons = `
@@ -966,18 +909,15 @@
         <div class="absolute -top-6 left-[80%] text-2xl fx-float" style="animation-delay:1.1s;">${fx[2]}</div>`;
 
       if (f.svg === "pink_bed" || f.svg === "race_bed") {
-        const quiltSrc = QUILT_3D_IMAGES[f.svg];
-        const fallbackSvg = f.svg === "pink_bed"
-          ? `<svg viewBox="0 0 210 126" class="w-full h-full overflow-visible"><g class="blanket-breath"><path d="M32,48 Q88,36 138,56 Q132,88 112,102 Q58,96 26,76 Z" fill="#F472B6" stroke="#DB2777" stroke-width="3"/></g></svg>`
-          : `<svg viewBox="0 0 210 126" class="w-full h-full overflow-visible"><g class="blanket-breath"><path d="M32,48 Q88,36 138,56 Q132,88 112,102 Q58,96 26,76 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="3"/></g></svg>`;
+        const fill = f.svg === "pink_bed" ? "#EC4899" : "#2563EB";
+        const stroke = f.svg === "pink_bed" ? "#BE185D" : "#1E40AF";
         return `<div class="relative w-full h-full">
           ${floatIcons}
-          <div class="w-full h-full blanket-breath">
-            <img src="${quiltSrc}" alt="3D立體棉被" draggable="false"
-                 class="w-full h-full object-contain drop-shadow-md pointer-events-none select-none"
-                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-            <div class="hidden w-full h-full">${fallbackSvg}</div>
-          </div>
+          <svg viewBox="0 0 210 126" class="w-full h-full overflow-visible">
+            <g class="blanket-breath">
+              <path d="M78,52 Q134,42 184,58 L178,96 Q128,104 74,90 Z" fill="${fill}" stroke="${stroke}" stroke-width="3"/>
+            </g>
+          </svg>
         </div>`;
       }
 
@@ -988,7 +928,6 @@
         return `<div class="relative w-full h-full">
           ${floatIcons}
           <svg viewBox="0 0 196 120" class="w-full h-full overflow-visible" style="${shootRight ? "transform: scaleX(-1);" : ""}">
-            <ellipse cx="75" cy="24" rx="10" ry="6" class="siren-blink" opacity="0.9"/>
             <path d="M138,24 Q42,-16 -52,82" fill="none" stroke="#38BDF8" stroke-width="11" stroke-linecap="round" opacity="0.55"/>
             <path d="M138,24 Q42,-16 -52,82" fill="none" stroke="#E0F2FE" stroke-width="5" stroke-linecap="round" class="water-stream"/>
             <path d="M138,24 Q34,-2 -46,88" fill="none" stroke="#0EA5E9" stroke-width="4" stroke-linecap="round" class="water-stream"/>
@@ -1002,7 +941,15 @@
       }
 
       if (f.svg === "bathtub") {
-        return `<div class="relative w-full h-full">${floatIcons}</div>`;
+        return `<div class="relative w-full h-full">
+          ${floatIcons}
+          <svg viewBox="0 0 180 112" class="w-full h-full overflow-visible">
+            <circle cx="46" cy="54" r="13" fill="#FFFFFF" opacity="0.9"/>
+            <circle cx="72" cy="52" r="15" fill="#FFFFFF" opacity="0.92"/>
+            <circle cx="114" cy="52" r="15" fill="#FFFFFF" opacity="0.92"/>
+            <circle cx="136" cy="54" r="13" fill="#FFFFFF" opacity="0.9"/>
+          </svg>
+        </div>`;
       }
 
       if (f.svg === "tent") {
@@ -1048,8 +995,8 @@
         return {
           pose: "pet-playing",
           flipX: 1,
-          transform: `translate(${(26 * dir * s).toFixed(1)}px, ${(-12 * s).toFixed(1)}px) scale(0.56)`,
-          clipPath: "inset(0 0 38% 0)",
+          transform: `translate(${(26 * dir * s).toFixed(1)}px, ${(-10 * s).toFixed(1)}px) scale(0.62)`,
+          clipPath: "inset(0 0 35% 0)",
           sleeping: false,
           inFurniture: true
         };
@@ -1058,8 +1005,8 @@
         return {
           pose: "pet-playing",
           flipX: 1,
-          transform: `translate(${(12 * s).toFixed(1)}px, ${(-22 * s).toFixed(1)}px) scale(0.68)`,
-          clipPath: "inset(0 0 35% 0)",
+          transform: `translate(${(8 * s).toFixed(1)}px, ${(-16 * s).toFixed(1)}px) scale(0.72)`,
+          clipPath: "inset(0 0 34% 0)",
           sleeping: false,
           inFurniture: true
         };
@@ -1068,8 +1015,8 @@
         return {
           pose: "pet-playing",
           flipX: 1,
-          transform: `translate(0px, ${(-20 * s).toFixed(1)}px) scale(0.74)`,
-          clipPath: "inset(0 0 38% 0)",
+          transform: `translate(0px, ${(-14 * s).toFixed(1)}px) scale(0.76)`,
+          clipPath: "inset(0 0 36% 0)",
           sleeping: false,
           inFurniture: true
         };
@@ -1459,33 +1406,7 @@
       movePetTo(xPct, yPct);
     };
 
-    // ================= 3D 服飾套疊與向量備援渲染 =================
-    const CLOTHES_3D_LAYOUT = {
-      hat:    { left: "50%", top: "17%", width: "52%", height: "32%" },
-      face:   { left: "50%", top: "41%", width: "48%", height: "22%" },
-      outfit: { left: "50%", top: "83%", width: "52%", height: "36%" },
-      hand:   { left: "50%", top: "64%", width: "74%", height: "50%" }
-    };
-
-    function render3DClothesOverlayHTML(hatItem, faceItem, outfitItem, handItem) {
-      const slots = [
-        { slot: "outfit", item: outfitItem },
-        { slot: "face",   item: faceItem },
-        { slot: "hat",    item: hatItem },
-        { slot: "hand",   item: handItem }
-      ].filter(x => x.item && x.item.ready3d);
-
-      if (slots.length === 0) return "";
-      return slots.map(({ slot, item }) => {
-        const lay = CLOTHES_3D_LAYOUT[slot];
-        return `
-          <img src="./clothes/${item.id}.webp" alt="${item.name}" draggable="false"
-               class="absolute -translate-x-1/2 -translate-y-1/2 object-contain pointer-events-none select-none drop-shadow-sm"
-               style="left:${lay.left}; top:${lay.top}; width:${lay.width}; height:${lay.height};"
-               onerror="this.remove();" />`;
-      }).join("");
-    }
-
+    // ================= 純 HTML / SVG 角色與配件渲染 =================
     function renderAccessorySVG(item, layer) {
       if (!item) return "";
       const { style, c1, c2 } = item;
@@ -1550,7 +1471,7 @@
       return "";
     }
 
-    function getPetFallbackSVG(kidId, opts = {}) {
+    function getPetSVG(kidId, opts = {}) {
       const kid = state.kids[kidId];
       const evo = getEvolutionInfo(kid.petType, kid.level);
       const catalog = getClothesCatalog(kidId);
@@ -1567,6 +1488,9 @@
       const bodyColor = isBunny ? "#FFF5F7" : "#FB923C";
       const strokeColor = isBunny ? "#FBCFE8" : "#C2410C";
       const bellyColor = isBunny ? "#FFE4E6" : "#FEF3C7";
+      const eyes = isSleeping
+        ? `<path d="M50,62 Q55,65 60,62" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M80,62 Q85,65 90,62" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+        : `<circle cx="55" cy="62" r="5" fill="#1E293B"/><circle cx="85" cy="62" r="5" fill="#1E293B"/><circle cx="53.5" cy="60.5" r="1.6" fill="#FFFFFF"/><circle cx="83.5" cy="60.5" r="1.6" fill="#FFFFFF"/>`;
       const mouth = isSleeping
         ? `<circle cx="70" cy="78" r="3" fill="#94A3B8" opacity="0.65"/>`
         : isHungry
@@ -1577,58 +1501,32 @@
         ? `<g><ellipse cx="52" cy="24" rx="10" ry="23" transform="rotate(-12 52 24)" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/><ellipse cx="88" cy="24" rx="10" ry="23" transform="rotate(12 88 24)" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/></g>`
         : `<g><circle cx="44" cy="36" r="12" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/><circle cx="96" cy="36" r="12" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/></g>`;
 
+      const limbsSVG = inFurniture
+        ? ""
+        : `<g class="limb-l"><ellipse cx="56" cy="134" rx="9" ry="11" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/></g>
+           <g class="limb-r"><ellipse cx="84" cy="134" rx="9" ry="11" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/></g>
+           <g class="arm-l"><ellipse cx="42" cy="104" rx="7" ry="12" transform="rotate(24 42 104)" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/></g>
+           <g class="arm-r"><ellipse cx="98" cy="104" rx="7" ry="12" transform="rotate(-24 98 104)" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/></g>`;
+
       return `
         <svg viewBox="0 0 140 155" class="w-full h-full drop-shadow-md overflow-visible" style="transform: scale(${svgScale}); transform-origin: ${svgOrigin};">
-          ${inFurniture ? "" : `<ellipse cx="70" cy="144" rx="34" ry="8" fill="rgba(0,0,0,0.18)"/>`}
+          ${inFurniture ? "" : `<ellipse cx="70" cy="146" rx="34" ry="7" fill="rgba(0,0,0,0.16)"/>`}
           <g class="pet-rig">
             ${isSleeping ? "" : renderAccessorySVG(handItem, "back")}
             ${renderAccessorySVG(outfitItem, "back")}
+            ${limbsSVG}
             <ellipse cx="70" cy="108" rx="26" ry="24" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/>
             <ellipse cx="70" cy="110" rx="16" ry="15" fill="${bellyColor}"/>
             ${renderAccessorySVG(outfitItem, "outfit")}
             ${earsSVG}
             <circle cx="70" cy="64" r="32" fill="${bodyColor}" stroke="${strokeColor}" stroke-width="2.5"/>
-            <circle cx="55" cy="62" r="5" fill="#1E293B"/><circle cx="85" cy="62" r="5" fill="#1E293B"/>
+            ${eyes}
             ${mouth}
             ${isSleeping ? "" : renderAccessorySVG(faceItem, "face")}
             ${renderAccessorySVG(hatItem, "hat")}
             ${isSleeping ? "" : renderAccessorySVG(handItem, "hand")}
           </g>
         </svg>`;
-    }
-
-    function getPetSVG(kidId, opts = {}) {
-      const kid = state.kids[kidId];
-      const evo = getEvolutionInfo(kid.petType, kid.level);
-      const catalog = getClothesCatalog(kidId);
-      const eq = kid.equipped || {};
-      const getItem = (slot) => catalog.find(c => c.id === eq[slot]);
-      const hatItem = getItem("hat"), faceItem = getItem("face"), outfitItem = getItem("outfit"), handItem = getItem("hand");
-      const isSleeping = Boolean(opts.sleeping);
-      const inFurniture = Boolean(opts.inFurniture);
-
-      const imgSrc = getPet3DImgSrc(kidId, kid.level, isSleeping);
-      const fallbackHtml = getPetFallbackSVG(kidId, opts);
-      const imgScale = inFurniture ? 1 : evo.scale;
-      const imgOrigin = inFurniture ? "center center" : "center bottom";
-
-      const clothes3DOverlay = isSleeping ? "" : render3DClothesOverlayHTML(hatItem, faceItem, outfitItem, handItem);
-      const fallbackSvgOverlay = isSleeping ? "" : `
-        <svg viewBox="0 0 140 155" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" style="transform: scale(${imgScale}); transform-origin: ${imgOrigin};">
-          ${[outfitItem, faceItem, hatItem, handItem].filter(x => x && !x.ready3d).map(x => renderAccessorySVG(x, x.slot)).join("")}
-        </svg>`;
-
-      return `
-        <div class="relative w-full h-full flex items-center justify-center">
-          <div class="pet-rig relative w-full h-full flex items-center justify-center">
-            <img src="${imgSrc}" alt="${evo.title}" draggable="false"
-                 class="w-full h-full object-contain drop-shadow-md pointer-events-none select-none transition-transform duration-500"
-                 style="transform: scale(${imgScale}); transform-origin: ${imgOrigin};"
-                 onerror="this.parentElement.parentElement.innerHTML = decodeURIComponent('${encodeURIComponent(fallbackHtml)}');" />
-            ${inFurniture ? "" : clothes3DOverlay}
-          </div>
-          ${inFurniture ? "" : fallbackSvgOverlay}
-        </div>`;
     }
 
     function renderFoodModal() {
@@ -1668,7 +1566,7 @@
           <div data-fid="${f.id}"
                class="furniture-item absolute z-10 pointer-events-auto cursor-pointer ${isCarActive ? "car-bounce" : ""}"
                style="left:${pos.x}%; top:${pos.y}%; width:${Math.round(f.w * scale)}px; height:${Math.round(f.h * scale)}px; transform: translate(-50%, -50%);">
-            ${getFurnitureBaseHTML(f, isActiveHere, pos)}
+            ${getFurnitureSVG(f, isActiveHere, pos)}
           </div>`;
       }).join("");
     }
@@ -1722,15 +1620,10 @@
       document.getElementById("btn-scroll-left").classList.toggle("hidden", !canScroll);
       document.getElementById("btn-scroll-right").classList.toggle("hidden", !canScroll);
 
-      const bgKey = `${currentKid}_${house.level}`;
-      if (lastRoomBgKey !== bgKey) {
-        lastRoomBgKey = bgKey;
-        const bgImg = document.getElementById("room-bg-img");
-        bgImg.classList.remove("hidden");
-        bgImg.style.opacity = "0";
-        bgImg.onload = () => { bgImg.style.opacity = "1"; };
-        bgImg.onerror = () => { bgImg.classList.add("hidden"); };
-        bgImg.src = house.bgImg;
+      const roomKey = `${currentKid}_${house.level}`;
+      if (lastRoomKey !== roomKey) {
+        lastRoomKey = roomKey;
+        renderRoomDecor(currentKid, house.level);
         centerRoomViewport();
       }
 
@@ -1807,11 +1700,7 @@
           </div>`;
       });
 
-      const allClothesForKid = currentKid === "sister" ? BUNNY_CLOTHES : TIGER_CLOTHES;
-      const readyClothesCount = allClothesForKid.filter(c => c.ready3d !== false).length;
-      document.getElementById("wardrobe-title").textContent = currentKid === "sister"
-        ? `🐰 宸希的專屬衣櫃 (${readyClothesCount}款)`
-        : `🐯 翔岳的專屬衣櫃 (${readyClothesCount}款)`;
+      document.getElementById("wardrobe-title").textContent = currentKid === "sister" ? "🐰 宸希的專屬衣櫃 (42款)" : "🐯 翔岳的專屬衣櫃 (42款)";
       document.getElementById("wmode-closet").className = wardrobeMode === "closet" ? "py-2 rounded-xl font-black text-sm border-2 bg-emerald-500 border-emerald-600 text-white" : "py-2 rounded-xl font-black text-sm border-2 bg-white border-slate-200 text-slate-500";
       document.getElementById("wmode-buy").className = wardrobeMode === "buy" ? "py-2 rounded-xl font-black text-sm border-2 bg-amber-400 border-amber-500 text-amber-950" : "py-2 rounded-xl font-black text-sm border-2 bg-white border-slate-200 text-slate-500";
       ["hat", "face", "outfit", "hand"].forEach(s => {
@@ -1822,7 +1711,7 @@
       const displayClothes = wardrobeMode === "closet" ? cCat.filter(c => kid.ownedClothes.includes(c.id)) : cCat;
       const cGrid = document.getElementById("kid-clothes-grid");
       if (displayClothes.length === 0) {
-        cGrid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-8 text-center text-slate-400 font-bold">這個分類目前沒有可穿或可買的衣服喔！</div>`;
+        cGrid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-8 text-center text-slate-400 font-bold">衣櫃這個分類還沒有衣服喔！點上方「🛍️ 買新衣服」逛逛吧！</div>`;
       } else {
         cGrid.innerHTML = displayClothes.map(c => {
           const owned = kid.ownedClothes.includes(c.id);
@@ -1830,12 +1719,9 @@
           const btn = owned
             ? `<button onclick="event.stopPropagation(); toggleClothes('${c.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${worn ? "bg-rose-100 text-rose-600" : "bg-emerald-500 text-white"}">${worn ? "脫下來" : "穿上去 ✨"}</button>`
             : `<button onclick="event.stopPropagation(); buyClothes('${c.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${kid.coins >= c.cost ? "bg-amber-400 text-amber-950" : "bg-slate-100 text-slate-400"}">${c.cost} 🪙 購買</button>`;
-          const thumbHtml = c.ready3d
-            ? `<img src="./clothes/${c.id}.webp" alt="${c.name}" draggable="false" class="w-16 h-16 object-contain my-1 pointer-events-none select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden text-4xl my-1">${c.icon}</div>`
-            : `<div class="text-4xl my-1">${c.icon}</div>`;
           return `
             <div onclick="speak('${c.name}，${owned ? "已經有了，點按鈕就可以試穿" : c.cost + "個金幣"}')" class="bg-white rounded-2xl p-3 shadow-sm border-2 ${worn ? "border-emerald-400 bg-emerald-50/30" : "border-slate-100"} flex flex-col items-center text-center cursor-pointer">
-              ${thumbHtml}
+              <div class="text-4xl my-1">${c.icon}</div>
               <div class="font-black text-xs sm:text-sm text-slate-700">${c.name}</div>
               ${btn}
             </div>`;
@@ -1843,20 +1729,16 @@
       }
 
       const fCat = getFurnitureCatalog(currentKid);
-      document.getElementById("furniture-title").textContent = currentKid === "sister" ? `🐰 宸希互動家具店 (${fCat.length}款)` : `🐯 翔岳互動家具店 (${fCat.length}款)`;
+      document.getElementById("furniture-title").textContent = currentKid === "sister" ? "🐰 宸希互動家具店 (19款)" : "🐯 翔岳互動家具店 (19款)";
       document.getElementById("kid-furniture-grid").innerHTML = fCat.map(f => {
         const owned = kid.ownedFurniture.includes(f.id);
         const placed = kid.placedFurniture.includes(f.id);
         const btn = owned
           ? `<button onclick="event.stopPropagation(); toggleFurniture('${f.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${placed ? "bg-slate-200 text-slate-600" : "bg-sky-500 text-white"}">${placed ? "收起來" : "擺進房間 🏠"}</button>`
           : `<button onclick="event.stopPropagation(); buyFurniture('${f.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${kid.coins >= f.cost ? "bg-amber-400 text-amber-950" : "bg-slate-100 text-slate-400"}">${f.cost} 🪙 購買</button>`;
-        const fImg = FURNITURE_3D_IMAGES[f.svg];
-        const thumbHtml = fImg
-          ? `<img src="${fImg}" alt="${f.name}" draggable="false" class="w-16 h-16 object-contain my-1 pointer-events-none select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden text-4xl my-1">${f.icon}</div>`
-          : `<div class="text-4xl my-1">${f.icon}</div>`;
         return `
           <div onclick="speak('${f.name}，把寵物拖上去可以${f.tag}，也能拖動家具擺位置喔')" class="bg-white rounded-2xl p-3 shadow-sm border-2 ${placed ? "border-sky-400 bg-sky-50/30" : "border-slate-100"} flex flex-col items-center text-center cursor-pointer">
-            ${thumbHtml}
+            <div class="text-4xl my-1">${f.icon}</div>
             <div class="font-black text-xs sm:text-sm text-slate-700">${f.name}</div>
             <span class="bg-indigo-50 text-indigo-600 font-bold text-[11px] px-2 py-0.5 rounded-full mt-1">✨ ${f.tag}</span>
             ${btn}
@@ -2067,8 +1949,7 @@
     window.buyClothes = async (cid) => {
       const kid = state.kids[currentKid];
       const item = getClothesCatalog(currentKid).find(c => c.id === cid);
-      if (!item || item.ready3d === false) return speak("這件衣服還在製作中喔！");
-      if (kid.coins < item.cost) return speak("金幣還不夠喔！");
+      if (!item || kid.coins < item.cost) return speak("金幣還不夠喔！");
       kid.coins -= item.cost; kid.ownedClothes.push(cid); kid.equipped[item.slot] = cid;
       confetti({ particleCount: 50, spread: 50 }); playTone(659, 0.15);
       speak(`買到${item.name}了！穿起來好可愛！`); await saveState();
@@ -2090,8 +1971,7 @@
     window.buyFurniture = async (fid) => {
       const kid = state.kids[currentKid];
       const item = getFurnitureCatalog(currentKid).find(f => f.id === fid);
-      if (!item || item.ready3d === false) return speak("這件家具還在製作中喔！");
-      if (kid.coins < item.cost) return speak("金幣還不夠喔！");
+      if (!item || kid.coins < item.cost) return speak("金幣還不夠喔！");
       kid.coins -= item.cost; kid.ownedFurniture.push(fid); kid.placedFurniture.push(fid);
       confetti({ particleCount: 50, spread: 50 }); playTone(659, 0.15);
       speak(`買到${item.name}了！可以自由拖動擺位，也能把寵物拖上去玩喔！`); await saveState();
@@ -2277,240 +2157,6 @@
     });
     window.addEventListener("focus", () => window.forceSync(false));
     window.addEventListener("online", () => window.forceSync(false));
-   /* =====================================================================
-   純向量寵物＋服飾 patch（不需要 pets/ clothes/ 圖片）
-   貼法：整段貼在 index.html 最後一個結尾 script 標籤的前面（forceSync 那幾行監聽器的後面）
-   rooms/ 背景圖照舊讀取，其他功能完全不動。
-   ===================================================================== */
-(() => {
-  const PV = {
-    bunny: { f1: "#FFE3EC", f2: "#FFA9C4", line: "#E58AA8" },
-    tiger: { f1: "#FDBA74", f2: "#F97316", line: "#B45309" }
-  };
-  const DK = "#7C2D12";
-  const SLEEVE = { hoodie: "c1", kimono: "c1", tuxedo: "c1", armor: "c1", sailor: "c2" };
-  const heartD = (x, y, s) => `M${x},${y + s * .9}C${x - s * 1.6},${y - s * .2} ${x - s * .7},${y - s * 1.1} ${x},${y - s * .3}C${x + s * .7},${y - s * 1.1} ${x + s * 1.6},${y - s * .2} ${x},${y + s * .9}Z`;
-  const starD = (x, y, s) => `M${x},${y - s}Q${x},${y} ${x + s},${y}Q${x},${y} ${x},${y + s}Q${x},${y} ${x - s},${y}Q${x},${y} ${x},${y - s}Z`;
-  const spark = (x, y, s, c, dl = 0) => `<path d="${starD(x, y, s)}" fill="${c}" class="sparkle-anim" style="transform-box:fill-box;transform-origin:center;animation-delay:${dl}s"/>`;
-  const ell = (cx, cy, rx, ry, rot, f, st) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx} ${cy})" fill="${f}" ${st || ""}/>`;
-
-  /* ---------- 服飾：back(披風/翅膀/背包) outfit(衣服) hand(手持) face(臉) hat(帽) ---------- */
-  function acc(it, layer, bunny) {
-    if (!it) return "";
-    const s = it.style, c1 = it.c1, c2 = it.c2;
-    const ln = `stroke="${c2}" stroke-width="2.5" stroke-linejoin="round"`;
-
-    if (layer === "back") {
-      if (s === "wings") {
-        if (bunny) return `<g opacity=".94">${ell(34, 84, 19, 30, -28, c1, ln)}${ell(38, 116, 12, 19, -52, c1, ln)}${ell(106, 84, 19, 30, 28, c1, ln)}${ell(102, 116, 12, 19, 52, c1, ln)}</g>`;
-        return `<path d="M48,96L8,54L20,84L4,92L22,106L10,124L50,116Z" fill="${c1}" ${ln}/><path d="M92,96L132,54L120,84L136,92L118,106L130,124L90,116Z" fill="${c1}" ${ln}/>`;
-      }
-      if (s === "jetpack") return `<rect x="36" y="90" width="15" height="32" rx="7" fill="${c2}" stroke="#475569" stroke-width="2"/><rect x="89" y="90" width="15" height="32" rx="7" fill="${c2}" stroke="#475569" stroke-width="2"/><path d="M43.5,124Q38,140 43.5,150Q49,140 43.5,124Z" fill="#FB923C" class="fire-flicker" style="transform-box:fill-box"/><path d="M96.5,124Q91,140 96.5,150Q102,140 96.5,124Z" fill="#FB923C" class="fire-flicker" style="transform-box:fill-box"/><rect x="37" y="96" width="13" height="5" fill="${c1}"/><rect x="90" y="96" width="13" height="5" fill="${c1}"/>`;
-      if (s === "cape") return `<path d="M44,88L16,144Q70,156 124,144L96,88Z" fill="${c1}" ${ln}/><path d="M70,94V150" stroke="${c2}" stroke-width="2" opacity=".4"/>`;
-      return "";
-    }
-
-    if (layer === "outfit") {
-      if (s === "dress") {
-        let f = "";
-        for (let i = 0; i < 7; i++) f += `<circle cx="${40 + i * 10}" cy="${137 + 4 * Math.sin(i / 6 * Math.PI)}" r="4.5" fill="${c2}"/>`;
-        return `<path d="M50,90Q70,98 90,90L108,136Q70,148 32,136Z" fill="${c1}" ${ln}/>${f}<rect x="51" y="100" width="38" height="5" rx="2.5" fill="${c2}"/><circle cx="70" cy="102.5" r="3.5" fill="${c2}" stroke="${c1}" stroke-width="1.5"/><path d="M56,91Q70,101 84,91" fill="none" stroke="${c2}" stroke-width="4" stroke-linecap="round"/>`;
-      }
-      if (s === "apron") return `<path d="M50,92H90V134Q70,142 50,134Z" fill="${c2}" stroke="${c1}" stroke-width="2.5"/><path d="M52,92L58,104M88,92L82,104" stroke="${c1}" stroke-width="3"/><path d="M60,114H80V128Q70,134 60,128Z" fill="${c1}"/><path d="${heartD(70, 118, 4)}" fill="${c2}"/><path d="M48,134Q70,144 92,134" fill="none" stroke="${c1}" stroke-width="3" stroke-dasharray="4 3"/>`;
-      if (s === "kimono") return `<path d="M47,90L38,138H102L93,90Z" fill="${c1}" ${ln}/><path d="M58,90L70,118L82,90" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="48" y="108" width="44" height="11" fill="${c2}"/><path d="M70,113L56,126M70,113L84,126" stroke="${c2}" stroke-width="5" stroke-linecap="round"/>`;
-      if (s === "sailor") return `<path d="M46,90H94L98,130Q70,138 42,130Z" fill="${c2}" stroke="${c1}" stroke-width="2.5"/><path d="M48,90L70,116L92,90L92,97L70,124L48,97Z" fill="${c1}"/><path d="M70,118L61,128L70,125L79,128Z" fill="#EF4444"/><circle cx="70" cy="118" r="3" fill="#EF4444"/><path d="M44,126H96" stroke="${c1}" stroke-width="3"/>`;
-      if (s === "hoodie") return `<path d="M46,90H94L99,136Q70,146 41,136Z" fill="${c1}" ${ln}/><ellipse cx="70" cy="93" rx="23" ry="8" fill="${c1}" ${ln}/><path d="M63,98V112M77,98V112" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M52,120H88L85,132H55Z" fill="${c2}" opacity=".85"/>`;
-      if (s === "cape") return `<path d="M48,90Q70,104 92,90L90,102Q70,114 50,102Z" fill="${c2}" stroke="${c1}" stroke-width="2.5"/><circle cx="70" cy="104" r="5" fill="${c1}" stroke="#fff" stroke-width="2"/>`;
-      if (s === "armor") return `<path d="M46,90H94L90,132Q70,140 50,132Z" fill="${c1}" stroke="#64748B" stroke-width="2.5"/><path d="M70,92V134" stroke="#64748B" stroke-width="2"/><rect x="48" y="118" width="44" height="8" fill="${c2}" stroke="#64748B" stroke-width="1.5"/><circle cx="70" cy="122" r="4" fill="#fff" stroke="${c2}" stroke-width="1.5"/><circle cx="58" cy="104" r="3" fill="${c2}"/><circle cx="82" cy="104" r="3" fill="${c2}"/>`;
-      if (s === "jersey") return `<path d="M47,90H93L96,134Q70,140 44,134Z" fill="${c1}" ${ln}/><path d="M56,90Q70,102 84,90" fill="none" stroke="${c2}" stroke-width="4"/><text x="70" y="121" text-anchor="middle" font-size="19" font-weight="900" fill="${c2}">7</text><path d="M44,130H96" stroke="${c2}" stroke-width="3"/>`;
-      if (s === "tuxedo") return `<path d="M46,90H94L92,134Q70,140 48,134Z" fill="${c1}" stroke="#0F172A" stroke-width="2"/><path d="M60,90L70,122L80,90Z" fill="${c2}"/><path d="M70,98L62,94V102ZM70,98L78,94V102Z" fill="#EF4444"/><circle cx="70" cy="98" r="2.5" fill="#B91C1C"/><circle cx="70" cy="110" r="1.8" fill="${c1}"/><circle cx="70" cy="118" r="1.8" fill="${c1}"/>`;
-      return "";
-    }
-
-    if (layer === "hand") {
-      const x = 102, y = 118;
-      if (s === "wand") return `<line x1="${x}" y1="${y}" x2="122" y2="72" stroke="${c2}" stroke-width="4" stroke-linecap="round"/><path d="${starD(122, 64, 11)}" fill="${c1}" stroke="${c2}" stroke-width="2"/>${spark(110, 66, 4, "#fff", .4)}`;
-      if (s === "sword") return `<g transform="rotate(8 ${x} ${y})"><rect x="97" y="52" width="10" height="58" rx="5" fill="${c1}" opacity=".35"/><rect x="99" y="54" width="6" height="56" rx="3" fill="${c1}" stroke="${c2}" stroke-width="1.5"/><rect x="92" y="108" width="20" height="5" rx="2" fill="${c2}"/><rect x="100" y="113" width="4" height="13" rx="2" fill="#475569"/></g>`;
-      if (s === "shield") return `<path d="M17,90H49V112Q49,128 33,137Q17,128 17,112Z" fill="${c1}" stroke="${c2}" stroke-width="3.5" stroke-linejoin="round"/><path d="${starD(33, 112, 9)}" fill="${c2}"/>`;
-      if (s === "icecream") return `<polygon points="94,112 110,112 102,136" fill="${c2}" stroke="#B45309" stroke-width="1.5"/><circle cx="102" cy="106" r="9.5" fill="${c1}" stroke="#fff" stroke-width="1.5"/><circle cx="102" cy="96" r="7.5" fill="${c1}" opacity=".85"/><circle cx="102" cy="88" r="3" fill="#EF4444"/>`;
-      if (s === "balloon") return `<path d="M${x},${y}Q94,98 110,78" fill="none" stroke="#94A3B8" stroke-width="1.5"/><ellipse cx="112" cy="62" rx="13" ry="16" fill="${c1}" stroke="${c2}" stroke-width="2.5"/><ellipse cx="107" cy="55" rx="3.5" ry="5.5" fill="#fff" opacity=".6"/><path d="M112,78L108,84H116Z" fill="${c2}"/>`;
-      if (s === "lollipop") return `<line x1="${x}" y1="${y}" x2="113" y2="84" stroke="#F8FAFC" stroke-width="3.5" stroke-linecap="round"/><circle cx="114" cy="76" r="11" fill="${c1}" stroke="${c2}" stroke-width="3"/><path d="M114,76m-6,0a6,6 0 1,1 6,6a3,3 0 1,1 -3,-3" fill="none" stroke="${c2}" stroke-width="2.5"/>`;
-      if (s === "flower") return `<path d="M${x},${y}L96,92M${x},${y}L104,88M${x},${y}L112,94" stroke="${c2}" stroke-width="2.5" stroke-linecap="round"/><circle cx="96" cy="90" r="6.5" fill="${c1}"/><circle cx="104" cy="86" r="6.5" fill="${c1}"/><circle cx="113" cy="92" r="6.5" fill="${c1}"/><circle cx="96" cy="90" r="2.3" fill="#FDE047"/><circle cx="104" cy="86" r="2.3" fill="#FDE047"/><circle cx="113" cy="92" r="2.3" fill="#FDE047"/><path d="M94,118L110,118L106,108H98Z" fill="#fff" opacity=".7"/>`;
-      if (s === "bag") return `<path d="M92,128Q102,108 112,128" fill="none" stroke="${c2}" stroke-width="3"/><rect x="90" y="126" width="24" height="18" rx="5" fill="${c1}" stroke="${c2}" stroke-width="2"/><circle cx="102" cy="132" r="2.5" fill="${c2}"/>`;
-      if (s === "ball") return `<circle cx="108" cy="124" r="12" fill="${c1}" stroke="${c2}" stroke-width="2"/>` + (c1 === "#FFFFFF"
-        ? `<polygon points="108,118 113,122 111,128 105,128 103,122" fill="${c2}"/>`
-        : `<path d="M96,124H120M108,112V136M99,115Q108,124 99,133M117,115Q108,124 117,133" fill="none" stroke="${c2}" stroke-width="1.8"/>`);
-      if (s === "guitar") return `<g transform="rotate(24 108 122)"><rect x="105" y="72" width="6" height="52" rx="2" fill="#92400E"/><rect x="103" y="66" width="10" height="9" rx="2" fill="${c2}"/><ellipse cx="108" cy="134" rx="15" ry="12" fill="${c1}" stroke="${c2}" stroke-width="2"/><ellipse cx="108" cy="122" rx="10" ry="8" fill="${c1}" stroke="${c2}" stroke-width="2"/><circle cx="108" cy="130" r="4" fill="#1E293B"/><path d="M107,74V132M109,74V132" stroke="#fff" stroke-width=".8"/></g>`;
-      return "";
-    }
-
-    if (layer === "face") {
-      const ey = 66;
-      if (s === "heartg") return `<path d="${heartD(55, ey, 9)}" fill="${c2}" fill-opacity=".4" stroke="${c1}" stroke-width="3"/><path d="${heartD(85, ey, 9)}" fill="${c2}" fill-opacity=".4" stroke="${c1}" stroke-width="3"/><path d="M64,62Q70,59 76,62" fill="none" stroke="${c1}" stroke-width="3"/>`;
-      if (s === "roundg") return `<circle cx="55" cy="${ey}" r="10.5" fill="${c2}" fill-opacity=".45" stroke="${c1}" stroke-width="3"/><circle cx="85" cy="${ey}" r="10.5" fill="${c2}" fill-opacity=".45" stroke="${c1}" stroke-width="3"/><path d="M65.5,64Q70,61 74.5,64M44.5,64L38,60M95.5,64L102,60" fill="none" stroke="${c1}" stroke-width="3" stroke-linecap="round"/>`;
-      if (s === "sung") return `<rect x="42" y="58" width="26" height="16" rx="6" fill="${c1}"/><rect x="72" y="58" width="26" height="16" rx="6" fill="${c1}"/><path d="M68,63H72M42,62L37,59M98,62L103,59" stroke="${c1}" stroke-width="3" stroke-linecap="round"/><path d="M46,62L52,62M76,62L82,62" stroke="${c2}" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>`;
-      if (s === "mask") return `<path fill-rule="evenodd" d="M34,60Q54,50 70,58Q86,50 106,60L103,73Q86,78 78,72Q70,66 62,72Q54,78 37,73ZM48,66a7,5 0 1,0 14,0a7,5 0 1,0 -14,0ZM78,66a7,5 0 1,0 14,0a7,5 0 1,0 -14,0Z" fill="${c1}" stroke="${c2}" stroke-width="2"/>`;
-      if (s === "visor") return `<rect x="38" y="57" width="64" height="18" rx="9" fill="${c1}" fill-opacity=".62" stroke="${c2}" stroke-width="2.5"/><path d="M46,62H62" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>`;
-      if (s === "eyepatch") return `<path d="M36,52Q70,58 104,80" fill="none" stroke="${c1}" stroke-width="3"/><ellipse cx="85" cy="${ey}" rx="10" ry="9" fill="${c1}" stroke="${c2}" stroke-width="2"/>`;
-      if (s === "blush") return `<path d="${starD(41, 79, 7)}" fill="${c1}" stroke="${c2}" stroke-width="1.5"/><path d="${starD(99, 79, 7)}" fill="${c1}" stroke="${c2}" stroke-width="1.5"/>`;
-      return "";
-    }
-
-    if (layer === "hat") {
-      if (s === "crown") return `<polygon points="47,44 50,22 60,34 70,16 80,34 90,22 93,44" fill="${c1}" stroke="#CA8A04" stroke-width="2.5" stroke-linejoin="round"/><rect x="47" y="40" width="46" height="7" rx="2" fill="${c1}" stroke="#CA8A04" stroke-width="2"/><circle cx="70" cy="22" r="3" fill="${c2}"/><circle cx="50" cy="26" r="2.4" fill="${c2}"/><circle cx="90" cy="26" r="2.4" fill="${c2}"/><circle cx="60" cy="43.5" r="2" fill="${c2}"/><circle cx="80" cy="43.5" r="2" fill="${c2}"/>`;
-      if (s === "bow") return `<path d="M70,36L44,24Q40,36 44,48Z" fill="${c1}" stroke="${c2}" stroke-width="2"/><path d="M70,36L96,24Q100,36 96,48Z" fill="${c1}" stroke="${c2}" stroke-width="2"/><circle cx="70" cy="36" r="6.5" fill="${c2}"/>`;
-      if (s === "tiara") return `<path d="M44,44Q70,24 96,44L96,48Q70,32 44,48Z" fill="${c1}" stroke="${c2}" stroke-width="2"/><polygon points="62,34 70,16 78,34" fill="${c2}" stroke="${c1}" stroke-width="2"/><circle cx="70" cy="30" r="3.5" fill="#fff"/>${spark(54, 30, 5, "#fff")}${spark(86, 30, 5, "#fff", .5)}`;
-      if (s === "beret") return `<g transform="rotate(-8 70 36)"><ellipse cx="70" cy="37" rx="29" ry="13" fill="${c1}" stroke="${c2}" stroke-width="1.5"/><path d="M68,24Q70,18 74,22" stroke="${c2}" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="52" cy="38" r="2" fill="#fff" opacity=".7"/><circle cx="66" cy="43" r="2" fill="#fff" opacity=".7"/><circle cx="84" cy="36" r="2" fill="#fff" opacity=".7"/></g>`;
-      if (s === "halo") return `<ellipse cx="70" cy="20" rx="26" ry="7" fill="none" stroke="${c1}" stroke-width="6"/><ellipse cx="70" cy="20" rx="26" ry="7" fill="none" stroke="${c2}" stroke-width="2" opacity=".8"/>`;
-      if (s === "unicorn") return `<path d="M44,50Q70,24 96,50" fill="none" stroke="${c2}" stroke-width="5" stroke-linecap="round"/><polygon points="63,36 70,4 77,36" fill="${c1}" stroke="#fff" stroke-width="2"/><path d="M65,28L75,24M66,20L74,16" stroke="#fff" stroke-width="1.5"/><circle cx="52" cy="40" r="4.5" fill="${c1}"/><circle cx="88" cy="40" r="4.5" fill="${c2}"/>`;
-      if (s === "witch") return `<ellipse cx="70" cy="40" rx="37" ry="8" fill="${c1}" stroke="${c2}" stroke-width="2"/><polygon points="52,40 72,0 88,40" fill="${c1}" stroke="${c2}" stroke-width="2" stroke-linejoin="round"/><path d="M53,34H87" stroke="${c2}" stroke-width="5"/>${spark(70, 22, 5, c2)}`;
-      if (s === "sunhat") return `<ellipse cx="70" cy="40" rx="42" ry="9" fill="${c1}" stroke="${c2}" stroke-width="2"/><path d="M48,40Q50,16 70,16Q90,16 92,40Z" fill="${c1}" stroke="${c2}" stroke-width="2"/><path d="M49,34H91" stroke="${c2}" stroke-width="5"/><path d="M88,34L96,44L90,42Z" fill="${c2}"/>`;
-      if (s === "cap") return `<path d="M44,44Q46,16 72,16Q96,16 96,44Z" fill="${c1}" stroke="${c2}" stroke-width="2"/><path d="M70,43Q104,38 110,46L70,47Z" fill="${c2}"/><circle cx="72" cy="17" r="3" fill="${c2}"/>`;
-      if (s === "dino") return `<path d="M42,46Q44,14 70,14Q96,14 98,46Z" fill="${c1}" stroke="#14532D" stroke-width="2"/><polygon points="56,18 60,6 66,16" fill="${c2}"/><polygon points="68,14 73,2 79,14" fill="${c2}"/><polygon points="80,16 86,6 90,20" fill="${c2}"/><circle cx="55" cy="30" r="5" fill="#fff"/><circle cx="85" cy="30" r="5" fill="#fff"/><circle cx="56" cy="31" r="2.5" fill="#1E293B"/><circle cx="84" cy="31" r="2.5" fill="#1E293B"/>`;
-      if (s === "helmet") return `<ellipse cx="70" cy="60" rx="37" ry="35" fill="${c2}" fill-opacity=".18" stroke="${c1}" stroke-width="5"/><path d="M50,40Q58,30 68,30" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/><rect x="62" y="96" width="16" height="6" rx="3" fill="${c2}"/>`;
-      if (s === "knight") return `<path d="M42,66Q40,18 70,18Q100,18 98,66L90,66L90,50H50L50,66Z" fill="${c1}" stroke="#475569" stroke-width="2.5" stroke-linejoin="round"/><path d="M52,56H88" stroke="#1E293B" stroke-width="3"/><path d="M70,18Q66,0 84,6Q78,14 76,20Z" fill="${c2}"/>`;
-      if (s === "pirate") return `<path d="M32,44Q38,20 70,14Q102,20 108,44Q70,36 32,44Z" fill="${c1}" stroke="${c2}" stroke-width="2.5" stroke-linejoin="round"/><path d="M34,43Q70,35 106,43" fill="none" stroke="${c2}" stroke-width="3"/><text x="70" y="32" text-anchor="middle" font-size="13">☠️</text>`;
-      if (s === "headband") return `<path d="M36,48Q70,38 104,48L104,56Q70,46 36,56Z" fill="${c1}"/><rect x="58" y="43" width="24" height="12" rx="3" fill="${c2}" stroke="#64748B" stroke-width="1.5"/><path d="M104,50L118,60L106,58ZM104,52L116,72L104,60Z" fill="${c1}"/>`;
-      return "";
-    }
-    return "";
-  }
-
-  /* ---------- 寵物本體 ---------- */
-  getPetSVG = function (kidId, opts = {}) {
-    const kid = state.kids[kidId];
-    const evo = getEvolutionInfo(kid.petType, kid.level);
-    const st = evo.stage, bunny = kid.petType === "bunny", C = PV[kid.petType];
-    const cat = getClothesCatalog(kidId), eq = kid.equipped || {};
-    const it = (s) => cat.find(c => c.id === eq[s]);
-    const hat = it("hat"), face = it("face"), outfit = it("outfit"), hand = it("hand");
-    const sleep = Boolean(opts.sleeping), inF = Boolean(opts.inFurniture);
-    const hungry = kid.hunger < 40;
-    const sc = inF ? 1 : evo.scale, org = inF ? "center center" : "center bottom";
-    const fur = `url(#pvf-${kid.petType})`, sk = `stroke="${C.line}" stroke-width="1.6"`;
-    const hr = bunny ? [34, 33, 32, 31][st - 1] : [33, 34, 34, 35][st - 1];
-    const earRY = [20, 23, 25, 27][st - 1];
-
-    /* 眼睛 */
-    const eyeCol = bunny ? "#3B1D1D" : "#5B2A14";
-    const eye = (x) => sleep
-      ? `<path d="M${x - 6},66Q${x},71 ${x + 6},66" stroke="${eyeCol}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`
-      : `<ellipse cx="${x}" cy="66" rx="6.4" ry="${!bunny && st >= 3 ? 6 : 7}" fill="${eyeCol}"/><circle cx="${x + 2.2}" cy="63" r="2.5" fill="#fff"/><circle cx="${x - 2}" cy="69" r="1.2" fill="#fff" opacity=".85"/>`;
-
-    /* 奶嘴(寶寶期)／嘴巴 */
-    const pac = bunny ? ["#F9A8D4", "#FBCFE8"] : ["#7DD3FC", "#BAE6FD"];
-    const mouthY = bunny ? 82 : 85;
-    const mouth = st === 1
-      ? `<ellipse cx="70" cy="${mouthY}" rx="10" ry="6" fill="${pac[0]}" stroke="#fff" stroke-width="1"/><circle cx="70" cy="${mouthY}" r="4.6" fill="${pac[1]}"/><circle cx="70" cy="${mouthY + 8}" r="5" fill="none" stroke="${pac[1]}" stroke-width="2.6"/>`
-      : sleep ? `<circle cx="70" cy="${mouthY}" r="2.6" fill="#94A3B8" opacity=".7"/>`
-      : hungry ? `<path d="M63,${mouthY + 3}Q70,${mouthY - 3} 77,${mouthY + 3}" stroke="#334155" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
-      : `<path d="M63,${mouthY - 2}Q66.5,${mouthY + 3} 70,${mouthY - 2}Q73.5,${mouthY + 3} 77,${mouthY - 2}" stroke="#334155" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-
-    /* 耳朵＋頭＋五官 */
-    let headSvg = "";
-    if (bunny) {
-      const ear = (x, rot) => `<ellipse cx="${x}" cy="${36 - earRY + 6}" rx="11" ry="${earRY}" transform="rotate(${rot} ${x} 36)" fill="${fur}" ${sk}/><ellipse cx="${x}" cy="${36 - earRY + 8}" rx="6" ry="${earRY - 6}" transform="rotate(${rot} ${x} 36)" fill="#F9A8C4"/>`;
-      const bow = st >= 2 && !hat ? `<g transform="translate(46,42) rotate(-12)"><path d="M0,0L-13,-8Q-16,0 -13,8Z" fill="#F472B6" stroke="#EC4899" stroke-width="1.5"/><path d="M0,0L13,-8Q16,0 13,8Z" fill="#F472B6" stroke="#EC4899" stroke-width="1.5"/><circle r="3.6" fill="#FDE047"/></g>` : "";
-      let crown = "";
-      if (st >= 4 && !hat) {
-        const cols = ["#FDE047", "#F9A8D4", "#C4B5FD", "#86EFAC", "#FDE047", "#F9A8D4"];
-        crown = cols.map((c, i) => {
-          const x = 42 + i * 11.2, y = 40 - 9 * Math.sin((i / 5) * Math.PI);
-          return `<circle cx="${x}" cy="${y}" r="4.6" fill="${c}" stroke="#fff" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="1.6" fill="#fff"/>`;
-        }).join("");
-      }
-      headSvg = `${ear(52, -12)}${ear(88, 12)}
-        <ellipse cx="70" cy="64" rx="${hr}" ry="${hr - 4}" fill="${fur}" ${sk}/>
-        <ellipse cx="${70 - hr + 7}" cy="78" rx="9" ry="6" fill="#FF8FB1" opacity="${st >= 3 ? .7 : .55}"/><ellipse cx="${70 + hr - 7}" cy="78" rx="9" ry="6" fill="#FF8FB1" opacity="${st >= 3 ? .7 : .55}"/>
-        <ellipse cx="53" cy="53" rx="6" ry="2.4" fill="#fff" opacity=".9"/><ellipse cx="87" cy="53" rx="6" ry="2.4" fill="#fff" opacity=".9"/>
-        <ellipse cx="70" cy="79" rx="10.5" ry="8" fill="#fff"/><ellipse cx="70" cy="75.5" rx="3" ry="2.2" fill="#F472B6"/>
-        ${eye(55)}${eye(85)}${mouth}${bow}${crown}`;
-    } else {
-      const tEar = (x) => `<circle cx="${x}" cy="38" r="13.5" fill="${DK}"/><circle cx="${x}" cy="39" r="8" fill="#F9A8D4"/>`;
-      const brow = st >= 2
-        ? `<path d="M42,53L62,58M98,53L78,58" stroke="${DK}" stroke-width="${st >= 3 ? 4.4 : 3.6}" stroke-linecap="round"/>`
-        : `<ellipse cx="53" cy="53" rx="6" ry="2.6" fill="${DK}"/><ellipse cx="87" cy="53" rx="6" ry="2.6" fill="${DK}"/>`;
-      const bolt = st >= 3
-        ? `<polygon points="73,32 64,46 70,46 66,58 78,42 72,42" fill="#FACC15" stroke="#B45309" stroke-width="1.5" stroke-linejoin="round"/>`
-        : `<path d="M70,33V47M57,41Q64,43 66,48M83,41Q76,43 74,48" stroke="${DK}" stroke-width="4" stroke-linecap="round" fill="none"/>`;
-      const gold = st >= 4 ? `<path d="${starD(70, 40, 6)}" fill="#FDE047" stroke="#B45309" stroke-width="1" transform="translate(0,-3)"/>` : "";
-      let mane = "";
-      if (st >= 4) {
-        const pts = [], n = 17;
-        for (let i = 0; i < n; i++) {
-          const a = Math.PI * (0.88 + i * 1.24 / (n - 1)), r = i % 2 ? hr + 3 : hr + 15;
-          pts.push(`${(70 + Math.cos(a) * r).toFixed(1)},${(64 + Math.sin(a) * r * .95).toFixed(1)}`);
-        }
-        mane = `<polygon points="${pts.join(" ")}" fill="#F59E0B" stroke="${DK}" stroke-width="2" stroke-linejoin="round" opacity=".95"/>`;
-      }
-      headSvg = `${mane}${tEar(42)}${tEar(98)}
-        <ellipse cx="70" cy="64" rx="${hr}" ry="${hr - 4}" fill="${fur}" ${sk}/>
-        <ellipse cx="34" cy="80" rx="9" ry="8" fill="#fff"/><ellipse cx="106" cy="80" rx="9" ry="8" fill="#fff"/>
-        <path d="M31,62Q38,66 40,72M30,72Q37,74 39,80M109,62Q102,66 100,72M110,72Q103,74 101,80" stroke="${DK}" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <ellipse cx="53" cy="66" rx="13" ry="11" fill="#fff"/><ellipse cx="87" cy="66" rx="13" ry="11" fill="#fff"/>
-        <ellipse cx="70" cy="81" rx="16" ry="10.5" fill="#fff"/>
-        ${bolt}${gold}${brow}
-        <path d="M65,74Q70,71 75,74Q73,79 70,79Q67,79 65,74Z" fill="${DK}"/>
-        ${eye(54)}${eye(86)}${mouth}`;
-    }
-
-    /* 部位 */
-    const leg = (x, cls) => `<g class="${cls}"><ellipse cx="${x}" cy="131" rx="11" ry="13" fill="${fur}" ${sk}/><ellipse cx="${x}" cy="141" rx="11.5" ry="6" fill="${bunny ? "#FFE4EC" : "#fff"}" ${sk}/></g>`;
-    const slvC = outfit && SLEEVE[outfit.style] ? outfit[SLEEVE[outfit.style]] : null;
-    const bandC = !bunny && st >= 3 ? (st >= 4 ? "#FACC15" : "#EF4444") : null;
-    const arm = (L) => {
-      const x = L ? 44 : 96, rot = L ? 22 : -22, hx = L ? 38.5 : 101.5;
-      return `<g class="arm-${L ? "l" : "r"}"><ellipse cx="${x}" cy="106" rx="8" ry="15" transform="rotate(${rot} ${x} 106)" fill="${fur}" ${sk}/>
-        ${bunny ? "" : `<ellipse cx="${hx}" cy="119" rx="7" ry="6" fill="#fff" ${sk}/><circle cx="${hx}" cy="120" r="2.2" fill="#F9A8D4"/>`}
-        ${bandC ? `<ellipse cx="${x + (L ? -2 : 2)}" cy="112" rx="8.4" ry="3" transform="rotate(${rot} ${x} 112)" fill="${bandC}"/>` : ""}
-        ${slvC ? `<ellipse cx="${x}" cy="99" rx="9.3" ry="10" transform="rotate(${rot} ${x} 99)" fill="${slvC}" stroke="${outfit.style === "sailor" ? outfit.c1 : "rgba(0,0,0,.25)"}" stroke-width="1.6"/>` : ""}
-        ${outfit && outfit.style === "armor" ? `<circle cx="${x}" cy="95" r="7" fill="${outfit.c2}" stroke="#64748B" stroke-width="1.5"/>` : ""}</g>`;
-    };
-    const tail = bunny
-      ? `<circle cx="98" cy="128" r="10" fill="#fff" stroke="#F8C9D8" stroke-width="1.5"/><circle cx="103" cy="122" r="5" fill="#fff"/>`
-      : `<path d="M92,128Q124,134 119,102" fill="none" stroke="${C.line}" stroke-width="12" stroke-linecap="round"/><path d="M92,128Q124,134 119,102" fill="none" stroke="#F97316" stroke-width="9.5" stroke-linecap="round"/><path d="M92,128Q124,134 119,102" fill="none" stroke="${DK}" stroke-width="9.5" stroke-dasharray="4 8"/><circle cx="119" cy="102" r="4.8" fill="${DK}"/>`;
-    const body = `<ellipse cx="70" cy="108" rx="26" ry="25" fill="${fur}" ${sk}/><ellipse cx="70" cy="111" rx="15.5" ry="16.5" fill="${bunny ? "#fff" : "#FEF3C7"}"/>` +
-      (bunny ? "" : `<path d="M46,100H52M45,108H51M44,116H50M94,100H88M95,108H89M96,116H90" stroke="${DK}" stroke-width="3" stroke-linecap="round"/>`);
-    const scarf = !bunny && st >= 2 && !outfit
-      ? `<path d="M50,92Q70,104 90,92L88,100Q70,112 52,100Z" fill="${st >= 4 ? "#FACC15" : "#EF4444"}" stroke="rgba(0,0,0,.25)" stroke-width="1.2"/><path d="M78,102L86,118L74,110Z" fill="${st >= 4 ? "#FACC15" : "#EF4444"}"/>` : "";
-
-    /* 進化裝飾 */
-    let fx = "";
-    if (bunny && st >= 3) fx += spark(20, 40, 6, "#FDE047") + spark(120, 52, 5, "#F9A8D4", .6) + spark(112, 18, 4, "#fff", 1.1);
-    if (bunny && st >= 4) fx += spark(26, 92, 5, "#F9A8D4", .3) + `<path d="${heartD(118, 90, 5)}" fill="#FB7185" class="sparkle-anim" style="transform-box:fill-box;transform-origin:center"/>`;
-    if (!bunny && st >= 3) fx += spark(18, 46, 5, "#FDE047") + spark(124, 70, 5, "#38BDF8", .7);
-    const aura = st >= 4 && !inF
-      ? `<circle cx="70" cy="86" r="68" fill="url(#pvglow-${kid.petType})" class="sparkle-anim" style="transform-box:fill-box;transform-origin:center"/>` : "";
-
-    return `<svg viewBox="0 0 140 155" class="w-full h-full drop-shadow-md overflow-visible" style="transform:scale(${sc});transform-origin:${org};">
-      <defs>
-        <radialGradient id="pvf-bunny" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="${PV.bunny.f1}"/><stop offset="1" stop-color="${PV.bunny.f2}"/></radialGradient>
-        <radialGradient id="pvf-tiger" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="${PV.tiger.f1}"/><stop offset="1" stop-color="${PV.tiger.f2}"/></radialGradient>
-        <radialGradient id="pvglow-bunny"><stop offset="0" stop-color="#FDE68A" stop-opacity=".55"/><stop offset="1" stop-color="#F9A8D4" stop-opacity="0"/></radialGradient>
-        <radialGradient id="pvglow-tiger"><stop offset="0" stop-color="#FDE047" stop-opacity=".55"/><stop offset="1" stop-color="#F97316" stop-opacity="0"/></radialGradient>
-      </defs>
-      ${inF ? "" : `<ellipse cx="70" cy="146" rx="34" ry="7" fill="rgba(0,0,0,.18)"/>`}
-      ${aura}
-      <g class="pet-rig">
-        ${sleep ? "" : acc(hand, "back", bunny)}${acc(outfit, "back", bunny)}
-        ${tail}${leg(55, "limb-l")}${leg(85, "limb-r")}${body}
-        ${acc(outfit, "outfit", bunny)}${scarf}${arm(true)}${arm(false)}
-        ${headSvg}
-        ${sleep ? "" : acc(face, "face", bunny)}
-        ${acc(hat, "hat", bunny)}
-        ${sleep ? "" : acc(hand, "hand", bunny)}
-        ${fx}
-      </g>
-    </svg>`;
-  };
-
-  /* ---------- 關閉 3D 圖片依賴：全部走向量 ---------- */
-  [BUNNY_CLOTHES, TIGER_CLOTHES, BUNNY_FURNITURE, TIGER_FURNITURE].forEach(arr => arr.forEach(x => { delete x.ready3d; }));
-  Object.keys(FURNITURE_3D_IMAGES).forEach(k => delete FURNITURE_3D_IMAGES[k]);
-  Object.keys(QUILT_3D_IMAGES).forEach(k => delete QUILT_3D_IMAGES[k]);
-
-  if (typeof renderAll === "function") renderAll(false);
-})();
   </script>
 </body>
 </html>
