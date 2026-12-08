@@ -578,6 +578,7 @@
 
     function getEvolutionInfo(petType, level) {
       const isBunny = petType === "bunny";
+      const bunnyBoost = isBunny ? 1.14 : 1;
       if (level >= 10) return { stage: 4, scale: 1.12, badge: "👑 傳說王者期", title: isBunny ? "夢幻公主兔" : "傳說虎王", nextLv: null };
       if (level >= 6)  return { stage: 3, scale: 1.04, badge: "✨ 閃耀星光期", title: isBunny ? "星光甜心兔" : "閃電元氣虎", nextLv: 10 };
       if (level >= 3)  return { stage: 2, scale: 0.94, badge: "🌟 活潑成長期", title: isBunny ? "活潑甜心兔" : "勇敢元氣虎", nextLv: 6 };
