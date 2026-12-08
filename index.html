@@ -765,6 +765,7 @@
     };
 
     let state = JSON.parse(JSON.stringify(defaultData));
+    let hasLoadedFromCloud = !isFirebaseReady; // 本機模式直接為 true，Firebase 模式要等抓到雲端才變 true
     let currentKid = "sister";
     let currentTab = "tasks";
     let wardrobeMode = "buy";
@@ -863,8 +864,13 @@
     }
 
     async function saveState() {
-      if (isFirebaseReady) await setDoc(familyDocRef, state);
-      else { localStorage.setItem("joon_home_state_v14", JSON.stringify(state)); renderAll(false); }
+      if (isFirebaseReady) {
+        if (!hasLoadedFromCloud) return; // 還沒同步完成，絕對不覆蓋雲端
+        await setDoc(familyDocRef, state);
+      } else {
+        localStorage.setItem("joon_home_state_v14", JSON.stringify(state));
+        renderAll(false);
+      }
     }
 
     async function sendDiscord(msg) {
@@ -1477,6 +1483,7 @@
     }, 5200);
 
     setInterval(() => {
+      if (!hasLoadedFromCloud) return;
       if (normalizeStateAndCheckDailyPoop()) saveState();
     }, 60000);
 
@@ -2473,29 +2480,49 @@
       document.getElementById("kid-view").classList.remove("hidden");
     }
 
+   window.forceSync = async (manual = false) => {
+      if (!isFirebaseReady || !familyDocRef) return;
+      try {
+        const snap = await getDocFromServer(familyDocRef);
+        if (snap.exists()) {
+          state = snap.data();
+          hasLoadedFromCloud = true;
+          renderAll(false);
+          if (manual) playTone(523, 0.08);
+        } else {
+          hasLoadedFromCloud = true;
+          await saveState();
+        }
+      } catch (e) {
+        console.warn("雲端同步重試中...", e);
+      }
+    };
+
     if (isFirebaseReady) {
-      onSnapshot(familyDocRef, (snap) => { if (snap.exists()) { state = snap.data(); renderAll(true); } else saveState(); });
+      // 1. 打開捷徑當下立刻向伺服器抓最新資料（不讀本機舊快取）
+      window.forceSync(false);
+      // 2. 監聽即時變動（忽略還沒連上伺服器前的本機舊快取）
+      onSnapshot(familyDocRef, (snap) => {
+        if (snap.metadata.fromCache && !hasLoadedFromCloud) return;
+        if (snap.exists()) {
+          state = snap.data();
+          hasLoadedFromCloud = true;
+          renderAll(true);
+        } else {
+          hasLoadedFromCloud = true;
+          saveState();
+        }
+      });
     } else {
       const saved = localStorage.getItem("joon_home_state_v14");
       if (saved) state = JSON.parse(saved);
       renderAll(true);
     }
 
-    window.forceSync = async (manual = false) => {
-      if (!isFirebaseReady || !familyDocRef) return;
-      try {
-        const snap = await getDocFromServer(familyDocRef);
-        if (snap.exists()) {
-          state = snap.data();
-          renderAll(false);
-          if (manual) playTone(523, 0.08);
-        }
-      } catch (e) {}
-    };
-
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") window.forceSync(false);
     });
+    window.addEventListener("pageshow", () => window.forceSync(false)); // 桌面捷徑從背景喚醒時強制拉最新
     window.addEventListener("focus", () => window.forceSync(false));
     window.addEventListener("online", () => window.forceSync(false));
 
