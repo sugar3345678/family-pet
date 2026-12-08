@@ -2394,36 +2394,78 @@
 
     if (new URLSearchParams(location.search).get("calib") === "1") {
       const box = document.createElement("div");
-      box.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:999;background:#fff;padding:8px;border-radius:12px;font-size:12px;box-shadow:0 2px 12px #0004;width:220px";
+      box.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:999;background:#fff;padding:10px;border-radius:12px;font-size:12px;box-shadow:0 2px 12px #0004;width:245px";
       box.innerHTML = `
-        <select id="c-slot"><option>outfit</option><option>hat</option><option>face</option><option>hand</option></select>
-        ${["left","top","width","height","rotate"].map(k => `<div>${k} <input type="range" id="c-${k}" min="${k==="rotate"?-30:0}" max="${k==="rotate"?30:100}" step="0.5" style="width:120px"><span id="v-${k}"></span></div>`).join("")}
-        <div>headClip <input type="range" id="c-headClip" min="30" max="70" step="0.5" style="width:100px"></div>
-        <button id="c-print" style="background:#F59E0B;padding:2px 10px;border-radius:8px;margin-top:4px">輸出數值</button>`;
+        <div style="font-weight:900;margin-bottom:4px;">🔧 配件校準器</div>
+        <select id="c-slot" style="width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:2px 4px;margin-bottom:6px;">
+          <option value="hat">hat（帽子／頭盔）</option>
+          <option value="face">face（眼鏡／臉飾）</option>
+          <option value="outfit">outfit（衣服）</option>
+          <option value="hand">hand（手持物）</option>
+        </select>
+        ${["left","top","width","height","rotate"].map(k => `
+          <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px;">
+            <span style="width:44px;">${k}</span>
+            <input type="range" id="c-${k}" min="${k==="rotate"?-45:0}" max="${k==="rotate"?45:140}" step="0.5" style="flex:1;">
+            <span id="v-${k}" style="width:34px;text-align:right;font-weight:700;"></span>
+          </div>`).join("")}
+        <div style="display:flex;align-items:center;gap:4px;margin-bottom:6px;">
+          <span style="width:52px;">headClip</span>
+          <input type="range" id="c-headClip" min="20" max="80" step="0.5" style="flex:1;">
+          <span id="v-headClip" style="width:34px;text-align:right;font-weight:700;"></span>
+        </div>
+        <button id="c-print" style="width:100%;background:#F59E0B;color:#fff;font-weight:900;padding:4px 10px;border-radius:8px;">輸出數值</button>`;
       document.body.appendChild(box);
 
       const cur = () => {
-        const kid = state.kids[currentKid], stage = getPetStageNum(kid.level);
+        const kid = state.kids[currentKid];
+        const stage = getPetStageNum(kid.level);
         CLOTHES_TUNE[kid.petType] ??= {};
         CLOTHES_TUNE[kid.petType][stage] ??= {};
-        return { t: CLOTHES_TUNE[kid.petType][stage], kid, stage };
+        const catalog = getClothesCatalog(kid.petType === "bunny" ? "sister" : "brother");
+        const slot = box.querySelector("#c-slot").value;
+        const eqItem = catalog.find(c => c.id === kid.equipped?.[slot]) || { id: "", slot };
+        return { t: CLOTHES_TUNE[kid.petType][stage], kid, stage, slot, eqItem };
       };
-      const apply = () => {
-        const { t } = cur(), slot = box.querySelector("#c-slot").value;
-        t[slot] = {};
+
+      const syncSlidersFromCurrent = () => {
+        const { t, kid, stage, slot, eqItem } = cur();
+        const layout = getClothesLayout(kid.petType, stage, slot, eqItem);
         ["left","top","width","height","rotate"].forEach(k => {
-          t[slot][k] = Number(box.querySelector(`#c-${k}`).value);
-          box.querySelector(`#v-${k}`).textContent = t[slot][k];
+          const val = Number(layout[k] ?? CLOTHES_BASE[slot][k] ?? 0);
+          box.querySelector(`#c-${k}`).value = val;
+          box.querySelector(`#v-${k}`).textContent = val;
         });
-        t.headClip = Number(box.querySelector("#c-headClip").value);
+        const hc = Number(t.headClip ?? 50);
+        box.querySelector("#c-headClip").value = hc;
+        box.querySelector("#v-headClip").textContent = hc;
+      };
+
+      const apply = () => {
+        const { t, slot } = cur();
+        const prev = t[slot] || {};
+        t[slot] = { ...prev };
+        ["left","top","width","height","rotate"].forEach(k => {
+          const val = Number(box.querySelector(`#c-${k}`).value);
+          t[slot][k] = val;
+          box.querySelector(`#v-${k}`).textContent = val;
+        });
+        const hc = Number(box.querySelector("#c-headClip").value);
+        t.headClip = hc;
+        box.querySelector("#v-headClip").textContent = hc;
         renderKidView();
       };
+
+      box.querySelector("#c-slot").addEventListener("change", syncSlidersFromCurrent);
       box.addEventListener("input", apply);
       box.querySelector("#c-print").onclick = () => {
-        const { kid, stage, t } = cur();
-        const txt = `${kid.petType} 階段${stage}: ${JSON.stringify(t)}`;
-        console.log(txt); alert(txt);
+        const { kid, stage, slot, t } = cur();
+        const txt = `${kid.petType} 階段${stage} (${slot}): ${JSON.stringify(t[slot])}, headClip: ${t.headClip}`;
+        console.log(txt);
+        alert(txt);
       };
+
+      syncSlidersFromCurrent();
     }
   </script>
 </body>
