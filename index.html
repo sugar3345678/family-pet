@@ -1495,7 +1495,8 @@
       hat:    { left: 50, top: 32, width: 88, height: 62, rotate: 0 },
       face:   { left: 50, top: 48, width: 48, height: 22, rotate: 0 },
       outfit: { left: 50, top: 80, width: 50, height: 36, rotate: 0 },
-      hand:   { left: 50, top: 64, width: 74, height: 50, rotate: 0 }
+      hand:   { left: 78, top: 72, width: 34, height: 34, rotate: 15 }, // 手持物：移到右手邊、縮小並微傾
+      back:   { left: 50, top: 66, width: 92, height: 56, rotate: 0 }   // 翅膀／背包：置中放背後
     };
     const CLOTHES_TUNE = {
       bunny: {
@@ -1537,12 +1538,15 @@
       }
     };
 
+    const isBackItem = (item) => item && (item.style === "wings" || item.style === "jetpack");
+
     function getClothesLayout(petType, stage, slot, item) {
       const isCalib = new URLSearchParams(location.search).get("calib") === "1";
-      const tuned = CLOTHES_TUNE[petType]?.[stage]?.[slot] || {};
+      const baseKey = (slot === "hand" && isBackItem(item)) ? "back" : slot;
+      const tuned = CLOTHES_TUNE[petType]?.[stage]?.[baseKey] || {};
       const adj = item?.adj || {};
       return {
-        ...CLOTHES_BASE[slot],
+        ...CLOTHES_BASE[baseKey],
         ...(isCalib ? { ...adj, ...tuned } : { ...tuned, ...adj })
       };
     }
@@ -1758,9 +1762,15 @@
                class="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
                style="clip-path: inset(0 0 ${100 - headClip}% 0);" />
         </div>`;
+      
+     const backItem = isBackItem(handItem) ? handItem : null;
+      const frontHandItem = isBackItem(handItem) ? null : handItem;
+
+      const backAccessoriesHTML = hideClothes ? "" :
+        render3DClothesOverlayHTML(kid.petType, stage, null, null, null, backItem);
 
       const accessoriesHTML = hideClothes ? "" :
-        render3DClothesOverlayHTML(kid.petType, stage, null, faceItem, hatItem, handItem);
+        render3DClothesOverlayHTML(kid.petType, stage, null, faceItem, hatItem, frontHandItem);
 
       const fallbackSvgOverlay = hideClothes ? "" : `
         <svg viewBox="0 0 140 155" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" style="transform: scale(${imgScale}); transform-origin: ${imgOrigin};">
@@ -1771,6 +1781,7 @@
         <div data-pet-root class="relative w-full h-full flex items-center justify-center">
           <div class="pet-rig relative w-full h-full">
             <div class="absolute inset-0" style="transform: scale(${imgScale}); transform-origin: ${imgOrigin};">
+              ${backAccessoriesHTML}
               <img src="${activeSrc}" alt="${evo.title}" draggable="false"
                    data-dressed-step="${dressedStep}"
                    class="absolute inset-0 w-full h-full object-contain drop-shadow-md pointer-events-none select-none"
