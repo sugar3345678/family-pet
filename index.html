@@ -456,6 +456,7 @@
     });
 
     const PARENT_UNLOCK_KEY = "family_pet_parent_unlocked_v1";
+    const HUNGER_DECAY_PER_MS = 35 / (8 * 60 * 60 * 1000); // 每 8 小時扣 35% 飽食度
     const isFirebaseReady = Boolean(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId);
     let db = null, familyDocRef = null;
 
@@ -467,14 +468,46 @@
       document.getElementById("demo-banner").classList.remove("hidden");
     }
 
-    // ================= 3D 去背圖片路徑設定 (pets/ 與 furniture/) =================
+    // ================= 3D 去背圖片路徑設定 (pets/、furniture/、clothes/) =================
     const FURNITURE_3D_IMAGES = {
       pink_bed:  "./furniture/pink_bed.png",
       race_bed:  "./furniture/race_bed.png",
       pink_car:  "./furniture/pink_car.png",
       blue_car:  "./furniture/blue_car.png",
       firetruck: "./furniture/firetruck.png",
-      bathtub:   "./furniture/bathtub.png"
+      bathtub:   "./furniture/bathtub.png",
+      pink_sofa: "./furniture/bf2.webp",
+      sakura:    "./furniture/bf3.webp",
+      mirror:    "./furniture/bf4.webp",
+      piano:     "./furniture/bf5.webp",
+      cloud_rug: "./furniture/bf6.webp",
+      teddy:     "./furniture/bf7.webp",
+      carousel:  "./furniture/bf8.webp",
+      tea_set:   "./furniture/bf9.webp",
+      lamp_pink: "./furniture/bf10.webp",
+      uni_horse: "./furniture/bf12.webp",
+      clock_flw: "./furniture/bf13.webp",
+      bookshelf: "./furniture/bf14.webp",
+      pillows:   "./furniture/bf15.webp",
+      tv_pink:   "./furniture/bf16.webp",
+      roses:     "./furniture/bf17.webp",
+      star_lamp: "./furniture/bf18.webp",
+      blue_sofa: "./furniture/tf2.webp",
+      dino_toy:  "./furniture/tf3.webp",
+      rocket:    "./furniture/tf4.webp",
+      tv_game:   "./furniture/tf5.webp",
+      hoop:      "./furniture/tf6.webp",
+      space_rug: "./furniture/tf7.webp",
+      mecha:     "./furniture/tf8.webp",
+      tent:      "./furniture/tf9.webp",
+      trophy:    "./furniture/tf11.webp",
+      globe_desk:"./furniture/tf12.webp",
+      cactus:    "./furniture/tf13.webp",
+      drums:     "./furniture/tf14.webp",
+      ufo_lamp:  "./furniture/tf15.webp",
+      dino_egg:  "./furniture/tf16.webp",
+      traffic:   "./furniture/tf17.webp",
+      skateboard:"./furniture/tf18.webp"
     };
 
     const QUILT_3D_IMAGES = {
@@ -545,146 +578,146 @@
       return { stage: 1, scale: 0.82, badge: "🍼 可愛寶寶期", title: isBunny ? "甜心兔寶寶" : "元氣虎寶寶", nextLv: 3 };
     }
 
-    // ================= 宸希(甜心兔) 服飾 42 款 =================
+    // ================= 宸希(甜心兔) 服飾 42 款 (ready3d: true 為已完成3D化，false 為尚未完成先隱藏) =================
     const BUNNY_CLOTHES = [
-      { id: "b_h1", slot: "hat", name: "鑽石公主皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#38BDF8" },
-      { id: "b_h2", slot: "hat", name: "粉紅大蝴蝶結", icon: "🎀", cost: 20, style: "bow", c1: "#F472B6", c2: "#EC4899" },
-      { id: "b_h3", slot: "hat", name: "冰雪女王皇冠", icon: "❄️", cost: 45, style: "tiara", c1: "#7DD3FC", c2: "#E0F2FE" },
-      { id: "b_h4", slot: "hat", name: "草莓貝雷帽", icon: "🍓", cost: 25, style: "beret", c1: "#FB7185", c2: "#22C55E" },
-      { id: "b_h5", slot: "hat", name: "花仙子花環", icon: "🌸", cost: 35, style: "halo", c1: "#F9A8D4", c2: "#FDE047" },
-      { id: "b_h6", slot: "hat", name: "獨角獸角髮箍", icon: "🦄", cost: 40, style: "unicorn", c1: "#E879F9", c2: "#38BDF8" },
-      { id: "b_h7", slot: "hat", name: "紫羅蘭魔女帽", icon: "🧙‍♀️", cost: 40, style: "witch", c1: "#9333EA", c2: "#FACC15" },
-      { id: "b_h8", slot: "hat", name: "向日葵草帽", icon: "👒", cost: 25, style: "sunhat", c1: "#FDE68A", c2: "#F59E0B" },
-      { id: "b_h9", slot: "hat", name: "甜心珍珠皇冠", icon: "💎", cost: 50, style: "crown", c1: "#F472B6", c2: "#FFFFFF" },
-      { id: "b_h10", slot: "hat", name: "天空藍蝴蝶結", icon: "🩵", cost: 20, style: "bow", c1: "#38BDF8", c2: "#0284C7" },
-      { id: "b_h11", slot: "hat", name: "小紅帽頭巾", icon: "🍒", cost: 30, style: "beret", c1: "#EF4444", c2: "#FCA5A5" },
-      { id: "b_h12", slot: "hat", name: "黃金天使光環", icon: "😇", cost: 55, style: "halo", c1: "#FACC15", c2: "#FEF08A" },
-      { id: "b_f1", slot: "face", name: "粉紅愛心墨鏡", icon: "🩷", cost: 25, style: "heartg", c1: "#EC4899", c2: "#FBCFE8" },
-      { id: "b_f2", slot: "face", name: "星星圓框眼鏡", icon: "⭐", cost: 25, style: "roundg", c1: "#F59E0B", c2: "#FEF08A" },
-      { id: "b_f3", slot: "face", name: "紫色夢幻眼鏡", icon: "👓", cost: 20, style: "roundg", c1: "#A855F7", c2: "#F3E8FF" },
-      { id: "b_f4", slot: "face", name: "蝴蝶舞會面具", icon: "🦋", cost: 40, style: "mask", c1: "#C084FC", c2: "#F472B6" },
-      { id: "b_f5", slot: "face", name: "紅寶石愛心鏡", icon: "❤️", cost: 30, style: "heartg", c1: "#E11D48", c2: "#FDA4AF" },
-      { id: "b_f6", slot: "face", name: "閃亮臉頰星星", icon: "✨", cost: 15, style: "blush", c1: "#FACC15", c2: "#F472B6" },
-      { id: "b_f7", slot: "face", name: "薄荷綠太陽鏡", icon: "🕶️", cost: 25, style: "sung", c1: "#14B8A6", c2: "#99F6E4" },
-      { id: "b_f8", slot: "face", name: "櫻花愛心臉貼", icon: "🌸", cost: 15, style: "blush", c1: "#FB7185", c2: "#FBCFE8" },
-      { id: "b_o1", slot: "outfit", name: "粉紅公主蓬蓬裙", icon: "👗", cost: 35, style: "dress", c1: "#F472B6", c2: "#FBCFE8" },
-      { id: "b_o2", slot: "outfit", name: "冰雪藍禮服", icon: "❄️", cost: 50, style: "dress", c1: "#38BDF8", c2: "#E0F2FE" },
-      { id: "b_o3", slot: "outfit", name: "紫羅蘭仙女裙", icon: "🪻", cost: 45, style: "dress", c1: "#A855F7", c2: "#E9D5FF" },
-      { id: "b_o4", slot: "outfit", name: "草莓甜點圍裙", icon: "🍰", cost: 30, style: "apron", c1: "#FB7185", c2: "#FFFFFF" },
-      { id: "b_o5", slot: "outfit", name: "櫻花小和服", icon: "👘", cost: 50, style: "kimono", c1: "#FDA4AF", c2: "#E11D48" },
-      { id: "b_o6", slot: "outfit", name: "學院水手服", icon: "🎀", cost: 35, style: "sailor", c1: "#3B82F6", c2: "#FFFFFF" },
-      { id: "b_o7", slot: "outfit", name: "黃色小鴨雨衣", icon: "🐥", cost: 30, style: "hoodie", c1: "#FACC15", c2: "#FEF08A" },
-      { id: "b_o8", slot: "outfit", name: "芭蕾天鵝舞裙", icon: "🩰", cost: 45, style: "dress", c1: "#FFFFFF", c2: "#F9A8D4" },
-      { id: "b_o9", slot: "outfit", name: "小紅帽紅斗篷", icon: "🧣", cost: 40, style: "cape", c1: "#EF4444", c2: "#FDE68A" },
-      { id: "b_o10", slot: "outfit", name: "薄荷糖果毛衣", icon: "🧶", cost: 25, style: "hoodie", c1: "#2DD4BF", c2: "#CCFBF1" },
-      { id: "b_o11", slot: "outfit", name: "向日葵洋裝", icon: "🌻", cost: 35, style: "dress", c1: "#F59E0B", c2: "#FEF3C7" },
-      { id: "b_o12", slot: "outfit", name: "星空夢幻禮服", icon: "🌌", cost: 60, style: "dress", c1: "#4F46E5", c2: "#FDE047" },
-      { id: "b_x1", slot: "hand", name: "愛心魔法棒", icon: "🪄", cost: 35, style: "wand", c1: "#F472B6", c2: "#FACC15" },
-      { id: "b_x2", slot: "hand", name: "粉紅仙女翅膀", icon: "🧚‍♀️", cost: 50, style: "wings", c1: "#F9A8D4", c2: "#FDE047" },
-      { id: "b_x3", slot: "hand", name: "天使純白翅膀", icon: "🪽", cost: 55, style: "wings", c1: "#FFFFFF", c2: "#BAE6FD" },
-      { id: "b_x4", slot: "hand", name: "草莓冰淇淋", icon: "🍦", cost: 20, style: "icecream", c1: "#FB7185", c2: "#FDE68A" },
-      { id: "b_x5", slot: "hand", name: "彩虹氣球", icon: "🎈", cost: 25, style: "balloon", c1: "#EC4899", c2: "#38BDF8" },
-      { id: "b_x6", slot: "hand", name: "大棒棒糖", icon: "🍭", cost: 20, style: "lollipop", c1: "#F472B6", c2: "#FFFFFF" },
-      { id: "b_x7", slot: "hand", name: "夢幻紫蝴蝶翅", icon: "🦋", cost: 55, style: "wings", c1: "#C084FC", c2: "#F472B6" },
-      { id: "b_x8", slot: "hand", name: "玫瑰花束", icon: "💐", cost: 30, style: "flower", c1: "#E11D48", c2: "#22C55E" },
-      { id: "b_x9", slot: "hand", name: "冰雪魔法杖", icon: "❄️", cost: 45, style: "wand", c1: "#38BDF8", c2: "#E0F2FE" },
-      { id: "b_x10", slot: "hand", name: "甜心小提包", icon: "👜", cost: 30, style: "bag", c1: "#EC4899", c2: "#FACC15" }
+      { id: "b_h1", slot: "hat", name: "鑽石公主皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#38BDF8", ready3d: true },
+      { id: "b_h2", slot: "hat", name: "粉紅大蝴蝶結", icon: "🎀", cost: 20, style: "bow", c1: "#F472B6", c2: "#EC4899", ready3d: true },
+      { id: "b_h3", slot: "hat", name: "冰雪女王皇冠", icon: "❄️", cost: 45, style: "tiara", c1: "#7DD3FC", c2: "#E0F2FE", ready3d: true },
+      { id: "b_h4", slot: "hat", name: "草莓貝雷帽", icon: "🍓", cost: 25, style: "beret", c1: "#FB7185", c2: "#22C55E", ready3d: true },
+      { id: "b_h5", slot: "hat", name: "粉紅愛心蝴蝶結髮箍", icon: "🌸", cost: 35, style: "halo", c1: "#F9A8D4", c2: "#FDE047", ready3d: true },
+      { id: "b_h6", slot: "hat", name: "草莓奶油貝雷帽", icon: "🦄", cost: 40, style: "unicorn", c1: "#E879F9", c2: "#38BDF8", ready3d: true },
+      { id: "b_h7", slot: "hat", name: "夢幻小花花環髮箍", icon: "🧙‍♀️", cost: 40, style: "witch", c1: "#9333EA", c2: "#FACC15", ready3d: true },
+      { id: "b_h8", slot: "hat", name: "粉彩獨角獸髮箍", icon: "👒", cost: 25, style: "sunhat", c1: "#FDE68A", c2: "#F59E0B", ready3d: true },
+      { id: "b_h9", slot: "hat", name: "星月魔法女巫帽", icon: "💎", cost: 50, style: "crown", c1: "#F472B6", c2: "#FFFFFF", ready3d: true },
+      { id: "b_h10", slot: "hat", name: "奶油金愛心珍珠皇冠", icon: "🩵", cost: 20, style: "bow", c1: "#38BDF8", c2: "#0284C7", ready3d: true },
+      { id: "b_h11", slot: "hat", name: "櫻桃緞帶草帽", icon: "🍒", cost: 30, style: "beret", c1: "#EF4444", c2: "#FCA5A5", ready3d: true },
+      { id: "b_h12", slot: "hat", name: "雲朵天使光環髮箍", icon: "😇", cost: 55, style: "halo", c1: "#FACC15", c2: "#FEF08A", ready3d: true },
+      { id: "b_f1", slot: "face", name: "粉紅珍珠愛心眼鏡", icon: "🩷", cost: 25, style: "heartg", c1: "#EC4899", c2: "#FBCFE8", ready3d: true },
+      { id: "b_f2", slot: "face", name: "奶油雛菊圓框墨鏡", icon: "⭐", cost: 25, style: "roundg", c1: "#F59E0B", c2: "#FEF08A", ready3d: true },
+      { id: "b_f3", slot: "face", name: "紫羅蘭夢幻眼鏡", icon: "👓", cost: 20, style: "roundg", c1: "#A855F7", c2: "#F3E8FF", ready3d: true },
+      { id: "b_f4", slot: "face", name: "蝴蝶仙子舞會面具", icon: "🦋", cost: 40, style: "mask", c1: "#C084FC", c2: "#F472B6", ready3d: true },
+      { id: "b_f5", slot: "face", name: "紅寶石愛心眼鏡", icon: "❤️", cost: 30, style: "heartg", c1: "#E11D48", c2: "#FDA4AF", ready3d: true },
+      { id: "b_f6", slot: "face", name: "閃亮臉頰星星貼飾", icon: "✨", cost: 15, style: "blush", c1: "#FACC15", c2: "#F472B6", ready3d: true },
+      { id: "b_f7", slot: "face", name: "薄荷綠甜心墨鏡", icon: "🕶️", cost: 25, style: "sung", c1: "#14B8A6", c2: "#99F6E4", ready3d: true },
+      { id: "b_f8", slot: "face", name: "櫻花愛心臉頰貼飾", icon: "🌸", cost: 15, style: "blush", c1: "#FB7185", c2: "#FBCFE8", ready3d: true },
+      { id: "b_o1", slot: "outfit", name: "粉紅公主蓬蓬裙", icon: "👗", cost: 35, style: "dress", c1: "#F472B6", c2: "#FBCFE8", ready3d: true },
+      { id: "b_o2", slot: "outfit", name: "冰雪藍華麗禮服", icon: "❄️", cost: 50, style: "dress", c1: "#38BDF8", c2: "#E0F2FE", ready3d: true },
+      { id: "b_o3", slot: "outfit", name: "紫羅蘭花仙子裙", icon: "🪻", cost: 45, style: "dress", c1: "#A855F7", c2: "#E9D5FF", ready3d: true },
+      { id: "b_o4", slot: "outfit", name: "草莓甜點圍裙裝", icon: "🍰", cost: 30, style: "apron", c1: "#FB7185", c2: "#FFFFFF", ready3d: true },
+      { id: "b_o5", slot: "outfit", name: "櫻花小和服", icon: "👘", cost: 50, style: "kimono", c1: "#FDA4AF", c2: "#E11D48", ready3d: false },
+      { id: "b_o6", slot: "outfit", name: "學院水手服", icon: "🎀", cost: 35, style: "sailor", c1: "#3B82F6", c2: "#FFFFFF", ready3d: false },
+      { id: "b_o7", slot: "outfit", name: "黃色小鴨雨衣", icon: "🐥", cost: 30, style: "hoodie", c1: "#FACC15", c2: "#FEF08A", ready3d: false },
+      { id: "b_o8", slot: "outfit", name: "芭蕾天鵝舞裙", icon: "🩰", cost: 45, style: "dress", c1: "#FFFFFF", c2: "#F9A8D4", ready3d: false },
+      { id: "b_o9", slot: "outfit", name: "小紅帽紅斗篷", icon: "🧣", cost: 40, style: "cape", c1: "#EF4444", c2: "#FDE68A", ready3d: false },
+      { id: "b_o10", slot: "outfit", name: "薄荷糖果毛衣", icon: "🧶", cost: 25, style: "hoodie", c1: "#2DD4BF", c2: "#CCFBF1", ready3d: false },
+      { id: "b_o11", slot: "outfit", name: "向日葵洋裝", icon: "🌻", cost: 35, style: "dress", c1: "#F59E0B", c2: "#FEF3C7", ready3d: false },
+      { id: "b_o12", slot: "outfit", name: "星空夢幻禮服", icon: "🌌", cost: 60, style: "dress", c1: "#4F46E5", c2: "#FDE047", ready3d: false },
+      { id: "b_x1", slot: "hand", name: "愛心魔法棒", icon: "🪄", cost: 35, style: "wand", c1: "#F472B6", c2: "#FACC15", ready3d: false },
+      { id: "b_x2", slot: "hand", name: "粉紅仙女翅膀", icon: "🧚‍♀️", cost: 50, style: "wings", c1: "#F9A8D4", c2: "#FDE047", ready3d: false },
+      { id: "b_x3", slot: "hand", name: "天使純白翅膀", icon: "🪽", cost: 55, style: "wings", c1: "#FFFFFF", c2: "#BAE6FD", ready3d: false },
+      { id: "b_x4", slot: "hand", name: "草莓冰淇淋", icon: "🍦", cost: 20, style: "icecream", c1: "#FB7185", c2: "#FDE68A", ready3d: false },
+      { id: "b_x5", slot: "hand", name: "彩虹氣球", icon: "🎈", cost: 25, style: "balloon", c1: "#EC4899", c2: "#38BDF8", ready3d: false },
+      { id: "b_x6", slot: "hand", name: "大棒棒糖", icon: "🍭", cost: 20, style: "lollipop", c1: "#F472B6", c2: "#FFFFFF", ready3d: false },
+      { id: "b_x7", slot: "hand", name: "夢幻紫蝴蝶翅", icon: "🦋", cost: 55, style: "wings", c1: "#C084FC", c2: "#F472B6", ready3d: false },
+      { id: "b_x8", slot: "hand", name: "玫瑰花束", icon: "💐", cost: 30, style: "flower", c1: "#E11D48", c2: "#22C55E", ready3d: false },
+      { id: "b_x9", slot: "hand", name: "冰雪魔法杖", icon: "❄️", cost: 45, style: "wand", c1: "#38BDF8", c2: "#E0F2FE", ready3d: false },
+      { id: "b_x10", slot: "hand", name: "甜心小提包", icon: "👜", cost: 30, style: "bag", c1: "#EC4899", c2: "#FACC15", ready3d: false }
     ];
 
-    // ================= 宸希(甜心兔) 全互動可移動家具 19 款 =================
+    // ================= 宸希(甜心兔) 全互動可移動家具 19 款 (全部 3D 化完成) =================
     const BUNNY_FURNITURE = [
-      { id: "bf1",  name: "粉紅公主床",   icon: "🛏️", cost: 45, x: 24, y: 76, w: 230, h: 172, svg: "pink_bed",  act: "sleep",  tag: "睡覺 10秒", msg: "晚安喔！蓋好草莓被被睡覺囉！", end: "睡飽飽了！精神好好喔！", fx: ["💤","✨","🌙"] },
-      { id: "bf19", name: "粉紅公主跑車", icon: "🚗", cost: 50, x: 78, y: 78, w: 205, h: 154, svg: "pink_car",  act: "drive",  tag: "開車兜風",  msg: "叭叭！開粉紅跑車出去兜風囉！", end: "兜風好好玩喔！安全停車！", fx: ["💖","💨","✨"] },
-      { id: "bf2",  name: "草莓軟沙發",   icon: "🛋️", cost: 45, x: 76, y: 64, w: 166, h: 104, svg: "pink_sofa", act: "sit",    tag: "坐沙發",    msg: "草莓沙發軟綿綿的好舒服！", end: "休息夠了，繼續玩吧！", fx: ["💖","🎵","✨"] },
-      { id: "bf11", name: "夢幻泡泡浴缸", icon: "🛁", cost: 50, x: 52, y: 78, w: 196, h: 147, svg: "bathtub",   act: "bath",   tag: "泡泡泡澡",  msg: "呼呼！好多香香的泡泡喔！", end: "洗完澡香噴噴的好乾淨！", fx: ["🫧","✨","🫧"] },
-      { id: "bf3",  name: "櫻花大盆栽",   icon: "🌸", cost: 25, x: 28, y: 62, w: 72,  h: 72,  act: "play",   tag: "賞櫻花",    msg: "幫櫻花澆澆水，花瓣飄下來了！", end: "櫻花開得好漂亮喔！", fx: ["🌸","💧","🌸"] },
-      { id: "bf4",  name: "夢幻梳妝鏡",   icon: "🪞", cost: 35, x: 58, y: 54, w: 76,  h: 82,  act: "play",   tag: "照鏡子",    msg: "魔鏡魔鏡，我今天是不是超可愛！", end: "打扮得漂漂亮亮囉！", fx: ["✨","💖","💎"] },
-      { id: "bf5",  name: "粉紅小鋼琴",   icon: "🎹", cost: 60, x: 38, y: 66, w: 86,  h: 76,  act: "music",  tag: "彈鋼琴",    msg: "噹噹噹！我彈一首好聽的歌給你聽！", end: "謝謝大家的掌聲！", fx: ["🎵","🎶","✨"] },
-      { id: "bf6",  name: "彩虹雲朵地毯", icon: "🌈", cost: 30, x: 46, y: 86, w: 110, h: 64,  act: "rock",   tag: "地毯打滾",  msg: "在彩虹雲朵上滾來滾去好開心！", end: "軟軟的地毯最棒了！", fx: ["🌈","☁️","✨"] },
-      { id: "bf7",  name: "泰迪大熊熊",   icon: "🧸", cost: 35, x: 88, y: 74, w: 80,  h: 80,  act: "play",   tag: "抱抱熊熊",  msg: "給泰迪大熊熊一個大大的擁抱！", end: "熊熊說他也好喜歡你喔！", fx: ["💕","🧸","✨"] },
-      { id: "bf8",  name: "旋轉木馬擺飾", icon: "🎠", cost: 55, x: 16, y: 86, w: 86,  h: 86,  act: "rock",   tag: "騎木馬",    msg: "哇！搭上旋轉木馬轉圈圈囉！", end: "旋轉木馬太好玩啦！", fx: ["✨","🎵","🎠"] },
-      { id: "bf9",  name: "草莓下午茶",   icon: "🍰", cost: 25, x: 54, y: 70, w: 68,  h: 68,  act: "play",   tag: "喝下午茶",  msg: "一起來享受草莓蛋糕下午茶吧！", end: "甜點吃得好滿足喔！", fx: ["🍰","☕","💖"] },
-      { id: "bf10", name: "水晶愛心吊燈", icon: "🎐", cost: 40, x: 48, y: 18, w: 72,  h: 72,  act: "glow",   tag: "點亮吊燈",  msg: "哇！水晶吊燈發出夢幻光芒了！", end: "房間變得亮晶晶的！", fx: ["✨","💎","💖"] },
-      { id: "bf12", name: "獨角獸搖搖馬", icon: "🦄", cost: 50, x: 32, y: 82, w: 84,  h: 84,  act: "rock",   tag: "騎獨角獸",  msg: "駕！騎著獨角獸搖搖馬飛起來囉！", end: "獨角獸跑得好開心！", fx: ["🦄","🌈","✨"] },
-      { id: "bf13", name: "花朵小壁鐘",   icon: "⏰", cost: 20, x: 24, y: 26, w: 62,  h: 62,  act: "music",  tag: "聽報時",    msg: "叮咚叮咚！花朵時鐘唱歌報時了！", end: "記得當個守時的小寶貝喔！", fx: ["🎵","⏰","🌸"] },
-      { id: "bf14", name: "童話故事書架", icon: "📚", cost: 30, x: 66, y: 62, w: 76,  h: 76,  act: "play",   tag: "看故事書",  msg: "翻開童話書，裡面有公主跟城堡喔！", end: "看完一本精彩的故事書了！", fx: ["📖","✨","👑"] },
-      { id: "bf15", name: "愛心抱枕堆",   icon: "🩷", cost: 20, x: 90, y: 64, w: 66,  h: 66,  act: "play",   tag: "跳抱枕堆",  msg: "撲通！跳進滿滿的愛心抱枕裡面！", end: "軟呼呼的好好玩！", fx: ["🩷","💖","✨"] },
-      { id: "bf16", name: "蝴蝶結電視",   icon: "📺", cost: 45, x: 46, y: 58, w: 80,  h: 72,  act: "play",   tag: "看卡通",    msg: "打開蝴蝶結電視看可愛卡通囉！", end: "看完一集，讓眼睛休息一下！", fx: ["📺","✨","🎀"] },
-      { id: "bf17", name: "玫瑰花瓶",     icon: "💐", cost: 25, x: 34, y: 68, w: 66,  h: 66,  act: "play",   tag: "聞花香",    msg: "深呼吸，玫瑰花聞起來好香喔！", end: "心情都變漂亮了！", fx: ["🌹","✨","💖"] },
-      { id: "bf18", name: "星星小夜燈",   icon: "🌟", cost: 30, x: 64, y: 20, w: 66,  h: 66,  act: "night",  tag: "開星空燈",  msg: "打開星星夜燈，房間變成夢幻星空了！", end: "天亮囉，又是開心的一天！", fx: ["🌟","🌙","✨"] }
+      { id: "bf1",  name: "粉紅公主床",   icon: "🛏️", cost: 45, x: 24, y: 76, w: 230, h: 172, svg: "pink_bed",  act: "sleep",  tag: "睡覺 10秒", msg: "晚安喔！蓋好草莓被被睡覺囉！", end: "睡飽飽了！精神好好喔！", fx: ["💤","✨","🌙"], ready3d: true },
+      { id: "bf19", name: "粉紅公主跑車", icon: "🚗", cost: 50, x: 78, y: 78, w: 205, h: 154, svg: "pink_car",  act: "drive",  tag: "開車兜風",  msg: "叭叭！開粉紅跑車出去兜風囉！", end: "兜風好好玩喔！安全停車！", fx: ["💖","💨","✨"], ready3d: true },
+      { id: "bf2",  name: "草莓軟沙發",   icon: "🛋️", cost: 45, x: 76, y: 64, w: 166, h: 104, svg: "pink_sofa", act: "sit",    tag: "坐沙發",    msg: "草莓沙發軟綿綿的好舒服！", end: "休息夠了，繼續玩吧！", fx: ["💖","🎵","✨"], ready3d: true },
+      { id: "bf11", name: "夢幻泡泡浴缸", icon: "🛁", cost: 50, x: 52, y: 78, w: 196, h: 147, svg: "bathtub",   act: "bath",   tag: "泡泡泡澡",  msg: "呼呼！好多香香的泡泡喔！", end: "洗完澡香噴噴的好乾淨！", fx: ["🫧","✨","🫧"], ready3d: true },
+      { id: "bf3",  name: "櫻花大盆栽",   icon: "🌸", cost: 25, x: 28, y: 62, w: 72,  h: 72,  svg: "sakura",    act: "play",   tag: "賞櫻花",    msg: "幫櫻花澆澆水，花瓣飄下來了！", end: "櫻花開得好漂亮喔！", fx: ["🌸","💧","🌸"], ready3d: true },
+      { id: "bf4",  name: "夢幻梳妝鏡",   icon: "🪞", cost: 35, x: 58, y: 54, w: 76,  h: 82,  svg: "mirror",    act: "play",   tag: "照鏡子",    msg: "魔鏡魔鏡，我今天是不是超可愛！", end: "打扮得漂漂亮亮囉！", fx: ["✨","💖","💎"], ready3d: true },
+      { id: "bf5",  name: "粉紅小鋼琴",   icon: "🎹", cost: 60, x: 38, y: 66, w: 86,  h: 76,  svg: "piano",     act: "music",  tag: "彈鋼琴",    msg: "噹噹噹！我彈一首好聽的歌給你聽！", end: "謝謝大家的掌聲！", fx: ["🎵","🎶","✨"], ready3d: true },
+      { id: "bf6",  name: "彩虹雲朵地毯", icon: "🌈", cost: 30, x: 46, y: 86, w: 110, h: 64,  svg: "cloud_rug", act: "rock",   tag: "地毯打滾",  msg: "在彩虹雲朵上滾來滾去好開心！", end: "軟軟的地毯最棒了！", fx: ["🌈","☁️","✨"], ready3d: true },
+      { id: "bf7",  name: "泰迪大熊熊",   icon: "🧸", cost: 35, x: 88, y: 74, w: 80,  h: 80,  svg: "teddy",     act: "play",   tag: "抱抱熊熊",  msg: "給泰迪大熊熊一個大大的擁抱！", end: "熊熊說他也好喜歡你喔！", fx: ["💕","🧸","✨"], ready3d: true },
+      { id: "bf8",  name: "旋轉木馬擺飾", icon: "🎠", cost: 55, x: 16, y: 86, w: 86,  h: 86,  svg: "carousel",  act: "rock",   tag: "騎木馬",    msg: "哇！搭上旋轉木馬轉圈圈囉！", end: "旋轉木馬太好玩啦！", fx: ["✨","🎵","🎠"], ready3d: true },
+      { id: "bf9",  name: "草莓下午茶",   icon: "🍰", cost: 25, x: 54, y: 70, w: 68,  h: 68,  svg: "tea_set",   act: "play",   tag: "喝下午茶",  msg: "一起來享受草莓蛋糕下午茶吧！", end: "甜點吃得好滿足喔！", fx: ["🍰","☕","💖"], ready3d: true },
+      { id: "bf10", name: "水晶愛心吊燈", icon: "🎐", cost: 40, x: 48, y: 18, w: 72,  h: 72,  svg: "lamp_pink", act: "glow",   tag: "點亮吊燈",  msg: "哇！水晶吊燈發出夢幻光芒了！", end: "房間變得亮晶晶的！", fx: ["✨","💎","💖"], ready3d: true },
+      { id: "bf12", name: "獨角獸搖搖馬", icon: "🦄", cost: 50, x: 32, y: 82, w: 84,  h: 84,  svg: "uni_horse", act: "rock",   tag: "騎獨角獸",  msg: "駕！騎著獨角獸搖搖馬飛起來囉！", end: "獨角獸跑得好開心！", fx: ["🦄","🌈","✨"], ready3d: true },
+      { id: "bf13", name: "花朵小壁鐘",   icon: "⏰", cost: 20, x: 24, y: 26, w: 62,  h: 62,  svg: "clock_flw", act: "music",  tag: "聽報時",    msg: "叮咚叮咚！花朵時鐘唱歌報時了！", end: "記得當個守時的小寶貝喔！", fx: ["🎵","⏰","🌸"], ready3d: true },
+      { id: "bf14", name: "童話故事書架", icon: "📚", cost: 30, x: 66, y: 62, w: 76,  h: 76,  svg: "bookshelf", act: "play",   tag: "看故事書",  msg: "翻開童話書，裡面有公主跟城堡喔！", end: "看完一本精彩的故事書了！", fx: ["📖","✨","👑"], ready3d: true },
+      { id: "bf15", name: "愛心抱枕堆",   icon: "🩷", cost: 20, x: 90, y: 64, w: 66,  h: 66,  svg: "pillows",   act: "play",   tag: "跳抱枕堆",  msg: "撲通！跳進滿滿的愛心抱枕裡面！", end: "軟呼呼的好好玩！", fx: ["🩷","💖","✨"], ready3d: true },
+      { id: "bf16", name: "蝴蝶結電視",   icon: "📺", cost: 45, x: 46, y: 58, w: 80,  h: 72,  svg: "tv_pink",   act: "play",   tag: "看卡通",    msg: "打開蝴蝶結電視看可愛卡通囉！", end: "看完一集，讓眼睛休息一下！", fx: ["📺","✨","🎀"], ready3d: true },
+      { id: "bf17", name: "玫瑰花瓶",     icon: "💐", cost: 25, x: 34, y: 68, w: 66,  h: 66,  svg: "roses",     act: "play",   tag: "聞花香",    msg: "深呼吸，玫瑰花聞起來好香喔！", end: "心情都變漂亮了！", fx: ["🌹","✨","💖"], ready3d: true },
+      { id: "bf18", name: "星星小夜燈",   icon: "🌟", cost: 30, x: 64, y: 20, w: 66,  h: 66,  svg: "star_lamp", act: "night",  tag: "開星空燈",  msg: "打開星星夜燈，房間變成夢幻星空了！", end: "天亮囉，又是開心的一天！", fx: ["🌟","🌙","✨"], ready3d: true }
     ];
 
-    // ================= 翔岳(元氣虎) 服飾 42 款 =================
+    // ================= 翔岳(元氣虎) 服飾 42 款 (尚未完成，先隱藏不可購買) =================
     const TIGER_CLOTHES = [
-      { id: "t_h1", slot: "hat", name: "黃金虎王皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#EF4444" },
-      { id: "t_h2", slot: "hat", name: "帥氣紅色棒球帽", icon: "🧢", cost: 20, style: "cap", c1: "#EF4444", c2: "#1E293B" },
-      { id: "t_h3", slot: "hat", name: "暴龍造型頭套", icon: "🦖", cost: 40, style: "dino", c1: "#22C55E", c2: "#FACC15" },
-      { id: "t_h4", slot: "hat", name: "太空人頭盔", icon: "👩‍🚀", cost: 50, style: "helmet", c1: "#F8FAFC", c2: "#38BDF8" },
-      { id: "t_h5", slot: "hat", name: "銀色騎士鐵盔", icon: "⚔️", cost: 45, style: "knight", c1: "#94A3B8", c2: "#EF4444" },
-      { id: "t_h6", slot: "hat", name: "海盜船長帽", icon: "🏴‍☠️", cost: 40, style: "pirate", c1: "#1E293B", c2: "#FACC15" },
-      { id: "t_h7", slot: "hat", name: "消防英雄頭盔", icon: "🚒", cost: 35, style: "cap", c1: "#DC2626", c2: "#FACC15" },
-      { id: "t_h8", slot: "hat", name: "藍色閃電棒球帽", icon: "⚡", cost: 20, style: "cap", c1: "#2563EB", c2: "#FACC15" },
-      { id: "t_h9", slot: "hat", name: "西部牛仔帽", icon: "🤠", cost: 30, style: "sunhat", c1: "#92400E", c2: "#F59E0B" },
-      { id: "t_h10", slot: "hat", name: "忍者護額頭帶", icon: "🥷", cost: 30, style: "headband", c1: "#1E293B", c2: "#CBD5E1" },
-      { id: "t_h11", slot: "hat", name: "賽車冠軍安全帽", icon: "🏎️", cost: 45, style: "helmet", c1: "#EF4444", c2: "#FACC15" },
-      { id: "t_h12", slot: "hat", name: "暗黑魔導帽", icon: "🎩", cost: 45, style: "witch", c1: "#1E3A8A", c2: "#38BDF8" },
-      { id: "t_f1", slot: "face", name: "酷炫黑超墨鏡", icon: "🕶️", cost: 25, style: "sung", c1: "#0F172A", c2: "#38BDF8" },
-      { id: "t_f2", slot: "face", name: "紅色超人眼罩", icon: "🦸", cost: 30, style: "mask", c1: "#EF4444", c2: "#FACC15" },
-      { id: "t_f3", slot: "face", name: "未來雷射護目鏡", icon: "🥽", cost: 40, style: "visor", c1: "#06B6D4", c2: "#22D3EE" },
-      { id: "t_f4", slot: "face", name: "海盜獨眼罩", icon: "🏴‍☠️", cost: 25, style: "eyepatch", c1: "#0F172A", c2: "#64748B" },
-      { id: "t_f5", slot: "face", name: "飛行員防風鏡", icon: "✈️", cost: 30, style: "roundg", c1: "#B45309", c2: "#7DD3FC" },
-      { id: "t_f6", slot: "face", name: "帥氣閃電臉貼", icon: "⚡", cost: 15, style: "blush", c1: "#FACC15", c2: "#EF4444" },
-      { id: "t_f7", slot: "face", name: "藍色英雄面罩", icon: "🔵", cost: 30, style: "mask", c1: "#2563EB", c2: "#93C5FD" },
-      { id: "t_f8", slot: "face", name: "火焰紅太陽鏡", icon: "🔥", cost: 30, style: "sung", c1: "#DC2626", c2: "#F97316" },
-      { id: "t_o1", slot: "outfit", name: "超人紅披風裝", icon: "🦸", cost: 40, style: "cape", c1: "#EF4444", c2: "#2563EB" },
-      { id: "t_o2", slot: "outfit", name: "綠色恐龍連身衣", icon: "🦖", cost: 45, style: "hoodie", c1: "#22C55E", c2: "#FEF08A" },
-      { id: "t_o3", slot: "outfit", name: "銀色騎士鎧甲", icon: "🛡️", cost: 55, style: "armor", c1: "#94A3B8", c2: "#FACC15" },
-      { id: "t_o4", slot: "outfit", name: "白色太空探險服", icon: "🚀", cost: 55, style: "armor", c1: "#F8FAFC", c2: "#3B82F6" },
-      { id: "t_o5", slot: "outfit", name: "極速賽車服", icon: "🏎️", cost: 45, style: "hoodie", c1: "#DC2626", c2: "#FFFFFF" },
-      { id: "t_o6", slot: "outfit", name: "深藍忍者服", icon: "🥷", cost: 45, style: "kimono", c1: "#1E293B", c2: "#EF4444" },
-      { id: "t_o7", slot: "outfit", name: "冠軍籃球球衣", icon: "🏀", cost: 30, style: "jersey", c1: "#EA580C", c2: "#FACC15" },
-      { id: "t_o8", slot: "outfit", name: "海盜船長大衣", icon: "⚓", cost: 45, style: "cape", c1: "#0F172A", c2: "#FACC15" },
-      { id: "t_o9", slot: "outfit", name: "消防員戰袍", icon: "🚒", cost: 40, style: "hoodie", c1: "#B91C1C", c2: "#FDE047" },
-      { id: "t_o10", slot: "outfit", name: "小紳士燕尾服", icon: "🤵", cost: 50, style: "tuxedo", c1: "#1E293B", c2: "#FFFFFF" },
-      { id: "t_o11", slot: "outfit", name: "森林探險背心", icon: "🧭", cost: 30, style: "apron", c1: "#65A30D", c2: "#FEF3C7" },
-      { id: "t_o12", slot: "outfit", name: "黃金龍紋戰甲", icon: "🐉", cost: 65, style: "armor", c1: "#D97706", c2: "#FEF08A" },
-      { id: "t_x1", slot: "hand", name: "藍色光劍", icon: "⚔️", cost: 40, style: "sword", c1: "#38BDF8", c2: "#1E293B" },
-      { id: "t_x2", slot: "hand", name: "黃金勇者寶劍", icon: "🗡️", cost: 45, style: "sword", c1: "#FACC15", c2: "#B45309" },
-      { id: "t_x3", slot: "hand", name: "星辰騎士盾牌", icon: "🛡️", cost: 40, style: "shield", c1: "#2563EB", c2: "#FACC15" },
-      { id: "t_x4", slot: "hand", name: "火箭噴射背包", icon: "🚀", cost: 55, style: "jetpack", c1: "#EF4444", c2: "#CBD5E1" },
-      { id: "t_x5", slot: "hand", name: "酷炫飛龍翅膀", icon: "🐲", cost: 60, style: "wings", c1: "#16A34A", c2: "#FACC15" },
-      { id: "t_x6", slot: "hand", name: "橘色籃球", icon: "🏀", cost: 20, style: "ball", c1: "#F97316", c2: "#1E293B" },
-      { id: "t_x7", slot: "hand", name: "世界盃足球", icon: "⚽", cost: 20, style: "ball", c1: "#FFFFFF", c2: "#0F172A" },
-      { id: "t_x8", slot: "hand", name: "火焰光劍", icon: "🔥", cost: 45, style: "sword", c1: "#EF4444", c2: "#FDE047" },
-      { id: "t_x9", slot: "hand", name: "搖滾電吉他", icon: "🎸", cost: 35, style: "guitar", c1: "#DC2626", c2: "#F8FAFC" },
-      { id: "t_x10", slot: "hand", name: "能量雷射盾", icon: "💠", cost: 50, style: "shield", c1: "#06B6D4", c2: "#E0F2FE" }
+      { id: "t_h1", slot: "hat", name: "黃金虎王皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#EF4444", ready3d: false },
+      { id: "t_h2", slot: "hat", name: "帥氣紅色棒球帽", icon: "🧢", cost: 20, style: "cap", c1: "#EF4444", c2: "#1E293B", ready3d: false },
+      { id: "t_h3", slot: "hat", name: "暴龍造型頭套", icon: "🦖", cost: 40, style: "dino", c1: "#22C55E", c2: "#FACC15", ready3d: false },
+      { id: "t_h4", slot: "hat", name: "太空人頭盔", icon: "👩‍🚀", cost: 50, style: "helmet", c1: "#F8FAFC", c2: "#38BDF8", ready3d: false },
+      { id: "t_h5", slot: "hat", name: "銀色騎士鐵盔", icon: "⚔️", cost: 45, style: "knight", c1: "#94A3B8", c2: "#EF4444", ready3d: false },
+      { id: "t_h6", slot: "hat", name: "海盜船長帽", icon: "🏴‍☠️", cost: 40, style: "pirate", c1: "#1E293B", c2: "#FACC15", ready3d: false },
+      { id: "t_h7", slot: "hat", name: "消防英雄頭盔", icon: "🚒", cost: 35, style: "cap", c1: "#DC2626", c2: "#FACC15", ready3d: false },
+      { id: "t_h8", slot: "hat", name: "藍色閃電棒球帽", icon: "⚡", cost: 20, style: "cap", c1: "#2563EB", c2: "#FACC15", ready3d: false },
+      { id: "t_h9", slot: "hat", name: "西部牛仔帽", icon: "🤠", cost: 30, style: "sunhat", c1: "#92400E", c2: "#F59E0B", ready3d: false },
+      { id: "t_h10", slot: "hat", name: "忍者護額頭帶", icon: "🥷", cost: 30, style: "headband", c1: "#1E293B", c2: "#CBD5E1", ready3d: false },
+      { id: "t_h11", slot: "hat", name: "賽車冠軍安全帽", icon: "🏎️", cost: 45, style: "helmet", c1: "#EF4444", c2: "#FACC15", ready3d: false },
+      { id: "t_h12", slot: "hat", name: "暗黑魔導帽", icon: "🎩", cost: 45, style: "witch", c1: "#1E3A8A", c2: "#38BDF8", ready3d: false },
+      { id: "t_f1", slot: "face", name: "酷炫黑超墨鏡", icon: "🕶️", cost: 25, style: "sung", c1: "#0F172A", c2: "#38BDF8", ready3d: false },
+      { id: "t_f2", slot: "face", name: "紅色超人眼罩", icon: "🦸", cost: 30, style: "mask", c1: "#EF4444", c2: "#FACC15", ready3d: false },
+      { id: "t_f3", slot: "face", name: "未來雷射護目鏡", icon: "🥽", cost: 40, style: "visor", c1: "#06B6D4", c2: "#22D3EE", ready3d: false },
+      { id: "t_f4", slot: "face", name: "海盜獨眼罩", icon: "🏴‍☠️", cost: 25, style: "eyepatch", c1: "#0F172A", c2: "#64748B", ready3d: false },
+      { id: "t_f5", slot: "face", name: "飛行員防風鏡", icon: "✈️", cost: 30, style: "roundg", c1: "#B45309", c2: "#7DD3FC", ready3d: false },
+      { id: "t_f6", slot: "face", name: "帥氣閃電臉貼", icon: "⚡", cost: 15, style: "blush", c1: "#FACC15", c2: "#EF4444", ready3d: false },
+      { id: "t_f7", slot: "face", name: "藍色英雄面罩", icon: "🔵", cost: 30, style: "mask", c1: "#2563EB", c2: "#93C5FD", ready3d: false },
+      { id: "t_f8", slot: "face", name: "火焰紅太陽鏡", icon: "🔥", cost: 30, style: "sung", c1: "#DC2626", c2: "#F97316", ready3d: false },
+      { id: "t_o1", slot: "outfit", name: "超人紅披風裝", icon: "🦸", cost: 40, style: "cape", c1: "#EF4444", c2: "#2563EB", ready3d: false },
+      { id: "t_o2", slot: "outfit", name: "綠色恐龍連身衣", icon: "🦖", cost: 45, style: "hoodie", c1: "#22C55E", c2: "#FEF08A", ready3d: false },
+      { id: "t_o3", slot: "outfit", name: "銀色騎士鎧甲", icon: "🛡️", cost: 55, style: "armor", c1: "#94A3B8", c2: "#FACC15", ready3d: false },
+      { id: "t_o4", slot: "outfit", name: "白色太空探險服", icon: "🚀", cost: 55, style: "armor", c1: "#F8FAFC", c2: "#3B82F6", ready3d: false },
+      { id: "t_o5", slot: "outfit", name: "極速賽車服", icon: "🏎️", cost: 45, style: "hoodie", c1: "#DC2626", c2: "#FFFFFF", ready3d: false },
+      { id: "t_o6", slot: "outfit", name: "深藍忍者服", icon: "🥷", cost: 45, style: "kimono", c1: "#1E293B", c2: "#EF4444", ready3d: false },
+      { id: "t_o7", slot: "outfit", name: "冠軍籃球球衣", icon: "🏀", cost: 30, style: "jersey", c1: "#EA580C", c2: "#FACC15", ready3d: false },
+      { id: "t_o8", slot: "outfit", name: "海盜船長大衣", icon: "⚓", cost: 45, style: "cape", c1: "#0F172A", c2: "#FACC15", ready3d: false },
+      { id: "t_o9", slot: "outfit", name: "消防員戰袍", icon: "🚒", cost: 40, style: "hoodie", c1: "#B91C1C", c2: "#FDE047", ready3d: false },
+      { id: "t_o10", slot: "outfit", name: "小紳士燕尾服", icon: "🤵", cost: 50, style: "tuxedo", c1: "#1E293B", c2: "#FFFFFF", ready3d: false },
+      { id: "t_o11", slot: "outfit", name: "森林探險背心", icon: "🧭", cost: 30, style: "apron", c1: "#65A30D", c2: "#FEF3C7", ready3d: false },
+      { id: "t_o12", slot: "outfit", name: "黃金龍紋戰甲", icon: "🐉", cost: 65, style: "armor", c1: "#D97706", c2: "#FEF08A", ready3d: false },
+      { id: "t_x1", slot: "hand", name: "藍色光劍", icon: "⚔️", cost: 40, style: "sword", c1: "#38BDF8", c2: "#1E293B", ready3d: false },
+      { id: "t_x2", slot: "hand", name: "黃金勇者寶劍", icon: "🗡️", cost: 45, style: "sword", c1: "#FACC15", c2: "#B45309", ready3d: false },
+      { id: "t_x3", slot: "hand", name: "星辰騎士盾牌", icon: "🛡️", cost: 40, style: "shield", c1: "#2563EB", c2: "#FACC15", ready3d: false },
+      { id: "t_x4", slot: "hand", name: "火箭噴射背包", icon: "🚀", cost: 55, style: "jetpack", c1: "#EF4444", c2: "#CBD5E1", ready3d: false },
+      { id: "t_x5", slot: "hand", name: "酷炫飛龍翅膀", icon: "🐲", cost: 60, style: "wings", c1: "#16A34A", c2: "#FACC15", ready3d: false },
+      { id: "t_x6", slot: "hand", name: "橘色籃球", icon: "🏀", cost: 20, style: "ball", c1: "#F97316", c2: "#1E293B", ready3d: false },
+      { id: "t_x7", slot: "hand", name: "世界盃足球", icon: "⚽", cost: 20, style: "ball", c1: "#FFFFFF", c2: "#0F172A", ready3d: false },
+      { id: "t_x8", slot: "hand", name: "火焰光劍", icon: "🔥", cost: 45, style: "sword", c1: "#EF4444", c2: "#FDE047", ready3d: false },
+      { id: "t_x9", slot: "hand", name: "搖滾電吉他", icon: "🎸", cost: 35, style: "guitar", c1: "#DC2626", c2: "#F8FAFC", ready3d: false },
+      { id: "t_x10", slot: "hand", name: "能量雷射盾", icon: "💠", cost: 50, style: "shield", c1: "#06B6D4", c2: "#E0F2FE", ready3d: false }
     ];
 
-    // ================= 翔岳(元氣虎) 全互動可移動家具 19 款 =================
+    // ================= 翔岳(元氣虎) 全互動可移動家具 19 款 (全部 3D 化完成) =================
     const TIGER_FURNITURE = [
-      { id: "tf1",  name: "極速賽車床",   icon: "🛏️", cost: 50, x: 24, y: 76, w: 230, h: 172, svg: "race_bed",  act: "sleep",     tag: "睡覺 10秒",   msg: "晚安！蓋好星星被被充飽電囉！", end: "充飽電力起床啦！衝啊！", fx: ["💤","⭐","🌙"] },
-      { id: "tf10", name: "消防車",       icon: "🚒", cost: 35, x: 78, y: 78, w: 215, h: 161, svg: "firetruck", act: "firetruck", tag: "噴水滅火 10秒", msg: "嗚伊嗚伊！消防英雄出動，噴水滅火！", end: "太棒了！火全部撲滅囉，英雄大成功！", fx: ["💦","🚨","💧"] },
-      { id: "tf19", name: "酷炫藍跑車",   icon: "🏎️", cost: 50, x: 50, y: 80, w: 205, h: 154, svg: "blue_car",  act: "drive",     tag: "開車飆速",    msg: "轟隆隆！坐進藍跑車極速出發！", end: "第一名衝線！安全停車！", fx: ["💨","⚡","🏁"] },
-      { id: "tf2",  name: "藍白酷沙發",   icon: "🛋️", cost: 45, x: 78, y: 64, w: 166, h: 104, svg: "blue_sofa", act: "sit",       tag: "坐沙發",      msg: "坐在帥氣大沙發上休息一下！", end: "休息好了，繼續冒險！", fx: ["⚡","🎵","✨"] },
-      { id: "tf9",  name: "探險小帳篷",   icon: "⛺", cost: 45, x: 24, y: 86, w: 170, h: 128, svg: "tent",      act: "sleep",     tag: "露營睡覺",    msg: "在秘密探險帳篷裡露營睡覺囉！", end: "早安！露營睡得好舒服！", fx: ["💤","⛺","⭐"] },
-      { id: "tf3",  name: "大暴龍公仔",   icon: "🦖", cost: 40, x: 88, y: 74, w: 86,  h: 86,  act: "play",      tag: "跟恐龍玩",    msg: "吼嗚！跟超巨大暴龍一起探險！", end: "暴龍跟你擊掌變好朋友了！", fx: ["🦖","⚡","💥"] },
-      { id: "tf4",  name: "太空火箭模型", icon: "🚀", cost: 55, x: 26, y: 58, w: 86,  h: 92,  act: "float",     tag: "火箭升空",    msg: "三二一，點火！搭火箭飛向外太空！", end: "安全降落回地球基地囉！", fx: ["🚀","🔥","🌟"] },
-      { id: "tf5",  name: "電玩大電視",   icon: "🎮", cost: 50, x: 46, y: 58, w: 84,  h: 76,  act: "play",      tag: "打電動",      msg: "開打啦！連招過關破紀錄囉！", end: "破關成功！記得休息保護眼睛喔！", fx: ["🎮","⚡","🏆"] },
-      { id: "tf6",  name: "室內籃球架",   icon: "🏀", cost: 40, x: 64, y: 54, w: 82,  h: 82,  act: "play",      tag: "灌籃投球",    msg: "起跳！超帥氣大灌籃進球啦！", end: "百發百中，神射手就是你！", fx: ["🏀","🔥","✨"] },
-      { id: "tf7",  name: "星球宇宙地毯", icon: "🪐", cost: 35, x: 48, y: 88, w: 110, h: 64,  act: "float",     tag: "太空漫步",    msg: "哇！在宇宙地毯上無重力飄起來了！", end: "太空漫步超酷的！", fx: ["🪐","🌟","✨"] },
-      { id: "tf8",  name: "變形機器人",   icon: "🤖", cost: 45, x: 86, y: 84, w: 84,  h: 84,  act: "play",      tag: "機器人合體",  msg: "嗶嗶波波！變形機器人啟動出擊！", end: "任務完成，機器人敬禮！", fx: ["🤖","⚡","✨"] },
-      { id: "tf11", name: "冠軍獎盃櫃",   icon: "🏆", cost: 50, x: 35, y: 58, w: 74,  h: 74,  act: "play",      tag: "領冠軍獎盃",  msg: "高舉黃金冠軍獎盃，我是第一名！", end: "歡呼聲掌聲不斷！", fx: ["🏆","✨","🎉"] },
-      { id: "tf12", name: "地球儀書桌",   icon: "🌍", cost: 30, x: 56, y: 66, w: 74,  h: 74,  act: "play",      tag: "轉地球儀",    msg: "轉一轉地球儀，今天要去哪裡探險呢？", end: "環遊世界大冒險真有趣！", fx: ["🌍","✈️","✨"] },
-      { id: "tf13", name: "仙人掌盆栽",   icon: "🌵", cost: 20, x: 90, y: 62, w: 66,  h: 66,  act: "play",      tag: "幫植物澆水",  msg: "幫小仙人掌澆澆水，開出可愛小花了！", end: "仙人掌長得更高更壯了！", fx: ["💧","🌸","✨"] },
-      { id: "tf14", name: "搖滾爵士鼓",   icon: "🥁", cost: 45, x: 62, y: 74, w: 82,  h: 76,  act: "music",     tag: "打爵士鼓",    msg: "咚咚鏘！搖滾小鼓手開始表演啦！", end: "這段鼓聲節奏太帥了！", fx: ["🥁","🎵","🎶"] },
-      { id: "tf15", name: "飛碟太空吊燈", icon: "🛸", cost: 45, x: 48, y: 18, w: 78,  h: 68,  act: "ufo",       tag: "飛碟光束",    msg: "嗡嗡嗡！飛碟放出神秘光束把我吸起來了！", end: "外星人跟我揮手說掰掰囉！", fx: ["🛸","✨","💚"] },
-      { id: "tf16", name: "恐龍蛋化石",   icon: "🥚", cost: 25, x: 36, y: 72, w: 68,  h: 68,  act: "rock",      tag: "孵恐龍蛋",    msg: "喀嚓喀嚓！恐龍蛋在搖晃，小恐龍探頭了！", end: "小恐龍跟你說哈囉喔！", fx: ["🥚","🦖","✨"] },
-      { id: "tf17", name: "交通紅綠燈",   icon: "🚦", cost: 25, x: 24, y: 24, w: 64,  h: 68,  act: "play",      tag: "紅綠燈遊戲",  msg: "紅燈停，綠燈行！我是交通指揮小隊長！", end: "大家都好遵守交通規則喔！", fx: ["🔴","🟡","🟢"] },
-      { id: "tf18", name: "極限滑板架",   icon: "🛹", cost: 30, x: 66, y: 22, w: 74,  h: 64,  act: "rock",      tag: "玩滑板",      msg: "咻！踩上極限滑板表演空中特技！", end: "完美落地！太帥了吧！", fx: ["🛹","💨","⚡"] }
+      { id: "tf1",  name: "極速賽車床",   icon: "🛏️", cost: 50, x: 24, y: 76, w: 230, h: 172, svg: "race_bed",  act: "sleep",     tag: "睡覺 10秒",   msg: "晚安！蓋好星星被被充飽電囉！", end: "充飽電力起床啦！衝啊！", fx: ["💤","⭐","🌙"], ready3d: true },
+      { id: "tf10", name: "消防車",       icon: "🚒", cost: 35, x: 78, y: 78, w: 215, h: 161, svg: "firetruck", act: "firetruck", tag: "噴水滅火 10秒", msg: "嗚伊嗚伊！消防英雄出動，噴水滅火！", end: "太棒了！火全部撲滅囉，英雄大成功！", fx: ["💦","🚨","💧"], ready3d: true },
+      { id: "tf19", name: "酷炫藍跑車",   icon: "🏎️", cost: 50, x: 50, y: 80, w: 205, h: 154, svg: "blue_car",  act: "drive",     tag: "開車飆速",    msg: "轟隆隆！坐進藍跑車極速出發！", end: "第一名衝線！安全停車！", fx: ["💨","⚡","🏁"], ready3d: true },
+      { id: "tf2",  name: "藍白酷沙發",   icon: "🛋️", cost: 45, x: 78, y: 64, w: 166, h: 104, svg: "blue_sofa", act: "sit",       tag: "坐沙發",      msg: "坐在帥氣大沙發上休息一下！", end: "休息好了，繼續冒險！", fx: ["⚡","🎵","✨"], ready3d: true },
+      { id: "tf9",  name: "探險小帳篷",   icon: "⛺", cost: 45, x: 24, y: 86, w: 170, h: 128, svg: "tent",      act: "sleep",     tag: "露營睡覺",    msg: "在秘密探險帳篷裡露營睡覺囉！", end: "早安！露營睡得好舒服！", fx: ["💤","⛺","⭐"], ready3d: true },
+      { id: "tf3",  name: "大暴龍公仔",   icon: "🦖", cost: 40, x: 88, y: 74, w: 86,  h: 86,  svg: "dino_toy",  act: "play",      tag: "跟恐龍玩",    msg: "吼嗚！跟超巨大暴龍一起探險！", end: "暴龍跟你擊掌變好朋友了！", fx: ["🦖","⚡","💥"], ready3d: true },
+      { id: "tf4",  name: "太空火箭模型", icon: "🚀", cost: 55, x: 26, y: 58, w: 86,  h: 92,  svg: "rocket",    act: "float",     tag: "火箭升空",    msg: "三二一，點火！搭火箭飛向外太空！", end: "安全降落回地球基地囉！", fx: ["🚀","🔥","🌟"], ready3d: true },
+      { id: "tf5",  name: "電玩大電視",   icon: "🎮", cost: 50, x: 46, y: 58, w: 84,  h: 76,  svg: "tv_game",   act: "play",      tag: "打電動",      msg: "開打啦！連招過關破紀錄囉！", end: "破關成功！記得休息保護眼睛喔！", fx: ["🎮","⚡","🏆"], ready3d: true },
+      { id: "tf6",  name: "室內籃球架",   icon: "🏀", cost: 40, x: 64, y: 54, w: 82,  h: 82,  svg: "hoop",      act: "play",      tag: "灌籃投球",    msg: "起跳！超帥氣大灌籃進球啦！", end: "百發百中，神射手就是你！", fx: ["🏀","🔥","✨"], ready3d: true },
+      { id: "tf7",  name: "星球宇宙地毯", icon: "🪐", cost: 35, x: 48, y: 88, w: 110, h: 64,  svg: "space_rug", act: "float",     tag: "太空漫步",    msg: "哇！在宇宙地毯上無重力飄起來了！", end: "太空漫步超酷的！", fx: ["🪐","🌟","✨"], ready3d: true },
+      { id: "tf8",  name: "變形機器人",   icon: "🤖", cost: 45, x: 86, y: 84, w: 84,  h: 84,  svg: "mecha",     act: "play",      tag: "機器人合體",  msg: "嗶嗶波波！變形機器人啟動出擊！", end: "任務完成，機器人敬禮！", fx: ["🤖","⚡","✨"], ready3d: true },
+      { id: "tf11", name: "冠軍獎盃櫃",   icon: "🏆", cost: 50, x: 35, y: 58, w: 74,  h: 74,  svg: "trophy",    act: "play",      tag: "領冠軍獎盃",  msg: "高舉黃金冠軍獎盃，我是第一名！", end: "歡呼聲掌聲不斷！", fx: ["🏆","✨","🎉"], ready3d: true },
+      { id: "tf12", name: "地球儀書桌",   icon: "🌍", cost: 30, x: 56, y: 66, w: 74,  h: 74,  svg: "globe_desk",act: "play",      tag: "轉地球儀",    msg: "轉一轉地球儀，今天要去哪裡探險呢？", end: "環遊世界大冒險真有趣！", fx: ["🌍","✈️","✨"], ready3d: true },
+      { id: "tf13", name: "仙人掌盆栽",   icon: "🌵", cost: 20, x: 90, y: 62, w: 66,  h: 66,  svg: "cactus",    act: "play",      tag: "幫植物澆水",  msg: "幫小仙人掌澆澆水，開出可愛小花了！", end: "仙人掌長得更高更壯了！", fx: ["💧","🌸","✨"], ready3d: true },
+      { id: "tf14", name: "搖滾爵士鼓",   icon: "🥁", cost: 45, x: 62, y: 74, w: 82,  h: 76,  svg: "drums",     act: "music",     tag: "打爵士鼓",    msg: "咚咚鏘！搖滾小鼓手開始表演啦！", end: "這段鼓聲節奏太帥了！", fx: ["🥁","🎵","🎶"], ready3d: true },
+      { id: "tf15", name: "飛碟太空吊燈", icon: "🛸", cost: 45, x: 48, y: 18, w: 78,  h: 68,  svg: "ufo_lamp",  act: "ufo",       tag: "飛碟光束",    msg: "嗡嗡嗡！飛碟放出神秘光束把我吸起來了！", end: "外星人跟我揮手說掰掰囉！", fx: ["🛸","✨","💚"], ready3d: true },
+      { id: "tf16", name: "恐龍蛋化石",   icon: "🥚", cost: 25, x: 36, y: 72, w: 68,  h: 68,  svg: "dino_egg",  act: "rock",      tag: "孵恐龍蛋",    msg: "喀嚓喀嚓！恐龍蛋在搖晃，小恐龍探頭了！", end: "小恐龍跟你說哈囉喔！", fx: ["🥚","🦖","✨"], ready3d: true },
+      { id: "tf17", name: "交通紅綠燈",   icon: "🚦", cost: 25, x: 24, y: 24, w: 64,  h: 68,  svg: "traffic",   act: "play",      tag: "紅綠燈遊戲",  msg: "紅燈停，綠燈行！我是交通指揮小隊長！", end: "大家都好遵守交通規則喔！", fx: ["🔴","🟡","🟢"], ready3d: true },
+      { id: "tf18", name: "極限滑板架",   icon: "🛹", cost: 30, x: 66, y: 22, w: 74,  h: 64,  svg: "skateboard",act: "rock",      tag: "玩滑板",      msg: "咻！踩上極限滑板表演空中特技！", end: "完美落地！太帥了吧！", fx: ["🛹","💨","⚡"], ready3d: true }
     ];
 
-    const getClothesCatalog = (kidId) => kidId === "sister" ? BUNNY_CLOTHES : TIGER_CLOTHES;
-    const getFurnitureCatalog = (kidId) => kidId === "sister" ? BUNNY_FURNITURE : TIGER_FURNITURE;
+    const getClothesCatalog = (kidId) => (kidId === "sister" ? BUNNY_CLOTHES : TIGER_CLOTHES).filter(c => c.ready3d !== false);
+    const getFurnitureCatalog = (kidId) => (kidId === "sister" ? BUNNY_FURNITURE : TIGER_FURNITURE).filter(f => f.ready3d !== false);
 
     function getFurniturePos(kid, f) {
       const saved = kid.furniturePositions && kid.furniturePositions[f.id];
@@ -698,8 +731,8 @@
       pin: "1234",
       discordWebhook: "",
       kids: {
-        sister: { name: "宸希", petName: "甜心兔", petType: "bunny", coins: 80, level: 1, exp: 0, hunger: 85, houseLevel: 1, hasPoop: true, lastPoopDate: getTodayStr(), poopPos: { x: 28, y: 82 }, ownedClothes: [], equipped: { hat: null, face: null, outfit: null, hand: null }, ownedFurniture: [], placedFurniture: [], furniturePositions: {} },
-        brother: { name: "翔岳", petName: "元氣虎", petType: "tiger", coins: 80, level: 1, exp: 0, hunger: 80, houseLevel: 1, hasPoop: true, lastPoopDate: getTodayStr(), poopPos: { x: 72, y: 82 }, ownedClothes: [], equipped: { hat: null, face: null, outfit: null, hand: null }, ownedFurniture: [], placedFurniture: [], furniturePositions: {} }
+        sister: { name: "宸希", petName: "甜心兔", petType: "bunny", coins: 80, level: 1, exp: 0, hunger: 85, lastHungerUpdate: Date.now(), houseLevel: 1, hasPoop: true, lastPoopDate: getTodayStr(), poopPos: { x: 28, y: 82 }, ownedClothes: [], equipped: { hat: null, face: null, outfit: null, hand: null }, ownedFurniture: [], placedFurniture: [], furniturePositions: {} },
+        brother: { name: "翔岳", petName: "元氣虎", petType: "tiger", coins: 80, level: 1, exp: 0, hunger: 80, lastHungerUpdate: Date.now(), houseLevel: 1, hasPoop: true, lastPoopDate: getTodayStr(), poopPos: { x: 72, y: 82 }, ownedClothes: [], equipped: { hat: null, face: null, outfit: null, hand: null }, ownedFurniture: [], placedFurniture: [], furniturePositions: {} }
       },
       tasks: [
         { id: "t1", icon: "🧸", title: "把玩具收好", coins: 15, target: "both", status: { sister: "todo", brother: "todo" } },
@@ -739,6 +772,7 @@
     function normalizeStateAndCheckDailyPoop() {
       let needSync = false;
       const today = getTodayStr();
+      const now = Date.now();
       state.kids.sister.name = "宸希";
       state.kids.sister.petType = "bunny";
       state.kids.brother.name = "翔岳";
@@ -754,6 +788,29 @@
         if (!kid.placedFurniture) kid.placedFurniture = [];
         if (!kid.furniturePositions) kid.furniturePositions = {};
         if (!kid.poopPos) kid.poopPos = randomPoopPos();
+
+        // 清除已隱藏/尚未開放的服飾穿戴狀態，避免誤套疊
+        const validIds = new Set(getClothesCatalog(k).map(c => c.id));
+        ["hat", "face", "outfit", "hand"].forEach(slot => {
+          if (kid.equipped[slot] && !validIds.has(kid.equipped[slot])) {
+            kid.equipped[slot] = null;
+            needSync = true;
+          }
+        });
+
+        // 自動隨時間扣飽食度（每 8 小時扣 35%，保留餘數時間）
+        if (typeof kid.lastHungerUpdate !== "number") {
+          kid.lastHungerUpdate = now;
+          needSync = true;
+        } else if (kid.hunger > 0 && now > kid.lastHungerUpdate) {
+          const elapsed = now - kid.lastHungerUpdate;
+          const drop = Math.floor(elapsed * HUNGER_DECAY_PER_MS);
+          if (drop >= 1) {
+            kid.hunger = Math.max(0, (Number(kid.hunger) || 0) - drop);
+            kid.lastHungerUpdate = kid.hunger === 0 ? now : kid.lastHungerUpdate + Math.round(drop / HUNGER_DECAY_PER_MS);
+            needSync = true;
+          }
+        }
 
         if (kid.lastPoopDate !== today) {
           kid.lastPoopDate = today;
@@ -899,7 +956,7 @@
         </div>`;
     }
 
-    // 互動進行中蓋在寵物前面的「夾心前景層 + 特效」（z-30：3D 草莓棉被 / 藍星棉被）
+    // 互動進行中蓋在寵物前面的「夾心前景層 + 特效」（z-30：3D 草莓棉被 / 藍星棉被 / 消防水柱）
     function getInteractionForegroundHTML(f, secondsLeft, pos) {
       const fx = f.fx || ["✨", "💖", "🎵"];
       const floatIcons = `
@@ -924,7 +981,7 @@
         </div>`;
       }
 
-      // 2. 消防車：噴水滅火 10 秒特效與水柱
+      // 2. 消防車：對齊 3D 消防車頂左方藍紅警燈與右上方銀色水砲，往左前方噴水滅火 10 秒（靠左側時自動翻轉往右噴）
       if (f.svg === "firetruck") {
         const isExtinguished = secondsLeft <= 2;
         const shootRight = pos && pos.x < 35;
@@ -932,10 +989,10 @@
         return `<div class="relative w-full h-full">
           ${floatIcons}
           <svg viewBox="0 0 196 120" class="w-full h-full overflow-visible" style="${shootRight ? "transform: scaleX(-1);" : ""}">
-            <rect x="134" y="18" width="18" height="12" rx="4" class="siren-blink" stroke="#1E293B" stroke-width="2"/>
-            <path d="M88,20 Q16,2 -52,80" fill="none" stroke="#38BDF8" stroke-width="11" stroke-linecap="round" opacity="0.55"/>
-            <path d="M88,20 Q16,2 -52,80" fill="none" stroke="#E0F2FE" stroke-width="5" stroke-linecap="round" class="water-stream"/>
-            <path d="M88,20 Q10,16 -46,86" fill="none" stroke="#0EA5E9" stroke-width="4" stroke-linecap="round" class="water-stream"/>
+            <ellipse cx="75" cy="24" rx="10" ry="6" class="siren-blink" opacity="0.9"/>
+            <path d="M138,24 Q42,-16 -52,82" fill="none" stroke="#38BDF8" stroke-width="11" stroke-linecap="round" opacity="0.55"/>
+            <path d="M138,24 Q42,-16 -52,82" fill="none" stroke="#E0F2FE" stroke-width="5" stroke-linecap="round" class="water-stream"/>
+            <path d="M138,24 Q34,-2 -46,88" fill="none" stroke="#0EA5E9" stroke-width="4" stroke-linecap="round" class="water-stream"/>
           </svg>
           <div class="absolute ${fireSideCls} bottom-1 flex flex-col items-center">
             ${isExtinguished
@@ -945,17 +1002,9 @@
         </div>`;
       }
 
-      // 3. 泡泡浴缸前景泡泡
+      // 3. 泡泡浴缸：保留立體 3D 泡泡，不再疊加 2D 白圓圈
       if (f.svg === "bathtub") {
-        return `<div class="relative w-full h-full">
-          ${floatIcons}
-          <svg viewBox="0 0 180 112" class="w-full h-full overflow-visible">
-            <circle cx="46" cy="54" r="13" fill="#FFFFFF" opacity="0.9"/>
-            <circle cx="72" cy="52" r="15" fill="#FFFFFF" opacity="0.92"/>
-            <circle cx="114" cy="52" r="15" fill="#FFFFFF" opacity="0.92"/>
-            <circle cx="136" cy="54" r="13" fill="#FFFFFF" opacity="0.9"/>
-          </svg>
-        </div>`;
+        return `<div class="relative w-full h-full">${floatIcons}</div>`;
       }
 
       // 4. 帳篷前景門簾與營火
@@ -984,38 +1033,60 @@
     function getInteractionPetLayout(f, pos, roomScale) {
       const s = roomScale || 0.8;
       if (f.svg === "pink_bed" || f.svg === "race_bed") {
-        // flipX 維持 1，把 scaleX(-1) 放最後，避免父層翻轉把位移與旋轉方向反過來
         return {
           pose: "pet-sleeping",
           flipX: 1,
           transform: `translate(${(16 * s).toFixed(1)}px, ${(-18 * s).toFixed(1)}px) rotate(-26deg) scaleX(-1) scale(0.75)`,
+          clipPath: "",
           sleeping: true,
           inFurniture: true
         };
       }
       if (f.svg === "tent") {
-        return { pose: "pet-sleeping", flipX: 1, transform: `translate(0px, ${(12 * s).toFixed(1)}px) scale(0.76)`, sleeping: true, inFurniture: true };
+        return { pose: "pet-sleeping", flipX: 1, transform: `translate(0px, ${(12 * s).toFixed(1)}px) scale(0.76)`, clipPath: "", sleeping: true, inFurniture: true };
       }
       if (f.svg === "firetruck") {
-        const dir = pos && pos.x < 35 ? -1 : 1;
-        return { pose: "pet-playing", flipX: 1, transform: `translate(${(42 * dir * s).toFixed(1)}px, ${(-6 * s).toFixed(1)}px) scale(0.62)`, sleeping: false, inFurniture: true };
+        const flipped = pos && pos.x < 35;
+        const dir = flipped ? 1 : -1;
+        return {
+          pose: "pet-playing",
+          flipX: 1,
+          transform: `translate(${(26 * dir * s).toFixed(1)}px, ${(-12 * s).toFixed(1)}px) scale(0.56)`,
+          clipPath: "inset(0 0 38% 0)",
+          sleeping: false,
+          inFurniture: true
+        };
       }
       if (f.svg === "pink_car" || f.svg === "blue_car") {
-        return { pose: "pet-playing", flipX: 1, transform: `translate(${(-6 * s).toFixed(1)}px, ${(-14 * s).toFixed(1)}px) scale(0.72)`, sleeping: false, inFurniture: true };
+        return {
+          pose: "pet-playing",
+          flipX: 1,
+          transform: `translate(${(12 * s).toFixed(1)}px, ${(-22 * s).toFixed(1)}px) scale(0.68)`,
+          clipPath: "inset(0 0 35% 0)",
+          sleeping: false,
+          inFurniture: true
+        };
       }
       if (f.svg === "bathtub") {
-        return { pose: "pet-playing", flipX: 1, transform: `translate(0px, ${(-12 * s).toFixed(1)}px) scale(0.76)`, sleeping: false, inFurniture: true };
+        return {
+          pose: "pet-playing",
+          flipX: 1,
+          transform: `translate(0px, ${(-20 * s).toFixed(1)}px) scale(0.74)`,
+          clipPath: "inset(0 0 38% 0)",
+          sleeping: false,
+          inFurniture: true
+        };
       }
       if (f.svg === "pink_sofa" || f.svg === "blue_sofa") {
-        return { pose: "pet-idle", flipX: 1, transform: `translate(0px, ${(-10 * s).toFixed(1)}px) scale(0.84)`, sleeping: false, inFurniture: true };
+        return { pose: "pet-idle", flipX: 1, transform: `translate(0px, ${(-10 * s).toFixed(1)}px) scale(0.84)`, clipPath: "", sleeping: false, inFurniture: true };
       }
       if (f.act === "rock") {
-        return { pose: "pet-rocking", flipX: 1, transform: `translate(0px, ${(-8 * s).toFixed(1)}px) scale(0.88)`, sleeping: false, inFurniture: false };
+        return { pose: "pet-rocking", flipX: 1, transform: `translate(0px, ${(-8 * s).toFixed(1)}px) scale(0.88)`, clipPath: "", sleeping: false, inFurniture: false };
       }
       if (f.act === "float" || f.act === "ufo") {
-        return { pose: "pet-floating", flipX: 1, transform: f.act === "ufo" ? `translate(0px, ${(60 * s).toFixed(1)}px) scale(0.84)` : `translate(0px, ${(-12 * s).toFixed(1)}px) scale(0.86)`, sleeping: false, inFurniture: false };
+        return { pose: "pet-floating", flipX: 1, transform: f.act === "ufo" ? `translate(0px, ${(60 * s).toFixed(1)}px) scale(0.84)` : `translate(0px, ${(-12 * s).toFixed(1)}px) scale(0.86)`, clipPath: "", sleeping: false, inFurniture: false };
       }
-      return { pose: "pet-playing", flipX: 1, transform: `translate(0px, ${(6 * s).toFixed(1)}px) scale(0.92)`, sleeping: false, inFurniture: false };
+      return { pose: "pet-playing", flipX: 1, transform: `translate(0px, ${(6 * s).toFixed(1)}px) scale(0.92)`, clipPath: "", sleeping: false, inFurniture: false };
     }
 
     function renderActiveInteractionOverlay() {
@@ -1073,6 +1144,7 @@
       mover.style.left = `${petX}%`;
       mover.style.top = `${petY}%`;
       poseWrap.style.transform = layout.transform;
+      avatar.style.clipPath = layout.clipPath || "";
 
       avatar.classList.remove("pet-idle", "pet-walking", "pet-sleeping", "pet-playing", "pet-rocking", "pet-floating");
       avatar.classList.add(layout.pose);
@@ -1121,6 +1193,7 @@
 
       flipper.style.transform = "scaleX(1)";
       poseWrap.style.transform = "";
+      avatar.style.clipPath = "";
       avatar.classList.remove("pet-sleeping", "pet-playing", "pet-rocking", "pet-floating", "pet-walking");
       avatar.classList.add("pet-idle");
       avatar.innerHTML = getPetSVG(currentKid, { sleeping: false, inFurniture: false });
@@ -1389,7 +1462,33 @@
       movePetTo(xPct, yPct);
     };
 
-    // ================= 配件向量與 3D 角色渲染 =================
+    // ================= 3D 服飾套疊與向量備援渲染 =================
+    const CLOTHES_3D_LAYOUT = {
+      hat:    { left: "50%", top: "21%", width: "54%", height: "34%" },
+      face:   { left: "50%", top: "43%", width: "50%", height: "24%" },
+      outfit: { left: "50%", top: "73%", width: "66%", height: "42%" },
+      hand:   { left: "50%", top: "62%", width: "78%", height: "54%" }
+    };
+
+    function render3DClothesOverlayHTML(hatItem, faceItem, outfitItem, handItem) {
+      const slots = [
+        { slot: "outfit", item: outfitItem },
+        { slot: "face",   item: faceItem },
+        { slot: "hat",    item: hatItem },
+        { slot: "hand",   item: handItem }
+      ].filter(x => x.item && x.item.ready3d);
+
+      if (slots.length === 0) return "";
+      return slots.map(({ slot, item }) => {
+        const lay = CLOTHES_3D_LAYOUT[slot];
+        return `
+          <img src="./clothes/${item.id}.webp" alt="${item.name}" draggable="false"
+               class="absolute -translate-x-1/2 -translate-y-1/2 object-contain pointer-events-none select-none drop-shadow-sm"
+               style="left:${lay.left}; top:${lay.top}; width:${lay.width}; height:${lay.height};"
+               onerror="this.remove();" />`;
+      }).join("");
+    }
+
     function renderAccessorySVG(item, layer) {
       if (!item) return "";
       const { style, c1, c2 } = item;
@@ -1516,23 +1615,22 @@
       const imgScale = inFurniture ? 1 : evo.scale;
       const imgOrigin = inFurniture ? "center center" : "center bottom";
 
-      const accOverlay = isSleeping ? "" : `
+      const clothes3DOverlay = isSleeping ? "" : render3DClothesOverlayHTML(hatItem, faceItem, outfitItem, handItem);
+      const fallbackSvgOverlay = isSleeping ? "" : `
         <svg viewBox="0 0 140 155" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" style="transform: scale(${imgScale}); transform-origin: ${imgOrigin};">
-          ${renderAccessorySVG(outfitItem, "outfit")}
-          ${renderAccessorySVG(faceItem, "face")}
-          ${renderAccessorySVG(hatItem, "hat")}
-          ${renderAccessorySVG(handItem, "hand")}
+          ${[outfitItem, faceItem, hatItem, handItem].filter(x => x && !x.ready3d).map(x => renderAccessorySVG(x, x.slot)).join("")}
         </svg>`;
 
       return `
         <div class="relative w-full h-full flex items-center justify-center">
-          <div class="pet-rig w-full h-full flex items-center justify-center">
+          <div class="pet-rig relative w-full h-full flex items-center justify-center">
             <img src="${imgSrc}" alt="${evo.title}" draggable="false"
                  class="w-full h-full object-contain drop-shadow-md pointer-events-none select-none transition-transform duration-500"
                  style="transform: scale(${imgScale}); transform-origin: ${imgOrigin};"
                  onerror="this.parentElement.parentElement.innerHTML = decodeURIComponent('${encodeURIComponent(fallbackHtml)}');" />
+            ${inFurniture ? "" : clothes3DOverlay}
           </div>
-          ${inFurniture ? "" : accOverlay}
+          ${inFurniture ? "" : fallbackSvgOverlay}
         </div>`;
     }
 
@@ -1712,7 +1810,11 @@
           </div>`;
       });
 
-      document.getElementById("wardrobe-title").textContent = currentKid === "sister" ? "🐰 宸希的專屬衣櫃 (42款)" : "🐯 翔岳的專屬衣櫃 (42款)";
+      const allClothesForKid = currentKid === "sister" ? BUNNY_CLOTHES : TIGER_CLOTHES;
+      const readyClothesCount = allClothesForKid.filter(c => c.ready3d !== false).length;
+      document.getElementById("wardrobe-title").textContent = currentKid === "sister"
+        ? `🐰 宸希的專屬衣櫃 (${readyClothesCount}款)`
+        : `🐯 翔岳的專屬衣櫃 (${readyClothesCount}款)`;
       document.getElementById("wmode-closet").className = wardrobeMode === "closet" ? "py-2 rounded-xl font-black text-sm border-2 bg-emerald-500 border-emerald-600 text-white" : "py-2 rounded-xl font-black text-sm border-2 bg-white border-slate-200 text-slate-500";
       document.getElementById("wmode-buy").className = wardrobeMode === "buy" ? "py-2 rounded-xl font-black text-sm border-2 bg-amber-400 border-amber-500 text-amber-950" : "py-2 rounded-xl font-black text-sm border-2 bg-white border-slate-200 text-slate-500";
       ["hat", "face", "outfit", "hand"].forEach(s => {
@@ -1723,7 +1825,7 @@
       const displayClothes = wardrobeMode === "closet" ? cCat.filter(c => kid.ownedClothes.includes(c.id)) : cCat;
       const cGrid = document.getElementById("kid-clothes-grid");
       if (displayClothes.length === 0) {
-        cGrid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-8 text-center text-slate-400 font-bold">衣櫃這個分類還沒有衣服喔！點上方「🛍️ 買新衣服」逛逛吧！</div>`;
+        cGrid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-8 text-center text-slate-400 font-bold">${currentKid === "brother" ? "翔岳的新衣櫃正在趕工製作中，敬請期待！" : "這個分類目前沒有可穿或可買的衣服喔！"}</div>`;
       } else {
         cGrid.innerHTML = displayClothes.map(c => {
           const owned = kid.ownedClothes.includes(c.id);
@@ -1731,9 +1833,12 @@
           const btn = owned
             ? `<button onclick="event.stopPropagation(); toggleClothes('${c.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${worn ? "bg-rose-100 text-rose-600" : "bg-emerald-500 text-white"}">${worn ? "脫下來" : "穿上去 ✨"}</button>`
             : `<button onclick="event.stopPropagation(); buyClothes('${c.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${kid.coins >= c.cost ? "bg-amber-400 text-amber-950" : "bg-slate-100 text-slate-400"}">${c.cost} 🪙 購買</button>`;
+          const thumbHtml = c.ready3d
+            ? `<img src="./clothes/${c.id}.webp" alt="${c.name}" draggable="false" class="w-16 h-16 object-contain my-1 pointer-events-none select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden text-4xl my-1">${c.icon}</div>`
+            : `<div class="text-4xl my-1">${c.icon}</div>`;
           return `
             <div onclick="speak('${c.name}，${owned ? "已經有了，點按鈕就可以試穿" : c.cost + "個金幣"}')" class="bg-white rounded-2xl p-3 shadow-sm border-2 ${worn ? "border-emerald-400 bg-emerald-50/30" : "border-slate-100"} flex flex-col items-center text-center cursor-pointer">
-              <div class="text-4xl my-1">${c.icon}</div>
+              ${thumbHtml}
               <div class="font-black text-xs sm:text-sm text-slate-700">${c.name}</div>
               ${btn}
             </div>`;
@@ -1741,16 +1846,20 @@
       }
 
       const fCat = getFurnitureCatalog(currentKid);
-      document.getElementById("furniture-title").textContent = currentKid === "sister" ? "🐰 宸希互動家具店 (19款)" : "🐯 翔岳互動家具店 (19款)";
+      document.getElementById("furniture-title").textContent = currentKid === "sister" ? `🐰 宸希互動家具店 (${fCat.length}款)` : `🐯 翔岳互動家具店 (${fCat.length}款)`;
       document.getElementById("kid-furniture-grid").innerHTML = fCat.map(f => {
         const owned = kid.ownedFurniture.includes(f.id);
         const placed = kid.placedFurniture.includes(f.id);
         const btn = owned
           ? `<button onclick="event.stopPropagation(); toggleFurniture('${f.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${placed ? "bg-slate-200 text-slate-600" : "bg-sky-500 text-white"}">${placed ? "收起來" : "擺進房間 🏠"}</button>`
           : `<button onclick="event.stopPropagation(); buyFurniture('${f.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${kid.coins >= f.cost ? "bg-amber-400 text-amber-950" : "bg-slate-100 text-slate-400"}">${f.cost} 🪙 購買</button>`;
+        const fImg = FURNITURE_3D_IMAGES[f.svg];
+        const thumbHtml = fImg
+          ? `<img src="${fImg}" alt="${f.name}" draggable="false" class="w-16 h-16 object-contain my-1 pointer-events-none select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden text-4xl my-1">${f.icon}</div>`
+          : `<div class="text-4xl my-1">${f.icon}</div>`;
         return `
           <div onclick="speak('${f.name}，把寵物拖上去可以${f.tag}，也能拖動家具擺位置喔')" class="bg-white rounded-2xl p-3 shadow-sm border-2 ${placed ? "border-sky-400 bg-sky-50/30" : "border-slate-100"} flex flex-col items-center text-center cursor-pointer">
-            <div class="text-4xl my-1">${f.icon}</div>
+            ${thumbHtml}
             <div class="font-black text-xs sm:text-sm text-slate-700">${f.name}</div>
             <span class="bg-indigo-50 text-indigo-600 font-bold text-[11px] px-2 py-0.5 rounded-full mt-1">✨ ${f.tag}</span>
             ${btn}
@@ -1864,6 +1973,7 @@
       const oldStage = getEvolutionInfo(kid.petType, kid.level).stage;
       kid.coins -= food.cost;
       kid.hunger = Math.min(100, kid.hunger + food.hunger);
+      kid.lastHungerUpdate = Date.now();
       kid.exp += food.exp;
 
       let leveledUp = false;
@@ -1960,7 +2070,8 @@
     window.buyClothes = async (cid) => {
       const kid = state.kids[currentKid];
       const item = getClothesCatalog(currentKid).find(c => c.id === cid);
-      if (!item || kid.coins < item.cost) return speak("金幣還不夠喔！");
+      if (!item || item.ready3d === false) return speak("這件衣服還在製作中喔！");
+      if (kid.coins < item.cost) return speak("金幣還不夠喔！");
       kid.coins -= item.cost; kid.ownedClothes.push(cid); kid.equipped[item.slot] = cid;
       confetti({ particleCount: 50, spread: 50 }); playTone(659, 0.15);
       speak(`買到${item.name}了！穿起來好可愛！`); await saveState();
@@ -1982,7 +2093,8 @@
     window.buyFurniture = async (fid) => {
       const kid = state.kids[currentKid];
       const item = getFurnitureCatalog(currentKid).find(f => f.id === fid);
-      if (!item || kid.coins < item.cost) return speak("金幣還不夠喔！");
+      if (!item || item.ready3d === false) return speak("這件家具還在製作中喔！");
+      if (kid.coins < item.cost) return speak("金幣還不夠喔！");
       kid.coins -= item.cost; kid.ownedFurniture.push(fid); kid.placedFurniture.push(fid);
       confetti({ particleCount: 50, spread: 50 }); playTone(659, 0.15);
       speak(`買到${item.name}了！可以自由拖動擺位，也能把寵物拖上去玩喔！`); await saveState();
@@ -2093,8 +2205,11 @@
     window.resetDailyTasks = async () => { if (confirm("重置所有任務為未完成？")) { state.tasks.forEach(t => { t.status = { sister: "todo", brother: "todo" }; }); await saveState(); } };
     window.decreaseHunger = async () => {
       try {
+        const now = Date.now();
         state.kids.sister.hunger = Math.max(0, state.kids.sister.hunger - 30);
         state.kids.brother.hunger = Math.max(0, state.kids.brother.hunger - 30);
+        state.kids.sister.lastHungerUpdate = now;
+        state.kids.brother.lastHungerUpdate = now;
         await saveState();
         alert(`已模擬經過半天！\n宸希的甜心兔飽食度：${state.kids.sister.hunger}%\n翔岳的元氣虎飽食度：${state.kids.brother.hunger}%`);
       } catch (e) { alert("儲存失敗！請檢查 Firebase 規則：\n" + e.message); }
