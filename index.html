@@ -179,6 +179,9 @@
         <div onclick="forceSync(true)" class="bg-amber-400 text-amber-950 font-black px-4 py-2 rounded-2xl shadow-sm text-lg flex items-center gap-1 cursor-pointer active:scale-95 transition">
           🪙 <span id="kid-coins">0</span>
         </div>
+        <button onclick="logoutGoogle()" title="登出 Google 帳號" class="bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 font-black px-3 py-2 rounded-2xl shadow-sm border-2 border-slate-200 text-xs sm:text-sm active:scale-95 transition">
+          🚪 登出
+        </button>
       </div>
     </div>
 
@@ -2685,7 +2688,10 @@
       hasLoadedFromCloud = false;
       familyDocRef = null;
       await signOut(auth);
-      location.reload();
+      document.getElementById("kid-view").classList.add("hidden");
+      document.getElementById("parent-view").classList.add("hidden");
+      document.getElementById("setup-view").classList.add("hidden");
+      document.getElementById("auth-view").classList.remove("hidden");
     };
 
     window.forceSync = async (manual = false) => {
