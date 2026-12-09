@@ -478,8 +478,7 @@
     import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { firebaseConfig } from "./config.js";
 
-    // ⚠️ 填入你自己的 Google 信箱，第一次登入時會自動把原本 my_home_v1 的資料搬過來
-    const LEGACY_OWNER_EMAIL = "hugyen688@gmail.com";
+   
 
     window.addEventListener("error", (ev) => {
       const b = document.getElementById("err-banner");
@@ -2536,14 +2535,7 @@
           renderAll(false);
           if (manual) playTone(523, 0.08);
         } else {
-          // 若是原屋主第一次登入新帳號，自動從 my_home_v1 搬家
-          const user = auth?.currentUser;
-          if (user && user.email && user.email.toLowerCase() === LEGACY_OWNER_EMAIL.toLowerCase()) {
-            const legacySnap = await getDocFromServer(doc(db, "families", "my_home_v1"));
-            if (legacySnap.exists()) {
-              state = legacySnap.data();
-            }
-          }
+          // 新家庭第一次登入：解鎖並建立全新的初始存檔
           hasLoadedFromCloud = true;
           await saveState();
           renderAll(false);
