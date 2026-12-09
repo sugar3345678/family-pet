@@ -1156,14 +1156,14 @@
           pose: "pet-sleeping",
           flipX: 1,
           transform: `translate(${(16 * s).toFixed(1)}px, ${(-18 * s).toFixed(1)}px) rotate(-26deg) scaleX(-1) scale(0.75)`,
-          clipPath: "",
+          maskImage: "",
           sleeping: true,
           inFurniture: true,
           hideClothes: true
         };
       }
       if (f.svg === "tent") {
-        return { pose: "pet-sleeping", flipX: 1, transform: `translate(0px, ${(12 * s).toFixed(1)}px) scale(0.76)`, clipPath: "", sleeping: true, inFurniture: true, hideClothes: true };
+        return { pose: "pet-sleeping", flipX: 1, transform: `translate(0px, ${(12 * s).toFixed(1)}px) scale(0.76)`, maskImage: "", sleeping: true, inFurniture: true, hideClothes: true };
       }
       if (f.svg === "firetruck") {
         const flipped = pos && pos.x < 35;
@@ -1171,8 +1171,8 @@
         return {
           pose: "pet-playing",
           flipX: 1,
-          transform: `translate(${(26 * dir * s).toFixed(1)}px, ${(-12 * s).toFixed(1)}px) scale(0.56)`,
-          clipPath: "inset(0 0 38% 0)",
+          transform: `translate(${(26 * dir * s).toFixed(1)}px, ${(-10 * s).toFixed(1)}px) scale(0.56)`,
+          maskImage: "linear-gradient(to bottom, black 55%, transparent 66%)",
           sleeping: false,
           inFurniture: true,
           hideClothes: false
@@ -1182,8 +1182,8 @@
         return {
           pose: "pet-playing",
           flipX: 1,
-          transform: `translate(${(12 * s).toFixed(1)}px, ${(-22 * s).toFixed(1)}px) scale(0.68)`,
-          clipPath: "inset(0 0 35% 0)",
+          transform: `translate(${(10 * s).toFixed(1)}px, ${(-20 * s).toFixed(1)}px) scale(0.66)`,
+          maskImage: "linear-gradient(to bottom, black 54%, transparent 67%)",
           sleeping: false,
           inFurniture: true,
           hideClothes: false
@@ -1193,8 +1193,8 @@
         return {
           pose: "pet-playing",
           flipX: 1,
-          transform: `translate(0px, ${(-20 * s).toFixed(1)}px) scale(0.74)`,
-          clipPath: "inset(0 0 38% 0)",
+          transform: `translate(0px, ${(-18 * s).toFixed(1)}px) scale(0.74)`,
+          maskImage: "linear-gradient(to bottom, black 54%, transparent 66%)",
           sleeping: false,
           inFurniture: true,
           hideClothes: true
@@ -1204,22 +1204,21 @@
         return {
           pose: "pet-idle",
           flipX: 1,
-          transform: `translate(0px, ${(-6 * s).toFixed(1)}px) scale(0.88, 0.76)`,
-          clipPath: "inset(0 0 14% 0 round 0 0 24px 24px)",
+          transform: `translate(0px, ${(-10 * s).toFixed(1)}px) scale(0.78)`,
+          maskImage: "",
           sleeping: false,
           inFurniture: true,
           hideClothes: false
         };
       }
       if (f.act === "rock") {
-        return { pose: "pet-rocking", flipX: 1, transform: `translate(0px, ${(-8 * s).toFixed(1)}px) scale(0.88, 0.84)`, clipPath: "", sleeping: false, inFurniture: false, hideClothes: false };
+        return { pose: "pet-rocking", flipX: 1, transform: `translate(0px, ${(-8 * s).toFixed(1)}px) scale(0.88, 0.84)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
       }
       if (f.act === "float" || f.act === "ufo") {
-        return { pose: "pet-floating", flipX: 1, transform: f.act === "ufo" ? `translate(0px, ${(60 * s).toFixed(1)}px) scale(0.84)` : `translate(0px, ${(-12 * s).toFixed(1)}px) scale(0.86)`, clipPath: "", sleeping: false, inFurniture: false, hideClothes: false };
+        return { pose: "pet-floating", flipX: 1, transform: f.act === "ufo" ? `translate(0px, ${(60 * s).toFixed(1)}px) scale(0.84)` : `translate(0px, ${(-12 * s).toFixed(1)}px) scale(0.86)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
       }
-      return { pose: "pet-playing", flipX: 1, transform: `translate(0px, ${(6 * s).toFixed(1)}px) scale(0.92)`, clipPath: "", sleeping: false, inFurniture: false, hideClothes: false };
+      return { pose: "pet-playing", flipX: 1, transform: `translate(0px, ${(6 * s).toFixed(1)}px) scale(0.92)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
     }
-
     function renderActiveInteractionOverlay() {
       const fgLayer = document.getElementById("room-fg-layer");
       const bar = document.getElementById("interaction-bar");
