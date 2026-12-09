@@ -188,7 +188,7 @@
     <!-- 3D 黏土風格全景寵物房間 -->
     <div class="bg-white rounded-3xl p-2.5 sm:p-3 shadow-md border-2 border-amber-100 mb-4">
       <div id="pet-room-frame" class="relative w-full h-[360px] sm:h-[430px] rounded-2xl overflow-hidden border-2 border-amber-200 select-none bg-amber-100">
-        <!-- 頂部狀態標籤列 (自動並排不重疊) -->
+        <!-- 頂部狀態標籤列 -->
         <div class="absolute top-2 inset-x-2 z-40 flex items-center justify-between gap-1.5 pointer-events-none">
           <div id="room-badge" class="bg-white/90 backdrop-blur px-2.5 py-0.5 rounded-full text-[11px] font-black text-slate-700 shadow truncate">
             🏡 Lv.1 溫馨小屋
@@ -205,7 +205,7 @@
           ▶
         </button>
 
-        <!-- 佈置房間控制鈕 (固定左下角，不與其他標籤重疊) -->
+        <!-- 佈置房間控制鈕 -->
         <div class="absolute bottom-2 left-2 z-40 flex items-center gap-1.5" onclick="event.stopPropagation()">
           <button id="btn-decorate" onclick="toggleDecorateMode()" class="bg-white/95 hover:bg-amber-100 text-amber-900 border-2 border-amber-300 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow active:scale-95 transition">
             📐 佈置房間
@@ -219,7 +219,7 @@
           ✨ 拖曳家具自由佈置，放開自動存檔！
         </div>
 
-        <!-- 互動倒數提示條 (固定頂部中央下方，與底部按鈕完全分開) -->
+        <!-- 互動倒數提示條 -->
         <div id="interaction-bar" class="hidden absolute top-11 left-1/2 -translate-x-1/2 z-40 bg-slate-900/80 text-white px-3 py-0.5 rounded-full text-[11px] font-black shadow-lg flex items-center gap-1.5 whitespace-nowrap pointer-events-none">
           <span id="interaction-text">💤 睡覺中...</span>
           <span id="interaction-timer" class="bg-amber-400 text-amber-950 px-2 py-0.2 rounded-full">10秒</span>
@@ -259,7 +259,7 @@
               </div>
             </div>
 
-            <!-- 家具前景覆蓋與特效層 (z-30：3D 草莓棉被／藍星棉被／消防水柱／泡泡) -->
+            <!-- 家具前景覆蓋與特效層 (z-30) -->
             <div id="room-fg-layer" class="absolute inset-0 pointer-events-none z-30"></div>
           </div>
         </div>
@@ -370,7 +370,7 @@
     </div>
   </div>
 
-  <!-- ================= 家長端介面 (Android 手機 / APK) ================= -->
+  <!-- ================= 家長端介面 ================= -->
   <div id="parent-view" class="hidden max-w-lg mx-auto p-4">
     <div id="parent-lock" class="bg-white rounded-3xl p-6 shadow-md text-center mt-10">
       <div class="text-4xl mb-2">🔐</div>
@@ -743,54 +743,6 @@
       { id: "bf18", name: "星星小夜燈",   icon: "🌟", cost: 30, x: 64, y: 20, w: 66,  h: 66,  svg: "star_lamp", act: "night",  tag: "開星空燈",  msg: "打開星星夜燈，房間變成夢幻星空了！", end: "天亮囉，又是開心的一天！", fx: ["🌟","🌙","✨"], ready3d: true }
     ];
 
-    // ================= 元氣虎 服飾 42 款 =================
-    const TIGER_CLOTHES = [
-      { id: "t_h1", slot: "hat", name: "黃金虎王皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#EF4444", ready3d: true },
-      { id: "t_h2", slot: "hat", name: "帥氣紅色棒球帽", icon: "🧢", cost: 20, style: "cap", c1: "#EF4444", c2: "#1E293B", ready3d: true },
-      { id: "t_h3", slot: "hat", name: "暴龍造型頭套", icon: "🦖", cost: 40, style: "dino", c1: "#22C55E", c2: "#FACC15", ready3d: true, adj: { left: 47, top: 21.5, width: 92, height: 112.5, rotate: -0.5 } },
-      { id: "t_h4", slot: "hat", name: "太空人頭盔", icon: "👩‍🚀", cost: 50, style: "helmet", c1: "#F8FAFC", c2: "#38BDF8", ready3d: true, adj: { left: 47, top: 21.5, width: 92, height: 112.5, rotate: -0.5 } },
-      { id: "t_h5", slot: "hat", name: "銀色騎士鐵盔", icon: "⚔️", cost: 45, style: "knight", c1: "#94A3B8", c2: "#EF4444", ready3d: true, adj: { left: 47, top: 21.5, width: 92, height: 112.5, rotate: -0.5 } },
-      { id: "t_h6", slot: "hat", name: "海盜船長帽", icon: "🏴‍☠️", cost: 40, style: "pirate", c1: "#1E293B", c2: "#FACC15", ready3d: true },
-      { id: "t_h7", slot: "hat", name: "消防英雄頭盔", icon: "🚒", cost: 35, style: "cap", c1: "#DC2626", c2: "#FACC15", ready3d: true, adj: { left: 47, top: 21.5, width: 92, height: 112.5, rotate: -0.5 } },
-      { id: "t_h8", slot: "hat", name: "藍色閃電棒球帽", icon: "⚡", cost: 20, style: "cap", c1: "#2563EB", c2: "#FACC15", ready3d: true },
-      { id: "t_h9", slot: "hat", name: "西部牛仔帽", icon: "🤠", cost: 30, style: "sunhat", c1: "#92400E", c2: "#F59E0B", ready3d: true },
-      { id: "t_h10", slot: "hat", name: "忍者護額頭帶", icon: "🥷", cost: 30, style: "headband", c1: "#1E293B", c2: "#CBD5E1", ready3d: true },
-      { id: "t_h11", slot: "hat", name: "賽車冠軍安全帽", icon: "🏎️", cost: 45, style: "helmet", c1: "#EF4444", c2: "#FACC15", ready3d: true, adj: { left: 47, top: 21.5, width: 92, height: 112.5, rotate: -0.5 } },
-      { id: "t_h12", slot: "hat", name: "暗黑魔導帽", icon: "🎩", cost: 45, style: "witch", c1: "#1E3A8A", c2: "#38BDF8", ready3d: true },
-      { id: "t_f1", slot: "face", name: "酷炫黑超墨鏡", icon: "🕶️", cost: 25, style: "sung", c1: "#0F172A", c2: "#38BDF8", ready3d: true },
-      { id: "t_f2", slot: "face", name: "紅色超人眼罩", icon: "🦸", cost: 30, style: "mask", c1: "#EF4444", c2: "#FACC15", ready3d: true },
-      { id: "t_f3", slot: "face", name: "未來雷射護目鏡", icon: "🥽", cost: 40, style: "visor", c1: "#06B6D4", c2: "#22D3EE", ready3d: true },
-      { id: "t_f4", slot: "face", name: "海盜獨眼罩", icon: "🏴‍☠️", cost: 25, style: "eyepatch", c1: "#0F172A", c2: "#64748B", ready3d: true },
-      { id: "t_f5", slot: "face", name: "飛行員防風鏡", icon: "✈️", cost: 30, style: "roundg", c1: "#B45309", c2: "#7DD3FC", ready3d: true },
-      { id: "t_f6", slot: "face", name: "帥氣閃電臉貼", icon: "⚡", cost: 15, style: "blush", c1: "#FACC15", c2: "#EF4444", ready3d: true },
-      { id: "t_f7", slot: "face", name: "藍色英雄面罩", icon: "🔵", cost: 30, style: "mask", c1: "#2563EB", c2: "#93C5FD", ready3d: true },
-      { id: "t_f8", slot: "face", name: "火焰紅太陽鏡", icon: "🔥", cost: 30, style: "sung", c1: "#DC2626", c2: "#F97316", ready3d: true },
-      { id: "t_f9", slot: "face", name: "黃金勇者眼罩", icon: "✨", cost: 35, style: "visor", c1: "#FACC15", c2: "#FEF08A", ready3d: true },
-      { id: "t_f10", slot: "face", name: "星星酷帥臉貼", icon: "⭐", cost: 20, style: "blush", c1: "#38BDF8", c2: "#FACC15", ready3d: true },
-      { id: "t_o1", slot: "outfit", name: "超人紅披風裝", icon: "🦸", cost: 40, style: "cape", c1: "#EF4444", c2: "#2563EB", ready3d: true },
-      { id: "t_o2", slot: "outfit", name: "綠色恐龍連身衣", icon: "🦖", cost: 45, style: "hoodie", c1: "#22C55E", c2: "#FEF08A", ready3d: true },
-      { id: "t_o3", slot: "outfit", name: "銀色騎士鎧甲", icon: "🛡️", cost: 55, style: "armor", c1: "#94A3B8", c2: "#FACC15", ready3d: true },
-      { id: "t_o4", slot: "outfit", name: "白色太空探險服", icon: "🚀", cost: 55, style: "armor", c1: "#F8FAFC", c2: "#3B82F6", ready3d: true },
-      { id: "t_o5", slot: "outfit", name: "極速賽車服", icon: "🏎️", cost: 45, style: "hoodie", c1: "#DC2626", c2: "#FFFFFF", ready3d: true },
-      { id: "t_o6", slot: "outfit", name: "深藍忍者服", icon: "🥷", cost: 45, style: "kimono", c1: "#1E293B", c2: "#EF4444", ready3d: true },
-      { id: "t_o7", slot: "outfit", name: "冠軍籃球球衣", icon: "🏀", cost: 30, style: "jersey", c1: "#EA580C", c2: "#FACC15", ready3d: true },
-      { id: "t_o8", slot: "outfit", name: "海盜船長大衣", icon: "⚓", cost: 45, style: "cape", c1: "#0F172A", c2: "#FACC15", ready3d: true },
-      { id: "t_o9", slot: "outfit", name: "消防員戰袍", icon: "🚒", cost: 40, style: "hoodie", c1: "#B91C1C", c2: "#FDE047", ready3d: true },
-      { id: "t_o10", slot: "outfit", name: "小紳士燕尾服", icon: "🤵", cost: 50, style: "tuxedo", c1: "#1E293B", c2: "#FFFFFF", ready3d: true },
-      { id: "t_o11", slot: "outfit", name: "森林探險背心", icon: "🧭", cost: 30, style: "apron", c1: "#65A30D", c2: "#FEF3C7", ready3d: true },
-      { id: "t_o12", slot: "outfit", name: "黃金龍紋戰甲", icon: "🐉", cost: 65, style: "armor", c1: "#D97706", c2: "#FEF08A", ready3d: true },
-      { id: "t_x1", slot: "hand", name: "藍色光劍", icon: "⚔️", cost: 40, style: "sword", c1: "#38BDF8", c2: "#1E293B", ready3d: true },
-      { id: "t_x2", slot: "hand", name: "黃金勇者寶劍", icon: "🗡️", cost: 45, style: "sword", c1: "#FACC15", c2: "#B45309", ready3d: true },
-      { id: "t_x3", slot: "hand", name: "星辰騎士盾牌", icon: "🛡️", cost: 40, style: "shield", c1: "#2563EB", c2: "#FACC15", ready3d: true },
-      { id: "t_x4", slot: "hand", name: "火箭噴射背包", icon: "🚀", cost: 55, style: "jetpack", c1: "#EF4444", c2: "#CBD5E1", ready3d: true },
-      { id: "t_x5", slot: "hand", name: "酷炫飛龍翅膀", icon: "🐲", cost: 60, style: "wings", c1: "#16A34A", c2: "#FACC15", ready3d: true },
-      { id: "t_x6", slot: "hand", name: "橘色籃球", icon: "🏀", cost: 20, style: "ball", c1: "#F97316", c2: "#1E293B", ready3d: true },
-      { id: "t_x7", slot: "hand", name: "世界盃足球", icon: "⚽", cost: 20, style: "ball", c1: "#FFFFFF", c2: "#0F172A", ready3d: true },
-      { id: "t_x8", slot: "hand", name: "火焰光劍", icon: "🔥", cost: 45, style: "sword", c1: "#EF4444", c2: "#FDE047", ready3d: true },
-      { id: "t_x9", slot: "hand", name: "搖滾電吉他", icon: "🎸", cost: 35, style: "guitar", c1: "#DC2626", c2: "#F8FAFC", ready3d: true },
-      { id: "t_x10", slot: "hand", name: "能量雷射盾", icon: "💠", cost: 50, style: "shield", c1: "#06B6D4", c2: "#E0F2FE", ready3d: true }
-    ];
-
     // ================= 元氣虎 全互動可移動家具 19 款 =================
     const TIGER_FURNITURE = [
       { id: "tf1",  name: "極速賽車床",   icon: "🛏️", cost: 50, x: 24, y: 76, w: 230, h: 172, svg: "race_bed",  act: "sleep",     tag: "睡覺 10秒",   msg: "晚安！蓋好星星被被充飽電囉！", end: "充飽電力起床啦！衝啊！", fx: ["💤","⭐","🌙"], ready3d: true },
@@ -1004,50 +956,27 @@
         </svg>`;
       }
       if (f.svg === "firetruck") {
-        const flipped = pos && pos.x < 35;
-        const dir = flipped ? 1 : -1;
-        return {
-          pose: "pet-playing",
-          flipX: 1,
-          transform: `translate(${(26 * dir * s).toFixed(1)}px, ${(-10 * s).toFixed(1)}px) scale(0.56)`,
-          maskImage: "linear-gradient(to bottom, black 55%, transparent 66%)",
-          sleeping: false,
-          inFurniture: true,
-          hideClothes: false
-        };
+        const flip = pos && pos.x < 35 ? "transform: scaleX(-1);" : "";
+        return `<svg viewBox="0 0 196 120" class="w-full h-full drop-shadow-md overflow-visible" style="${flip}">
+          <rect x="10" y="36" width="112" height="58" rx="8" fill="#DC2626" stroke="#7F1D1D" stroke-width="3"/>
+          <rect x="118" y="30" width="66" height="64" rx="10" fill="#EF4444" stroke="#7F1D1D" stroke-width="3"/>
+          <rect x="128" y="36" width="46" height="32" rx="6" fill="#1E293B"/>
+          <circle cx="48" cy="98" r="16" fill="#1E293B"/><circle cx="150" cy="98" r="16" fill="#1E293B"/>
+        </svg>`;
       }
       if (f.svg === "pink_car" || f.svg === "blue_car") {
-        return {
-          pose: "pet-playing",
-          flipX: 1,
-          transform: `translate(${(10 * s).toFixed(1)}px, ${(-20 * s).toFixed(1)}px) scale(0.66)`,
-          maskImage: "linear-gradient(to bottom, black 54%, transparent 67%)",
-          sleeping: false,
-          inFurniture: true,
-          hideClothes: false
-        };
-      }
-      if (f.svg === "bathtub") {
-        return {
-          pose: "pet-playing",
-          flipX: 1,
-          transform: `translate(0px, ${(-18 * s).toFixed(1)}px) scale(0.74)`,
-          maskImage: "linear-gradient(to bottom, black 54%, transparent 66%)",
-          sleeping: false,
-          inFurniture: true,
-          hideClothes: true
-        };
+        const c1 = f.svg === "pink_car" ? "#F472B6" : "#2563EB";
+        return `<svg viewBox="0 0 190 110" class="w-full h-full drop-shadow-md overflow-visible">
+          <path d="M18,58 Q26,48 56,50 H144 Q174,52 178,72 V84 H14 Z" fill="${c1}" stroke="#1E293B" stroke-width="3"/>
+          <circle cx="50" cy="86" r="16" fill="#1E293B"/><circle cx="142" cy="86" r="16" fill="#1E293B"/>
+        </svg>`;
       }
       if (f.svg === "pink_sofa" || f.svg === "blue_sofa") {
-        return {
-          pose: "pet-idle",
-          flipX: 1,
-          transform: `translate(0px, ${(-10 * s).toFixed(1)}px) scale(0.78)`,
-          maskImage: "",
-          sleeping: false,
-          inFurniture: true,
-          hideClothes: false
-        };
+        const c1 = f.svg === "pink_sofa" ? "#FB7185" : "#3B82F6";
+        return `<svg viewBox="0 0 170 108" class="w-full h-full drop-shadow-md overflow-visible">
+          <rect x="20" y="18" width="130" height="58" rx="18" fill="${c1}" stroke="#1E293B" stroke-width="3"/>
+          <rect x="28" y="54" width="114" height="32" rx="12" fill="#FFFFFF"/>
+        </svg>`;
       }
       if (f.svg === "bathtub") {
         return `<svg viewBox="0 0 180 112" class="w-full h-full drop-shadow-md overflow-visible">
@@ -1151,77 +1080,77 @@
       return `<div class="relative w-full h-full">${floatIcons}</div>`;
     }
 
-   // ================= 10 秒全家具互動引擎（底部漸層羽化、不硬切） =================
+    // ================= 10 秒全家具互動引擎（底部漸層羽化、不硬切） =================
     function getInteractionPetLayout(f, pos, roomScale) {
-  const s = roomScale || 0.8;
-  if (f.svg === "pink_bed" || f.svg === "race_bed") {
-    return {
-      pose: "pet-sleeping",
-      flipX: 1,
-      transform: `translate(${(16 * s).toFixed(1)}px, ${(-18 * s).toFixed(1)}px) rotate(-26deg) scaleX(-1) scale(0.75)`,
-      maskImage: "",
-      sleeping: true,
-      inFurniture: true,
-      hideClothes: true
-    };
-  }
-  if (f.svg === "tent") {
-    return { pose: "pet-sleeping", flipX: 1, transform: `translate(0px, ${(12 * s).toFixed(1)}px) scale(0.76)`, maskImage: "", sleeping: true, inFurniture: true, hideClothes: true };
-  }
-  if (f.svg === "firetruck") {
-    const flipped = pos && pos.x < 35;
-    const dir = flipped ? 1 : -1;
-    return {
-      pose: "pet-playing",
-      flipX: 1,
-      transform: `translate(${(26 * dir * s).toFixed(1)}px, ${(-10 * s).toFixed(1)}px) scale(0.56)`,
-      maskImage: "linear-gradient(to bottom, black 55%, transparent 66%)",
-      sleeping: false,
-      inFurniture: true,
-      hideClothes: false
-    };
-  }
-  if (f.svg === "pink_car" || f.svg === "blue_car") {
-    return {
-      pose: "pet-playing",
-      flipX: 1,
-      transform: `translate(${(10 * s).toFixed(1)}px, ${(-20 * s).toFixed(1)}px) scale(0.66)`,
-      maskImage: "linear-gradient(to bottom, black 54%, transparent 67%)",
-      sleeping: false,
-      inFurniture: true,
-      hideClothes: false
-    };
-  }
-  if (f.svg === "bathtub") {
-    return {
-      pose: "pet-playing",
-      flipX: 1,
-      transform: `translate(0px, ${(-18 * s).toFixed(1)}px) scale(0.74)`,
-      maskImage: "linear-gradient(to bottom, black 54%, transparent 66%)",
-      sleeping: false,
-      inFurniture: true,
-      hideClothes: true
-    };
-  }
-  if (f.svg === "pink_sofa" || f.svg === "blue_sofa") {
-    return {
-      pose: "pet-idle",
-      flipX: 1,
-      transform: `translate(0px, ${(-10 * s).toFixed(1)}px) scale(0.78)`,
-      maskImage: "",
-      sleeping: false,
-      inFurniture: true,
-      hideClothes: false
-    };
-  }
-  if (f.act === "rock") {
-    return { pose: "pet-rocking", flipX: 1, transform: `translate(0px, ${(-8 * s).toFixed(1)}px) scale(0.88, 0.84)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
-  }
-  if (f.act === "float" || f.act === "ufo") {
-    return { pose: "pet-floating", flipX: 1, transform: f.act === "ufo" ? `translate(0px, ${(60 * s).toFixed(1)}px) scale(0.84)` : `translate(0px, ${(-12 * s).toFixed(1)}px) scale(0.86)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
-  }
-  return { pose: "pet-playing", flipX: 1, transform: `translate(0px, ${(6 * s).toFixed(1)}px) scale(0.92)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
-}
+      const s = roomScale || 0.8;
+      if (f.svg === "pink_bed" || f.svg === "race_bed") {
+        return {
+          pose: "pet-sleeping",
+          flipX: 1,
+          transform: `translate(${(16 * s).toFixed(1)}px, ${(-18 * s).toFixed(1)}px) rotate(-26deg) scaleX(-1) scale(0.75)`,
+          maskImage: "",
+          sleeping: true,
+          inFurniture: true,
+          hideClothes: true
+        };
+      }
+      if (f.svg === "tent") {
+        return { pose: "pet-sleeping", flipX: 1, transform: `translate(0px, ${(12 * s).toFixed(1)}px) scale(0.76)`, maskImage: "", sleeping: true, inFurniture: true, hideClothes: true };
+      }
+      if (f.svg === "firetruck") {
+        const flipped = pos && pos.x < 35;
+        const dir = flipped ? 1 : -1;
+        return {
+          pose: "pet-playing",
+          flipX: 1,
+          transform: `translate(${(26 * dir * s).toFixed(1)}px, ${(-10 * s).toFixed(1)}px) scale(0.56)`,
+          maskImage: "linear-gradient(to bottom, black 55%, transparent 66%)",
+          sleeping: false,
+          inFurniture: true,
+          hideClothes: false
+        };
+      }
+      if (f.svg === "pink_car" || f.svg === "blue_car") {
+        return {
+          pose: "pet-playing",
+          flipX: 1,
+          transform: `translate(${(10 * s).toFixed(1)}px, ${(-20 * s).toFixed(1)}px) scale(0.66)`,
+          maskImage: "linear-gradient(to bottom, black 54%, transparent 67%)",
+          sleeping: false,
+          inFurniture: true,
+          hideClothes: false
+        };
+      }
+      if (f.svg === "bathtub") {
+        return {
+          pose: "pet-playing",
+          flipX: 1,
+          transform: `translate(0px, ${(-18 * s).toFixed(1)}px) scale(0.74)`,
+          maskImage: "linear-gradient(to bottom, black 54%, transparent 66%)",
+          sleeping: false,
+          inFurniture: true,
+          hideClothes: true
+        };
+      }
+      if (f.svg === "pink_sofa" || f.svg === "blue_sofa") {
+        return {
+          pose: "pet-idle",
+          flipX: 1,
+          transform: `translate(0px, ${(-10 * s).toFixed(1)}px) scale(0.78)`,
+          maskImage: "",
+          sleeping: false,
+          inFurniture: true,
+          hideClothes: false
+        };
+      }
+      if (f.act === "rock") {
+        return { pose: "pet-rocking", flipX: 1, transform: `translate(0px, ${(-8 * s).toFixed(1)}px) scale(0.88, 0.84)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
+      }
+      if (f.act === "float" || f.act === "ufo") {
+        return { pose: "pet-floating", flipX: 1, transform: f.act === "ufo" ? `translate(0px, ${(60 * s).toFixed(1)}px) scale(0.84)` : `translate(0px, ${(-12 * s).toFixed(1)}px) scale(0.86)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
+      }
+      return { pose: "pet-playing", flipX: 1, transform: `translate(0px, ${(6 * s).toFixed(1)}px) scale(0.92)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
+    }
 
     function renderActiveInteractionOverlay() {
       const fgLayer = document.getElementById("room-fg-layer");
@@ -1566,13 +1495,15 @@
       const avatar = document.getElementById("pet-avatar");
       if (!mover) return;
 
-      const dist = Math.hypot(targetX - petX, targetY - petY);
+      const clampedX = Math.max(15, Math.min(85, targetX));
+      const clampedY = Math.max(66, Math.min(88, targetY));
+      const dist = Math.hypot(clampedX - petX, clampedY - petY);
       if (dist < 1.5) return;
 
       const duration = Math.max(0.55, Math.min(2.6, dist * 0.045));
       mover.style.transition = `left ${duration.toFixed(2)}s cubic-bezier(0.25, 0.1, 0.25, 1), top ${duration.toFixed(2)}s cubic-bezier(0.25, 0.1, 0.25, 1)`;
-      flipper.style.transform = targetX < petX ? "scaleX(-1)" : "scaleX(1)";
-      petX = targetX; petY = targetY;
+      flipper.style.transform = clampedX < petX ? "scaleX(-1)" : "scaleX(1)";
+      petX = clampedX; petY = clampedY;
 
       avatar.classList.remove("pet-idle");
       avatar.classList.add("pet-walking");
@@ -1591,7 +1522,7 @@
     setInterval(() => {
       if (document.getElementById("kid-view").classList.contains("hidden")) return;
       if (isDraggingPet || draggingFurniture || activeInteraction || decorateMode) return;
-      movePetTo(Math.floor(Math.random() * 72) + 14, Math.floor(Math.random() * 14) + 70);
+      movePetTo(Math.floor(Math.random() * 70) + 15, Math.floor(Math.random() * 14) + 70);
     }, 5200);
 
     setInterval(() => {
@@ -1603,7 +1534,7 @@
       if (isDraggingPet || draggingFurniture || decorateMode) return;
       if (activeInteraction) stopInteraction(false);
       const rect = document.getElementById("pet-room").getBoundingClientRect();
-      const xPct = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+      const xPct = Math.max(15, Math.min(85, ((e.clientX - rect.left) / rect.width) * 100));
       const yPct = Math.max(66, Math.min(88, ((e.clientY - rect.top) / rect.height) * 100));
       playTone(440, 0.08);
       movePetTo(xPct, yPct);
@@ -2637,6 +2568,7 @@
       errEl.classList.add("hidden");
       try {
         const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
         await signInWithPopup(auth, provider);
       } catch (e) {
         errEl.textContent = "登入失敗：" + e.message;
@@ -2687,6 +2619,11 @@
       if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
       hasLoadedFromCloud = false;
       familyDocRef = null;
+      state = JSON.parse(JSON.stringify(defaultData));
+      currentKid = "sister";
+      previewClothes = {};
+      lastRoomBgKey = "";
+      stopInteraction(false);
       await signOut(auth);
       document.getElementById("kid-view").classList.add("hidden");
       document.getElementById("parent-view").classList.add("hidden");
