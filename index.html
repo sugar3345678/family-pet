@@ -2126,7 +2126,7 @@
         let btnHtml = st === "todo"
           ? `<button onclick="event.stopPropagation(); submitTask('${t.id}')" class="w-full bg-emerald-500 active:scale-95 text-white font-black py-3 rounded-2xl text-base shadow-sm mt-3">✅ 我做完了！</button>`
           : st === "pending"
-            ? `<button disabled class="w-full bg-amber-200 text-amber-800 font-black py-3 rounded-2xl text-sm mt-3">⏳ 等爸媽檢查</button>`
+            ? `<button onclick="event.stopPropagation(); cancelTask('${t.id}')" class="w-full bg-amber-200 hover:bg-amber-300 active:scale-95 text-amber-900 font-black py-3 rounded-2xl text-sm mt-3 transition">⏳ 等爸媽檢查（點我收回）</button>`
             : `<button disabled class="w-full bg-slate-100 text-slate-400 font-black py-3 rounded-2xl text-sm mt-3">🎉 完成囉！</button>`;
 
         grid.innerHTML += `
@@ -2520,7 +2520,14 @@
       speak(`好棒喔！已經通知爸爸媽媽來檢查${task.title}囉！`); await saveState();
       sendDiscord(`🔔 **${state.kids[currentKid].name}** 完成了任務【${task.icon} ${task.title}】，快打開手機審核！`);
     };
-
+    window.cancelTask = async (taskId) => {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task || task.status[currentKid] !== "pending") return;
+      task.status[currentKid] = "todo";
+      playTone(440, 0.12);
+      speak(`已經收回${task.title}囉！`);
+      await saveState();
+    };
     window.buyReward = async (shopId) => {
       const item = state.shop.find(s => s.id === shopId);
       const kid = state.kids[currentKid];
