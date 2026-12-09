@@ -106,7 +106,20 @@
     目前為本機測試模式（尚未偵測到 config.js，資料不會跨裝置同步）
   </div>
   <div id="err-banner" class="hidden bg-red-600 text-white text-xs p-2 font-mono break-all"></div>
-
+  <!-- ================= Google 登入畫面 ================= -->
+  <div id="auth-view" class="hidden fixed inset-0 z-50 bg-amber-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-8 shadow-xl border-2 border-amber-200 max-w-sm w-full text-center space-y-5">
+      <div class="text-6xl">🐰🐯</div>
+      <div>
+        <h1 class="text-2xl font-black text-slate-800">萌寵家事大冒險</h1>
+        <p class="text-xs font-bold text-slate-400 mt-1">登入 Google 帳號，建立專屬家庭存檔並跨裝置同步</p>
+      </div>
+      <button onclick="loginWithGoogle()" class="w-full flex items-center justify-center gap-2 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 font-black py-3 px-4 rounded-2xl border-2 border-slate-200 shadow-sm transition">
+        <span class="text-xl">🔑</span> 使用 Google 帳號登入
+      </button>
+      <p id="auth-err" class="hidden text-xs font-bold text-rose-500"></p>
+    </div>
+  </div>
   <!-- ================= 小孩端介面 (iPad mini) ================= -->
   <div id="kid-view" class="hidden max-w-4xl mx-auto p-3 sm:p-4">
     <div class="flex items-center justify-between gap-2 mb-3">
@@ -460,7 +473,11 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { initializeFirestore, doc, setDoc, onSnapshot, getDocFromServer } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { firebaseConfig } from "./config.js";
+
+    // ⚠️ 填入你自己的 Google 信箱，第一次登入時會自動把原本 my_home_v1 的資料搬過來
+    const LEGACY_OWNER_EMAIL = "hugyen688@gmail.com";
 
     window.addEventListener("error", (ev) => {
       const b = document.getElementById("err-banner");
@@ -468,14 +485,14 @@
     });
 
     const PARENT_UNLOCK_KEY = "family_pet_parent_unlocked_v1";
-    const HUNGER_DECAY_PER_MS = 35 / (8 * 60 * 60 * 1000); // 每 8 小時扣 35% 飽食度
+    const HUNGER_DECAY_PER_MS = 35 / (8 * 60 * 60 * 1000);
     const isFirebaseReady = Boolean(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId);
-    let db = null, familyDocRef = null;
+    let db = null, auth = null, familyDocRef = null, unsubSnapshot = null;
 
     if (isFirebaseReady) {
       const app = initializeApp(firebaseConfig);
       db = initializeFirestore(app, { experimentalForceLongPolling: true });
-      familyDocRef = doc(db, "families", "my_home_v1");
+      auth = getAuth(app);
     } else {
       document.getElementById("demo-banner").classList.remove("hidden");
     }
@@ -789,10 +806,10 @@
       let needSync = false;
       const today = getTodayStr();
       const now = Date.now();
-      state.kids.sister.name = "宸希";
-      state.kids.sister.petType = "bunny";
-      state.kids.brother.name = "翔岳";
-      state.kids.brother.petType = "tiger";
+      if (!state.kids.sister.name) state.kids.sister.name = "甜心兔寶";
+      if (!state.kids.sister.petType) state.kids.sister.petType = "bunny";
+      if (!state.kids.brother.name) state.kids.brother.name = "元氣虎寶";
+      if (!state.kids.brother.petType) state.kids.brother.petType = "tiger";
       ["sister", "brother"].forEach(k => {
         const kid = state.kids[k];
         if (!kid.level || kid.level < 1) kid.level = 1;
@@ -2523,6 +2540,114 @@
       if (document.visibilityState === "visible") window.forceSync(false);
     });
     window.addEventListener("pageshow", () => window.forceSync(false)); // 桌面捷徑從背景喚醒時強制拉最新
+    window.addEventListener("focus", () => window.forceSync(false));
+   // ================= 路由與初始化 =================
+    setupPetDrag();
+    setupFurnitureDrag();
+
+    function showRoleView() {
+      const role = new URLSearchParams(location.search).get("role");
+      if (role === "parent") {
+        document.getElementById("parent-view").classList.remove("hidden");
+        document.getElementById("kid-view").classList.add("hidden");
+        if (localStorage.getItem(PARENT_UNLOCK_KEY) === "1") {
+          document.getElementById("parent-lock").classList.add("hidden");
+          document.getElementById("parent-dashboard").classList.remove("hidden");
+        }
+      } else {
+        document.getElementById("kid-view").classList.remove("hidden");
+        document.getElementById("parent-view").classList.add("hidden");
+      }
+    }
+
+    window.loginWithGoogle = async () => {
+      if (!auth) return;
+      const errEl = document.getElementById("auth-err");
+      errEl.classList.add("hidden");
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+      } catch (e) {
+        errEl.textContent = "登入失敗：" + e.message;
+        errEl.classList.remove("hidden");
+      }
+    };
+
+    window.logoutGoogle = async () => {
+      if (!auth || !confirm("確定要登出目前的 Google 帳號嗎？")) return;
+      if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
+      hasLoadedFromCloud = false;
+      familyDocRef = null;
+      await signOut(auth);
+      location.reload();
+    };
+
+    window.forceSync = async (manual = false) => {
+      if (!isFirebaseReady || !familyDocRef) return;
+      try {
+        const snap = await getDocFromServer(familyDocRef);
+        if (snap.exists()) {
+          state = snap.data();
+          hasLoadedFromCloud = true;
+          renderAll(false);
+          if (manual) playTone(523, 0.08);
+        } else {
+          // 若是原屋主第一次登入新帳號，自動從 my_home_v1 搬家
+          const user = auth?.currentUser;
+          if (user && user.email && user.email.toLowerCase() === LEGACY_OWNER_EMAIL.toLowerCase()) {
+            const legacySnap = await getDocFromServer(doc(db, "families", "my_home_v1"));
+            if (legacySnap.exists()) {
+              state = legacySnap.data();
+            }
+          }
+          hasLoadedFromCloud = true;
+          await saveState();
+          renderAll(false);
+        }
+      } catch (e) {
+        console.warn("雲端同步重試中...", e);
+      }
+    };
+
+    if (isFirebaseReady) {
+      onAuthStateChanged(auth, (user) => {
+        const authView = document.getElementById("auth-view");
+        if (user) {
+          authView.classList.add("hidden");
+          showRoleView();
+          familyDocRef = doc(db, "families", user.uid);
+          hasLoadedFromCloud = false;
+
+          if (unsubSnapshot) unsubSnapshot();
+          window.forceSync(false);
+          unsubSnapshot = onSnapshot(familyDocRef, (snap) => {
+            if (snap.metadata.fromCache && !hasLoadedFromCloud) return;
+            if (snap.exists()) {
+              state = snap.data();
+              hasLoadedFromCloud = true;
+              renderAll(true);
+            }
+          });
+        } else {
+          if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
+          familyDocRef = null;
+          hasLoadedFromCloud = false;
+          document.getElementById("kid-view").classList.add("hidden");
+          document.getElementById("parent-view").classList.add("hidden");
+          authView.classList.remove("hidden");
+        }
+      });
+    } else {
+      showRoleView();
+      const saved = localStorage.getItem("joon_home_state_v14");
+      if (saved) state = JSON.parse(saved);
+      renderAll(true);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") window.forceSync(false);
+    });
+    window.addEventListener("pageshow", () => window.forceSync(false));
     window.addEventListener("focus", () => window.forceSync(false));
     window.addEventListener("online", () => window.forceSync(false));
 
