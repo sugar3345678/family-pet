@@ -58,7 +58,14 @@
     @keyframes playJump { 0%, 100% { transform: translateY(0px) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
     @keyframes ufoFloat { 0%, 100% { transform: translateY(0px) rotate(-4deg); } 50% { transform: translateY(-14px) rotate(4deg); } }
     @keyframes sleepBreath { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.03); } }
-
+    @keyframes interactZoom {
+      0%   { transform: scale(1); }
+      100% { transform: scale(var(--zoom, 1.35)); }
+    }
+    .interact-zoom {
+      animation: interactZoom 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.25));
+    }
     .pet-idle .pet-rig { animation: breathe 2.4s ease-in-out infinite; transform-origin: center bottom; }
     .pet-walking .pet-rig { animation: walkBody 0.56s ease-in-out infinite; transform-origin: center bottom; }
     .pet-walking .limb-l { animation: swingL 0.42s ease-in-out infinite; transform-origin: 55px 115px; }
@@ -1269,9 +1276,11 @@
       const { item, secondsLeft } = activeInteraction;
       const scale = getCurrentRoomScale();
       const pos = getFurniturePos(state.kids[currentKid], item);
+      const isFused = Boolean(FURNITURE_INTERACT_IMAGES[item.svg]);
+      const zoomScale = isFused ? (item.w >= 160 ? 1.25 : 1.5) : 1;
       const bounceCls = (item.act === "drive" || item.act === "firetruck") ? "car-bounce" : "";
       fgLayer.innerHTML = `
-        <div class="absolute ${bounceCls}" style="left:${pos.x}%; top:${pos.y}%; width:${Math.round(item.w * scale)}px; height:${Math.round(item.h * scale)}px; transform: translate(-50%, -50%);">
+        <div class="absolute ${bounceCls}" style="left:${pos.x}%; top:${pos.y}%; width:${Math.round(item.w * scale * zoomScale)}px; height:${Math.round(item.h * scale * zoomScale)}px; transform: translate(-50%, -50%);">
           ${getInteractionForegroundHTML(item, secondsLeft, pos)}
         </div>`;
 
@@ -1958,12 +1967,18 @@
         if (!f) return "";
         const pos = getFurniturePos(kid, f);
         const isActiveHere = Boolean(activeInteraction && activeInteraction.fid === f.id);
+        const isFusedActive = isActiveHere && Boolean(FURNITURE_INTERACT_IMAGES[f.svg]);
         const isCarActive = isActiveHere && (f.act === "drive" || f.act === "firetruck");
+        const zoomScale = f.w >= 160 ? 1.25 : 1.5;
+        const zCls = isFusedActive ? "z-[25]" : "z-10";
+
         return `
           <div data-fid="${f.id}"
-               class="furniture-item absolute z-10 pointer-events-auto cursor-pointer ${isCarActive ? "car-bounce" : ""}"
+               class="furniture-item absolute ${zCls} pointer-events-auto cursor-pointer ${isCarActive ? "car-bounce" : ""}"
                style="left:${pos.x}%; top:${pos.y}%; width:${Math.round(f.w * scale)}px; height:${Math.round(f.h * scale)}px; transform: translate(-50%, -50%);">
-            ${getFurnitureBaseHTML(f, isActiveHere, pos)}
+            <div class="w-full h-full ${isFusedActive ? "interact-zoom" : ""}" style="--zoom:${zoomScale};">
+              ${getFurnitureBaseHTML(f, isActiveHere, pos)}
+            </div>
           </div>`;
       }).join("");
     }
