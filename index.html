@@ -610,7 +610,21 @@
       pink_bed: "./furniture/pink_quilt.webp",
       race_bed: "./furniture/blue_quilt.webp"
     };
-
+    const FURNITURE_INTERACT_IMAGES = {
+      pink_sofa:  "./furniture_interact/pink_sofa.webp",
+      pink_car:   "./furniture_interact/pink_car.webp",
+      bathtub:    "./furniture_interact/bathtub.webp",
+      blue_sofa:  "./furniture_interact/blue_sofa.webp",
+      blue_car:   "./furniture_interact/blue_car.webp",
+      firetruck:  "./furniture_interact/firetruck.webp",
+      tent:       "./furniture_interact/tent.webp",
+      uni_horse:  "./furniture_interact/uni_horse.webp",
+      piano:      "./furniture_interact/piano.webp",
+      carousel:   "./furniture_interact/carousel.webp",
+      rocket:     "./furniture_interact/rocket.webp",
+      drums:      "./furniture_interact/drums.webp",
+      skateboard: "./furniture_interact/skateboard.webp"
+    };
     function getPetStageNum(level) {
       if (level >= 10) return 4;
       if (level >= 6)  return 3;
@@ -1045,7 +1059,8 @@
     }
 
     function getFurnitureBaseHTML(f, isActiveHere, pos) {
-      const img3d = FURNITURE_3D_IMAGES[f.svg];
+      const interactImg = isActiveHere ? FURNITURE_INTERACT_IMAGES[f.svg] : null;
+      const img3d = interactImg || FURNITURE_3D_IMAGES[f.svg];
       const fallbackHtml = getFurnitureFallbackSVG(f, isActiveHere, pos);
       if (!img3d) return fallbackHtml;
 
@@ -1110,10 +1125,6 @@
       if (f.svg === "tent") {
         return `<div class="relative w-full h-full">
           ${floatIcons}
-          <svg viewBox="0 0 170 128" class="w-full h-full overflow-visible">
-            <polygon points="85,12 14,114 54,114" fill="#22C55E" stroke="#14532D" stroke-width="3"/>
-            <polygon points="85,12 156,114 116,114" fill="#22C55E" stroke="#14532D" stroke-width="3"/>
-          </svg>
           <div class="absolute -right-6 bottom-0 text-3xl fire-flicker">🔥</div>
         </div>`;
       }
@@ -1273,6 +1284,7 @@
 
       clearTimeout(walkTimer);
       flipper.style.transform = `scaleX(${layout.flipX || 1})`;
+      flipper.style.opacity = FURNITURE_INTERACT_IMAGES[f.svg] ? "0" : "1";
       petX = pos.x;
       petY = pos.y;
       mover.style.transition = "left 0.45s ease-out, top 0.45s ease-out";
@@ -1329,6 +1341,7 @@
       const avatar = document.getElementById("pet-avatar");
 
       flipper.style.transform = "scaleX(1)";
+      flipper.style.opacity = "1";
       poseWrap.style.transform = "";
       avatar.style.clipPath = "";
       avatar.style.webkitMaskImage = "";
