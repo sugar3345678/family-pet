@@ -1148,7 +1148,7 @@
       return `<div class="relative w-full h-full">${floatIcons}</div>`;
     }
 
-    // ================= 10 秒全家具互動引擎 =================
+   // ================= 10 秒全家具互動引擎（底部漸層羽化、不硬切） =================
     function getInteractionPetLayout(f, pos, roomScale) {
       const s = roomScale || 0.8;
       if (f.svg === "pink_bed" || f.svg === "race_bed") {
@@ -1219,6 +1219,7 @@
       }
       return { pose: "pet-playing", flipX: 1, transform: `translate(0px, ${(6 * s).toFixed(1)}px) scale(0.92)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
     }
+
     function renderActiveInteractionOverlay() {
       const fgLayer = document.getElementById("room-fg-layer");
       const bar = document.getElementById("interaction-bar");
@@ -1336,7 +1337,7 @@
 
       if (completedNormally) {
         mover.style.transition = "left 0.6s ease-out, top 0.6s ease-out";
-        petX = Math.max(12, Math.min(88, petX + (petX > 50 ? -8 : 8)));
+        petX = Math.max(15, Math.min(85, petX + (petX > 50 ? -8 : 8)));
         petY = 78;
         mover.style.left = `${petX}%`;
         mover.style.top = `${petY}%`;
@@ -1516,7 +1517,7 @@
         if (dragMoved) {
           autoPanViewport(e.clientX);
           const rect = room.getBoundingClientRect();
-          petX = Math.max(6, Math.min(94, ((e.clientX - rect.left) / rect.width) * 100));
+          petX = Math.max(15, Math.min(85, ((e.clientX - rect.left) / rect.width) * 100));
           petY = Math.max(14, Math.min(89, ((e.clientY - rect.top) / rect.height) * 100));
           mover.style.left = `${petX}%`;
           mover.style.top = `${petY}%`;
