@@ -1222,14 +1222,7 @@
         hideClothes: false
       };
     }
-      if (f.act === "rock") {
-        return { pose: "pet-rocking", flipX: 1, transform: `translate(0px, ${(-8 * s).toFixed(1)}px) scale(0.88, 0.84)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
-      }
-      if (f.act === "float" || f.act === "ufo") {
-        return { pose: "pet-floating", flipX: 1, transform: f.act === "ufo" ? `translate(0px, ${(60 * s).toFixed(1)}px) scale(0.84)` : `translate(0px, ${(-12 * s).toFixed(1)}px) scale(0.86)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
-      }
-      return { pose: "pet-playing", flipX: 1, transform: `translate(0px, ${(6 * s).toFixed(1)}px) scale(0.92)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
-    }
+      
 
     function renderActiveInteractionOverlay() {
       const fgLayer = document.getElementById("room-fg-layer");
