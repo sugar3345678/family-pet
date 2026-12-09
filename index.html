@@ -106,6 +106,7 @@
     目前為本機測試模式（尚未偵測到 config.js，資料不會跨裝置同步）
   </div>
   <div id="err-banner" class="hidden bg-red-600 text-white text-xs p-2 font-mono break-all"></div>
+
   <!-- ================= Google 登入畫面 ================= -->
   <div id="auth-view" class="hidden fixed inset-0 z-50 bg-amber-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl p-8 shadow-xl border-2 border-amber-200 max-w-sm w-full text-center space-y-5">
@@ -120,6 +121,7 @@
       <p id="auth-err" class="hidden text-xs font-bold text-rose-500"></p>
     </div>
   </div>
+
   <!-- ================= 小孩端介面 (iPad mini) ================= -->
   <div id="kid-view" class="hidden max-w-4xl mx-auto p-3 sm:p-4">
     <div class="flex items-center justify-between gap-2 mb-3">
@@ -882,7 +884,7 @@
 
     async function saveState() {
       if (isFirebaseReady) {
-        if (!hasLoadedFromCloud) return; // 還沒同步完成，絕對不覆蓋雲端
+        if (!hasLoadedFromCloud || !familyDocRef) return; // 還沒同步完成，絕對不覆蓋雲端
         await setDoc(familyDocRef, state);
       } else {
         localStorage.setItem("joon_home_state_v14", JSON.stringify(state));
@@ -1519,8 +1521,8 @@
       hat:    { left: 50, top: 32, width: 88, height: 62, rotate: 0 },
       face:   { left: 50, top: 48, width: 48, height: 22, rotate: 0 },
       outfit: { left: 50, top: 80, width: 50, height: 36, rotate: 0 },
-      hand:   { left: 78, top: 72, width: 34, height: 34, rotate: 15 }, // 手持物：移到右手邊、縮小並微傾
-      back:   { left: 50, top: 66, width: 92, height: 56, rotate: 0 }   // 翅膀／背包：置中放背後
+      hand:   { left: 78, top: 72, width: 34, height: 34, rotate: 15 },
+      back:   { left: 50, top: 66, width: 92, height: 56, rotate: 0 }
     };
     const CLOTHES_TUNE = {
       bunny: {
@@ -1578,8 +1580,8 @@
     function render3DClothesOverlayHTML(petType, stage, outfitItem, faceItem, hatItem, handItem) {
       const slots = [
         { slot: "outfit", item: outfitItem },
-        { slot: "hat",    item: hatItem },  // 整顆頭放在眼鏡下面
-        { slot: "face",   item: faceItem }, // 眼鏡疊在最上層
+        { slot: "hat",    item: hatItem },
+        { slot: "face",   item: faceItem },
         { slot: "hand",   item: handItem }
       ].filter(x => x.item && x.item.ready3d);
 
@@ -1787,7 +1789,7 @@
                style="clip-path: inset(0 0 ${100 - headClip}% 0);" />
         </div>`;
       
-     const backItem = isBackItem(handItem) ? handItem : null;
+      const backItem = isBackItem(handItem) ? handItem : null;
       const frontHandItem = isBackItem(handItem) ? null : handItem;
 
       const backAccessoriesHTML = hideClothes ? "" :
@@ -1818,6 +1820,7 @@
           ${fallbackSvgOverlay}
         </div>`;
     }
+
     function renderFoodModal() {
       const kid = state.kids[currentKid];
       document.getElementById("modal-coins").textContent = kid.coins;
@@ -2483,65 +2486,6 @@
     window.saveSettings = async () => { state.discordWebhook = document.getElementById("webhook-input").value.trim(); await saveState(); alert("設定已儲存！"); };
 
     // ================= 路由與初始化 =================
-    setupPetDrag();
-    setupFurnitureDrag();
-
-    const role = new URLSearchParams(location.search).get("role");
-    if (role === "parent") {
-      document.getElementById("parent-view").classList.remove("hidden");
-      if (localStorage.getItem(PARENT_UNLOCK_KEY) === "1") {
-        document.getElementById("parent-lock").classList.add("hidden");
-        document.getElementById("parent-dashboard").classList.remove("hidden");
-      }
-    } else {
-      document.getElementById("kid-view").classList.remove("hidden");
-    }
-
-   window.forceSync = async (manual = false) => {
-      if (!isFirebaseReady || !familyDocRef) return;
-      try {
-        const snap = await getDocFromServer(familyDocRef);
-        if (snap.exists()) {
-          state = snap.data();
-          hasLoadedFromCloud = true;
-          renderAll(false);
-          if (manual) playTone(523, 0.08);
-        } else {
-          hasLoadedFromCloud = true;
-          await saveState();
-        }
-      } catch (e) {
-        console.warn("雲端同步重試中...", e);
-      }
-    };
-
-    if (isFirebaseReady) {
-      // 1. 打開捷徑當下立刻向伺服器抓最新資料（不讀本機舊快取）
-      window.forceSync(false);
-      // 2. 監聽即時變動（忽略還沒連上伺服器前的本機舊快取）
-      onSnapshot(familyDocRef, (snap) => {
-        if (snap.metadata.fromCache && !hasLoadedFromCloud) return;
-        if (snap.exists()) {
-          state = snap.data();
-          hasLoadedFromCloud = true;
-          renderAll(true);
-        } else {
-          hasLoadedFromCloud = true;
-          saveState();
-        }
-      });
-    } else {
-      const saved = localStorage.getItem("joon_home_state_v14");
-      if (saved) state = JSON.parse(saved);
-      renderAll(true);
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") window.forceSync(false);
-    });
-    window.addEventListener("pageshow", () => window.forceSync(false)); // 桌面捷徑從背景喚醒時強制拉最新
-    window.addEventListener("focus", () => window.forceSync(false));
-   // ================= 路由與初始化 =================
     setupPetDrag();
     setupFurnitureDrag();
 
