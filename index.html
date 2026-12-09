@@ -399,7 +399,7 @@
       <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
         <h2 class="font-black text-base mb-3">🪙 修改金幣、等級與房子大小</h2>
         <div class="space-y-3">
-          <div class="bg-pink-50/70 p-3 rounded-2xl border border-pink-100 space-y-2.5">
+          <div id="parent-card-sister" class="bg-pink-50/70 p-3 rounded-2xl border border-pink-100 space-y-2.5">
             <div class="flex items-center justify-between">
               <div class="font-black text-sm text-slate-700 flex items-center gap-1.5"><span class="text-xl">🐰</span> <span id="parent-label-sister">甜心兔寶</span></div>
               <div class="flex items-center gap-1.5">
@@ -430,7 +430,7 @@
             </div>
           </div>
 
-          <div class="bg-orange-50/70 p-3 rounded-2xl border border-orange-100 space-y-2.5">
+          <div id="parent-card-sister" class="bg-orange-50/70 p-3 rounded-2xl border border-orange-100 space-y-2.5">
             <div class="flex items-center justify-between">
               <div class="font-black text-sm text-slate-700 flex items-center gap-1.5"><span class="text-xl">🐯</span> <span id="parent-label-brother">元氣虎寶</span></div>
               <div class="flex items-center gap-1.5">
@@ -2185,6 +2185,10 @@
       if (count === 0) pendingList.innerHTML = `<p class="text-center text-slate-400 text-sm py-3">目前沒有待審核項目 ☕</p>`;
 
       ["sister", "brother"].forEach(k => {
+        const isEnabled = state.kids[k].enabled !== false;
+        const card = document.getElementById(`parent-card-${k}`);
+        if (card) card.classList.toggle("hidden", !isEnabled);
+
         const lbl = document.getElementById(`parent-label-${k}`);
         if (lbl) lbl.textContent = state.kids[k].name;
         const cEl = document.getElementById(`edit-coins-${k}`);
@@ -2198,18 +2202,29 @@
         const hEl = document.getElementById(`edit-house-${k}`);
         if (hEl) hEl.value = String(state.kids[k].houseLevel || 1);
         const tEl = document.getElementById(`toggle-kid-${k}`);
-        if (tEl) tEl.checked = state.kids[k].enabled !== false;
+        if (tEl) tEl.checked = isEnabled;
         const nEl = document.getElementById(`name-kid-${k}`);
         if (nEl && document.activeElement !== nEl) nEl.value = state.kids[k].name || "";
       });
 
       const targetSelect = document.getElementById("new-task-target");
       if (targetSelect) {
-        targetSelect.options[0].text = `🐰🐯 ${state.kids.sister.name}、${state.kids.brother.name}都要做`;
-        targetSelect.options[1].text = `🐰 只給${state.kids.sister.name}`;
-        targetSelect.options[2].text = `🐯 只給${state.kids.brother.name}`;
+        const sOn = state.kids.sister.enabled !== false;
+        const bOn = state.kids.brother.enabled !== false;
+        const prevVal = targetSelect.value;
+
+        let opts = [];
+        if (sOn && bOn) opts.push(`<option value="both">🐰🐯 ${state.kids.sister.name}、${state.kids.brother.name}都要做</option>`);
+        if (sOn) opts.push(`<option value="sister">🐰 只給${state.kids.sister.name}</option>`);
+        if (bOn) opts.push(`<option value="brother">🐯 只給${state.kids.brother.name}</option>`);
+
+        targetSelect.innerHTML = opts.join("");
+        if ([...targetSelect.options].some(o => o.value === prevVal)) {
+          targetSelect.value = prevVal;
+        }
       }
 
+      // 👇 這兩行原本的要保留
       document.getElementById("parent-all-tasks").innerHTML = state.tasks.map(t => `
         <button onclick="deleteTask('${t.id}')" class="bg-slate-100 hover:bg-rose-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-full">
           ${t.icon} ${t.title} (${t.coins}🪙) ✕
@@ -2462,6 +2477,7 @@
         return;
       }
       state.kids[kidId].enabled = checked;
+      renderParentView();
       await saveState();
     };
 
