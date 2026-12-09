@@ -122,15 +122,57 @@
     </div>
   </div>
 
+  <!-- ================= 新家庭首次設定精靈 ================= -->
+  <div id="setup-view" class="hidden fixed inset-0 z-50 bg-amber-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-amber-200 max-w-md w-full space-y-5">
+      <div class="text-center">
+        <div class="text-5xl mb-2">🏡✨</div>
+        <h1 class="text-2xl font-black text-slate-800">歡迎加入萌寵家事！</h1>
+        <p class="text-xs font-bold text-slate-400 mt-1">先幫家裡的小寶貝挑選寵物並取個名字吧</p>
+      </div>
+
+      <div>
+        <div class="text-xs font-black text-slate-500 mb-2">1. 選擇要養幾隻寵物：</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="selectSetupMode('both')" id="setup-mode-both" class="py-2.5 px-2 rounded-2xl font-black text-xs border-2 bg-amber-400 border-amber-500 text-amber-950 transition">
+            🐰🐯<br/>兩隻都要
+          </button>
+          <button type="button" onclick="selectSetupMode('sister')" id="setup-mode-sister" class="py-2.5 px-2 rounded-2xl font-black text-xs border-2 bg-white border-slate-200 text-slate-500 transition">
+            🐰<br/>只養甜心兔
+          </button>
+          <button type="button" onclick="selectSetupMode('brother')" id="setup-mode-brother" class="py-2.5 px-2 rounded-2xl font-black text-xs border-2 bg-white border-slate-200 text-slate-500 transition">
+            🐯<br/>只養元氣虎
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="text-xs font-black text-slate-500">2. 填寫寶貝的名字：</div>
+        <div id="setup-row-sister" class="flex items-center gap-2 bg-pink-50 p-3 rounded-2xl border border-pink-100">
+          <span class="text-2xl">🐰</span>
+          <input id="setup-name-sister" type="text" placeholder="甜心兔的小主人名字" class="flex-1 bg-white border-2 border-pink-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-pink-400" />
+        </div>
+        <div id="setup-row-brother" class="flex items-center gap-2 bg-orange-50 p-3 rounded-2xl border border-orange-100">
+          <span class="text-2xl">🐯</span>
+          <input id="setup-name-brother" type="text" placeholder="元氣虎的小主人名字" class="flex-1 bg-white border-2 border-orange-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-orange-400" />
+        </div>
+      </div>
+
+      <button onclick="finishFamilySetup()" class="w-full bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black py-3.5 rounded-2xl shadow-md text-base transition">
+        🚀 建立家庭並開始冒險！
+      </button>
+    </div>
+  </div>
+
   <!-- ================= 小孩端介面 (iPad mini) ================= -->
   <div id="kid-view" class="hidden max-w-4xl mx-auto p-3 sm:p-4">
     <div class="flex items-center justify-between gap-2 mb-3">
       <div class="flex gap-2">
         <button onclick="switchKid('sister')" id="btn-kid-sister" class="flex items-center gap-1.5 px-4 py-2 rounded-2xl font-black text-base sm:text-lg shadow-sm border-2 transition-all">
-          <span class="text-2xl">🐰</span> 宸希
+          <span class="text-2xl">🐰</span> 甜心兔寶
         </button>
         <button onclick="switchKid('brother')" id="btn-kid-brother" class="flex items-center gap-1.5 px-4 py-2 rounded-2xl font-black text-base sm:text-lg shadow-sm border-2 transition-all">
-          <span class="text-2xl">🐯</span> 翔岳
+          <span class="text-2xl">🐯</span> 元氣虎寶
         </button>
       </div>
       <div class="flex items-center gap-2">
@@ -276,7 +318,7 @@
         </div>
         <div class="flex-1 w-full">
           <div class="flex items-center justify-between mb-2 gap-2">
-            <h3 class="font-black text-lg text-slate-800" id="wardrobe-title">🐰 宸希的專屬衣櫃</h3>
+            <h3 class="font-black text-lg text-slate-800" id="wardrobe-title">🐰 專屬衣櫃</h3>
             <div class="flex items-center gap-1.5">
               <button id="btn-clear-preview" onclick="clearPreviewClothes()" class="hidden text-xs font-bold bg-violet-100 text-violet-700 px-3 py-1 rounded-full">取消試穿</button>
               <button onclick="clearAllClothes()" class="text-xs font-bold bg-rose-100 text-rose-600 px-3 py-1 rounded-full">全部脫掉</button>
@@ -359,7 +401,7 @@
         <div class="space-y-3">
           <div class="bg-pink-50/70 p-3 rounded-2xl border border-pink-100 space-y-2.5">
             <div class="flex items-center justify-between">
-              <div class="font-black text-sm text-slate-700 flex items-center gap-1.5"><span class="text-xl">🐰</span> 宸希</div>
+              <div class="font-black text-sm text-slate-700 flex items-center gap-1.5"><span class="text-xl">🐰</span> <span id="parent-label-sister">甜心兔寶</span></div>
               <div class="flex items-center gap-1.5">
                 <button onclick="adjustCoins('sister', -10)" class="bg-white border border-slate-200 text-slate-600 font-black px-2 py-1 rounded-xl text-xs active:scale-95">-10</button>
                 <input id="edit-coins-sister" type="number" inputmode="numeric" class="w-16 text-center font-black text-sm border-2 border-amber-300 rounded-xl py-1 bg-white" />
@@ -390,7 +432,7 @@
 
           <div class="bg-orange-50/70 p-3 rounded-2xl border border-orange-100 space-y-2.5">
             <div class="flex items-center justify-between">
-              <div class="font-black text-sm text-slate-700 flex items-center gap-1.5"><span class="text-xl">🐯</span> 翔岳</div>
+              <div class="font-black text-sm text-slate-700 flex items-center gap-1.5"><span class="text-xl">🐯</span> <span id="parent-label-brother">元氣虎寶</span></div>
               <div class="flex items-center gap-1.5">
                 <button onclick="adjustCoins('brother', -10)" class="bg-white border border-slate-200 text-slate-600 font-black px-2 py-1 rounded-xl text-xs active:scale-95">-10</button>
                 <input id="edit-coins-brother" type="number" inputmode="numeric" class="w-16 text-center font-black text-sm border-2 border-amber-300 rounded-xl py-1 bg-white" />
@@ -435,9 +477,9 @@
           <div class="grid grid-cols-2 gap-2">
             <input id="new-task-coins" type="number" value="15" min="5" step="5" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold" placeholder="獎勵金幣" />
             <select id="new-task-target" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold bg-slate-50">
-              <option value="both">🐰🐯 宸希、翔岳都要做</option>
-              <option value="sister">🐰 只給宸希</option>
-              <option value="brother">🐯 只給翔岳</option>
+              <option value="both">🐰🐯 兩個寶貝都要做</option>
+              <option value="sister">🐰 只給甜心兔寶</option>
+              <option value="brother">🐯 只給元氣虎寶</option>
             </select>
           </div>
           <button onclick="addNewTask()" class="w-full bg-emerald-500 text-white font-black py-2.5 rounded-xl shadow-sm">發佈任務</button>
@@ -445,6 +487,28 @@
         <div class="mt-4 pt-3 border-t border-slate-100">
           <h3 class="text-xs font-bold text-slate-400 mb-2">目前任務清單（點擊刪除）</h3>
           <div id="parent-all-tasks" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+        <h2 class="font-black text-base">👨‍👩‍👧 家庭成員設定（單寶家庭可關閉另一隻）</h2>
+        <div class="space-y-2 text-sm">
+          <div class="flex items-center justify-between gap-2 bg-pink-50/70 p-2.5 rounded-2xl border border-pink-100">
+            <label class="flex items-center gap-2 font-black text-slate-700 cursor-pointer">
+              <input id="toggle-kid-sister" type="checkbox" onchange="toggleKidEnabled('sister', this.checked)" class="w-4 h-4 accent-pink-500" />
+              🐰 兔子
+            </label>
+            <input id="name-kid-sister" type="text" placeholder="小孩名字" class="flex-1 max-w-[140px] border border-pink-200 rounded-xl px-2.5 py-1 text-xs font-bold bg-white" />
+            <button onclick="saveKidName('sister')" class="bg-pink-500 text-white font-black px-3 py-1 rounded-xl text-xs">改名</button>
+          </div>
+          <div class="flex items-center justify-between gap-2 bg-orange-50/70 p-2.5 rounded-2xl border border-orange-100">
+            <label class="flex items-center gap-2 font-black text-slate-700 cursor-pointer">
+              <input id="toggle-kid-brother" type="checkbox" onchange="toggleKidEnabled('brother', this.checked)" class="w-4 h-4 accent-orange-500" />
+              🐯 老虎
+            </label>
+            <input id="name-kid-brother" type="text" placeholder="小孩名字" class="flex-1 max-w-[140px] border border-orange-200 rounded-xl px-2.5 py-1 text-xs font-bold bg-white" />
+            <button onclick="saveKidName('brother')" class="bg-orange-500 text-white font-black px-3 py-1 rounded-xl text-xs">改名</button>
+          </div>
         </div>
       </div>
 
@@ -467,6 +531,7 @@
           <button onclick="location.href='?role=kid'" class="bg-sky-100 text-sky-700 font-bold text-xs py-2.5 rounded-xl">👀 預覽小孩畫面</button>
           <button onclick="lockParent()" class="bg-slate-100 text-slate-600 font-bold text-xs py-2.5 rounded-xl">🔒 登出上鎖</button>
         </div>
+        <button onclick="logoutGoogle()" class="w-full bg-rose-50 text-rose-600 font-bold text-xs py-2.5 rounded-xl border border-rose-100">🚪 切換 / 登出 Google 帳號</button>
       </div>
     </div>
   </div>
@@ -477,8 +542,6 @@
     import { initializeFirestore, doc, setDoc, onSnapshot, getDocFromServer } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { firebaseConfig } from "./config.js";
-
-   
 
     window.addEventListener("error", (ev) => {
       const b = document.getElementById("err-banner");
@@ -598,18 +661,17 @@
 
     function getMaxExp(level) {
       return Math.round(120 + (level - 1) * 120);
-    }  
+    }
 
     function getEvolutionInfo(petType, level) {
       const isBunny = petType === "bunny";
-      const bunnyBoost = isBunny ? 1.14 : 1;
       if (level >= 10) return { stage: 4, scale: 1.12, badge: "👑 傳說王者期", title: isBunny ? "夢幻公主兔" : "傳說虎王", nextLv: null };
       if (level >= 6)  return { stage: 3, scale: 1.04, badge: "✨ 閃耀星光期", title: isBunny ? "星光甜心兔" : "閃電元氣虎", nextLv: 10 };
       if (level >= 3)  return { stage: 2, scale: 0.94, badge: "🌟 活潑成長期", title: isBunny ? "活潑甜心兔" : "勇敢元氣虎", nextLv: 6 };
       return { stage: 1, scale: 0.82, badge: "🍼 可愛寶寶期", title: isBunny ? "甜心兔寶寶" : "元氣虎寶寶", nextLv: 3 };
     }
 
-    // ================= 宸希(甜心兔) 服飾 42 款 =================
+    // ================= 甜心兔 服飾 42 款 =================
     const BUNNY_CLOTHES = [
       { id: "b_h1", slot: "hat", name: "鑽石公主皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#38BDF8", ready3d: true, adj: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 } },
       { id: "b_h2", slot: "hat", name: "粉紅大蝴蝶結", icon: "🎀", cost: 20, style: "bow", c1: "#F472B6", c2: "#EC4899", ready3d: true, adj: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 } },
@@ -654,7 +716,8 @@
       { id: "b_x9", slot: "hand", name: "冰雪魔法杖", icon: "❄️", cost: 45, style: "wand", c1: "#38BDF8", c2: "#E0F2FE", ready3d: true },
       { id: "b_x10", slot: "hand", name: "甜心小提包", icon: "👜", cost: 30, style: "bag", c1: "#EC4899", c2: "#FACC15", ready3d: true }
     ];
-    // ================= 宸希(甜心兔) 全互動可移動家具 19 款 =================
+
+    // ================= 甜心兔 全互動可移動家具 19 款 =================
     const BUNNY_FURNITURE = [
       { id: "bf1",  name: "粉紅公主床",   icon: "🛏️", cost: 45, x: 24, y: 76, w: 230, h: 172, svg: "pink_bed",  act: "sleep",  tag: "睡覺 10秒", msg: "晚安喔！蓋好草莓被被睡覺囉！", end: "睡飽飽了！精神好好喔！", fx: ["💤","✨","🌙"], ready3d: true },
       { id: "bf19", name: "粉紅公主跑車", icon: "🚗", cost: 50, x: 78, y: 78, w: 205, h: 154, svg: "pink_car",  act: "drive",  tag: "開車兜風",  msg: "叭叭！開粉紅跑車出去兜風囉！", end: "兜風好好玩喔！安全停車！", fx: ["💖","💨","✨"], ready3d: true },
@@ -677,7 +740,7 @@
       { id: "bf18", name: "星星小夜燈",   icon: "🌟", cost: 30, x: 64, y: 20, w: 66,  h: 66,  svg: "star_lamp", act: "night",  tag: "開星空燈",  msg: "打開星星夜燈，房間變成夢幻星空了！", end: "天亮囉，又是開心的一天！", fx: ["🌟","🌙","✨"], ready3d: true }
     ];
 
-    // ================= 翔岳(元氣虎) 服飾 42 款 =================
+    // ================= 元氣虎 服飾 42 款 =================
     const TIGER_CLOTHES = [
       { id: "t_h1", slot: "hat", name: "黃金虎王皇冠", icon: "👑", cost: 30, style: "crown", c1: "#FACC15", c2: "#EF4444", ready3d: true },
       { id: "t_h2", slot: "hat", name: "帥氣紅色棒球帽", icon: "🧢", cost: 20, style: "cap", c1: "#EF4444", c2: "#1E293B", ready3d: true },
@@ -725,7 +788,7 @@
       { id: "t_x10", slot: "hand", name: "能量雷射盾", icon: "💠", cost: 50, style: "shield", c1: "#06B6D4", c2: "#E0F2FE", ready3d: true }
     ];
 
-    // ================= 翔岳(元氣虎) 全互動可移動家具 19 款 =================
+    // ================= 元氣虎 全互動可移動家具 19 款 =================
     const TIGER_FURNITURE = [
       { id: "tf1",  name: "極速賽車床",   icon: "🛏️", cost: 50, x: 24, y: 76, w: 230, h: 172, svg: "race_bed",  act: "sleep",     tag: "睡覺 10秒",   msg: "晚安！蓋好星星被被充飽電囉！", end: "充飽電力起床啦！衝啊！", fx: ["💤","⭐","🌙"], ready3d: true },
       { id: "tf10", name: "消防車",       icon: "🚒", cost: 35, x: 78, y: 78, w: 215, h: 161, svg: "firetruck", act: "firetruck", tag: "噴水滅火 10秒", msg: "嗚伊嗚伊！消防英雄出動，噴水滅火！", end: "太棒了！火全部撲滅囉，英雄大成功！", fx: ["💦","🚨","💧"], ready3d: true },
@@ -763,15 +826,15 @@
       pin: "1234",
       discordWebhook: "",
       kids: {
-        sister: { name: "宸希", petName: "甜心兔", petType: "bunny", coins: 80, level: 1, exp: 0, hunger: 85, lastHungerUpdate: Date.now(), houseLevel: 1, hasPoop: true, lastPoopDate: getTodayStr(), poopPos: { x: 28, y: 82 }, ownedClothes: [], equipped: { hat: null, face: null, outfit: null, hand: null }, ownedFurniture: [], placedFurniture: [], furniturePositions: {} },
-        brother: { name: "翔岳", petName: "元氣虎", petType: "tiger", coins: 80, level: 1, exp: 0, hunger: 80, lastHungerUpdate: Date.now(), houseLevel: 1, hasPoop: true, lastPoopDate: getTodayStr(), poopPos: { x: 72, y: 82 }, ownedClothes: [], equipped: { hat: null, face: null, outfit: null, hand: null }, ownedFurniture: [], placedFurniture: [], furniturePositions: {} }
+        sister: { enabled: true, name: "甜心兔寶", petName: "甜心兔", petType: "bunny", coins: 80, level: 1, exp: 0, hunger: 85, lastHungerUpdate: Date.now(), houseLevel: 1, hasPoop: true, lastPoopDate: getTodayStr(), poopPos: { x: 28, y: 82 }, ownedClothes: [], equipped: { hat: null, face: null, outfit: null, hand: null }, ownedFurniture: [], placedFurniture: [], furniturePositions: {} },
+        brother: { enabled: true, name: "元氣虎寶", petName: "元氣虎", petType: "tiger", coins: 80, level: 1, exp: 0, hunger: 80, lastHungerUpdate: Date.now(), houseLevel: 1, hasPoop: true, lastPoopDate: getTodayStr(), poopPos: { x: 72, y: 82 }, ownedClothes: [], equipped: { hat: null, face: null, outfit: null, hand: null }, ownedFurniture: [], placedFurniture: [], furniturePositions: {} }
       },
       tasks: [
         { id: "t1", icon: "🧸", title: "把玩具收好", coins: 15, target: "both", status: { sister: "todo", brother: "todo" } },
         { id: "t2", icon: "🪥", title: "自己刷牙洗臉", coins: 10, target: "both", status: { sister: "todo", brother: "todo" } },
         { id: "t3", icon: "🍽️", title: "乖乖吃完飯", coins: 15, target: "both", status: { sister: "todo", brother: "todo" } },
         { id: "t4", icon: "👟", title: "鞋子放整齊", coins: 10, target: "both", status: { sister: "todo", brother: "todo" } },
-        { id: "t5", icon: "📚", title: "看故事書10分鐘", coins: 20, target: "sister", status: { sister: "todo", brother: "todo" } }
+        { id: "t5", icon: "📚", title: "看故事書10分鐘", coins: 20, target: "both", status: { sister: "todo", brother: "todo" } }
       ],
       shop: [
         { id: "s1", icon: "📺", title: "看卡通15分鐘", coins: 40 },
@@ -783,12 +846,12 @@
     };
 
     let state = JSON.parse(JSON.stringify(defaultData));
-    let hasLoadedFromCloud = !isFirebaseReady; // 本機模式直接為 true，Firebase 模式要等抓到雲端才變 true
+    let hasLoadedFromCloud = !isFirebaseReady;
     let currentKid = "sister";
     let currentTab = "tasks";
     let wardrobeMode = "buy";
     let wardrobeSlot = "hat";
-    let previewClothes = {}; // 試穿暫存（不存檔、不影響房間寵物）
+    let previewClothes = {};
     let lastCoins = { sister: 80, brother: 80 };
     let petX = 50, petY = 78, walkTimer = null;
     let lastRoomBgKey = "";
@@ -813,6 +876,7 @@
       if (!state.kids.brother.petType) state.kids.brother.petType = "tiger";
       ["sister", "brother"].forEach(k => {
         const kid = state.kids[k];
+        if (typeof kid.enabled !== "boolean") kid.enabled = true;
         if (!kid.level || kid.level < 1) kid.level = 1;
         if (typeof kid.exp !== "number" || kid.exp < 0) kid.exp = 0;
         if (!kid.houseLevel) kid.houseLevel = 1;
@@ -883,7 +947,7 @@
 
     async function saveState() {
       if (isFirebaseReady) {
-        if (!hasLoadedFromCloud || !familyDocRef) return; // 還沒同步完成，絕對不覆蓋雲端
+        if (!hasLoadedFromCloud || !familyDocRef) return;
         await setDoc(familyDocRef, state);
       } else {
         localStorage.setItem("joon_home_state_v14", JSON.stringify(state));
@@ -1061,7 +1125,7 @@
       return `<div class="relative w-full h-full">${floatIcons}</div>`;
     }
 
-    // ================= 10 秒全家具互動引擎（單張站姿圖模擬坐／開／躺） =================
+    // ================= 10 秒全家具互動引擎 =================
     function getInteractionPetLayout(f, pos, roomScale) {
       const s = roomScale || 0.8;
       if (f.svg === "pink_bed" || f.svg === "race_bed") {
@@ -1525,41 +1589,16 @@
     };
     const CLOTHES_TUNE = {
       bunny: {
-        1: {
-          headClip: 52,
-          outfit: { top: 78, width: 46 },
-          hat: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 }
-        },
-        2: {
-          headClip: 52,
-          hat: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 }
-        },
-        3: {
-          headClip: 52,
-          hat: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 }
-        },
-        4: {
-          headClip: 52,
-          hat: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 }
-        }
+        1: { headClip: 52, outfit: { top: 78, width: 46 }, hat: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 } },
+        2: { headClip: 52, hat: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 } },
+        3: { headClip: 52, hat: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 } },
+        4: { headClip: 52, hat: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 } }
       },
-      tiger: { 
-        1: {
-          headClip: 54.5,
-          hat: { left: 47, top: 21.5, width: 92, height: 112.5, rotate: -0.5 }
-        },
-        2: {
-          headClip: 54.5,
-          hat: { left: 47, top: 21.5, width: 92, height: 112.5, rotate: -0.5 }
-        },
-        3: {
-          headClip: 54.5,
-          hat: { left: 47, top: 21.5, width: 92, height: 112.5, rotate: -0.5 }
-        },
-        4: {
-          headClip: 54.5,
-          hat: { left: 47, top: 21.5, width: 92, height: 112.5, rotate: -0.5 }
-        }
+      tiger: {
+        1: { headClip: 54.5, hat: { left: 47, top: 21.5, width: 92, height: 112.5, rotate: -0.5 } },
+        2: { headClip: 54.5, hat: { left: 47, top: 21.5, width: 92, height: 112.5, rotate: -0.5 } },
+        3: { headClip: 54.5, hat: { left: 47, top: 21.5, width: 92, height: 112.5, rotate: -0.5 } },
+        4: { headClip: 54.5, hat: { left: 47, top: 21.5, width: 92, height: 112.5, rotate: -0.5 } }
       }
     };
 
@@ -1787,7 +1826,7 @@
                class="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
                style="clip-path: inset(0 0 ${100 - headClip}% 0);" />
         </div>`;
-      
+
       const backItem = isBackItem(handItem) ? handItem : null;
       const frontHandItem = isBackItem(handItem) ? null : handItem;
 
@@ -1874,6 +1913,10 @@
     }
 
     function renderKidView() {
+      if (state.kids[currentKid]?.enabled === false) {
+        currentKid = currentKid === "sister" ? "brother" : "sister";
+      }
+
       const kid = state.kids[currentKid];
       const evo = getEvolutionInfo(kid.petType, kid.level);
       const maxExp = getMaxExp(kid.level);
@@ -1886,7 +1929,16 @@
       lastCoins[currentKid] = kid.coins;
 
       ["sister", "brother"].forEach(k => {
-        document.getElementById(`btn-kid-${k}`).className = k === currentKid
+        const btn = document.getElementById(`btn-kid-${k}`);
+        const kData = state.kids[k];
+        if (kData.enabled === false) {
+          btn.classList.add("hidden");
+          return;
+        }
+        btn.classList.remove("hidden");
+        const icon = k === "sister" ? "🐰" : "🐯";
+        btn.innerHTML = `<span class="text-2xl">${icon}</span> ${kData.name}`;
+        btn.className = k === currentKid
           ? "flex items-center gap-1.5 px-4 py-2 rounded-2xl font-black text-base sm:text-lg shadow border-2 bg-amber-400 border-amber-500 text-amber-950 scale-105 transition-all"
           : "flex items-center gap-1.5 px-4 py-2 rounded-2xl font-black text-base sm:text-lg shadow-sm border-2 bg-white border-slate-200 text-slate-400 transition-all";
       });
@@ -2009,9 +2061,8 @@
 
       const allClothesForKid = currentKid === "sister" ? BUNNY_CLOTHES : TIGER_CLOTHES;
       const readyClothesCount = allClothesForKid.filter(c => c.ready3d !== false).length;
-      document.getElementById("wardrobe-title").textContent = currentKid === "sister"
-        ? `🐰 宸希的專屬衣櫃 (${readyClothesCount}款)`
-        : `🐯 翔岳的專屬衣櫃 (${readyClothesCount}款)`;
+      const kidIcon = currentKid === "sister" ? "🐰" : "🐯";
+      document.getElementById("wardrobe-title").textContent = `${kidIcon} ${kid.name}的專屬衣櫃 (${readyClothesCount}款)`;
       document.getElementById("wmode-closet").className = wardrobeMode === "closet" ? "py-2 rounded-xl font-black text-sm border-2 bg-emerald-500 border-emerald-600 text-white" : "py-2 rounded-xl font-black text-sm border-2 bg-white border-slate-200 text-slate-500";
       document.getElementById("wmode-buy").className = wardrobeMode === "buy" ? "py-2 rounded-xl font-black text-sm border-2 bg-amber-400 border-amber-500 text-amber-950" : "py-2 rounded-xl font-black text-sm border-2 bg-white border-slate-200 text-slate-500";
       ["hat", "face", "outfit", "hand"].forEach(s => {
@@ -2058,7 +2109,7 @@
       }
 
       const fCat = getFurnitureCatalog(currentKid);
-      document.getElementById("furniture-title").textContent = currentKid === "sister" ? `🐰 宸希互動家具店 (${fCat.length}款)` : `🐯 翔岳互動家具店 (${fCat.length}款)`;
+      document.getElementById("furniture-title").textContent = `${kidIcon} ${kid.name}互動家具店 (${fCat.length}款)`;
       document.getElementById("kid-furniture-grid").innerHTML = fCat.map(f => {
         const owned = kid.ownedFurniture.includes(f.id);
         const placed = kid.placedFurniture.includes(f.id);
@@ -2134,6 +2185,8 @@
       if (count === 0) pendingList.innerHTML = `<p class="text-center text-slate-400 text-sm py-3">目前沒有待審核項目 ☕</p>`;
 
       ["sister", "brother"].forEach(k => {
+        const lbl = document.getElementById(`parent-label-${k}`);
+        if (lbl) lbl.textContent = state.kids[k].name;
         const cEl = document.getElementById(`edit-coins-${k}`);
         if (cEl && document.activeElement !== cEl) cEl.value = state.kids[k].coins;
         const lvEl = document.getElementById(`edit-lv-${k}`);
@@ -2144,7 +2197,18 @@
         if (maxEl) maxEl.textContent = `/${getMaxExp(state.kids[k].level)}`;
         const hEl = document.getElementById(`edit-house-${k}`);
         if (hEl) hEl.value = String(state.kids[k].houseLevel || 1);
+        const tEl = document.getElementById(`toggle-kid-${k}`);
+        if (tEl) tEl.checked = state.kids[k].enabled !== false;
+        const nEl = document.getElementById(`name-kid-${k}`);
+        if (nEl && document.activeElement !== nEl) nEl.value = state.kids[k].name || "";
       });
+
+      const targetSelect = document.getElementById("new-task-target");
+      if (targetSelect) {
+        targetSelect.options[0].text = `🐰🐯 ${state.kids.sister.name}、${state.kids.brother.name}都要做`;
+        targetSelect.options[1].text = `🐰 只給${state.kids.sister.name}`;
+        targetSelect.options[2].text = `🐯 只給${state.kids.brother.name}`;
+      }
 
       document.getElementById("parent-all-tasks").innerHTML = state.tasks.map(t => `
         <button onclick="deleteTask('${t.id}')" class="bg-slate-100 hover:bg-rose-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-full">
@@ -2390,6 +2454,25 @@
       document.getElementById("parent-lock").classList.remove("hidden");
     };
 
+    window.toggleKidEnabled = async (kidId, checked) => {
+      const otherId = kidId === "sister" ? "brother" : "sister";
+      if (!checked && state.kids[otherId].enabled === false) {
+        alert("至少要保留一隻寵物喔！");
+        document.getElementById(`toggle-kid-${kidId}`).checked = true;
+        return;
+      }
+      state.kids[kidId].enabled = checked;
+      await saveState();
+    };
+
+    window.saveKidName = async (kidId) => {
+      const val = document.getElementById(`name-kid-${kidId}`).value.trim();
+      if (!val) return alert("請輸入名字！");
+      state.kids[kidId].name = val;
+      await saveState();
+      alert(`已將名字修改為「${val}」！`);
+    };
+
     window.adjustCoins = async (kidId, delta) => {
       try {
         state.kids[kidId].coins = Math.max(0, Number(state.kids[kidId].coins || 0) + delta);
@@ -2455,7 +2538,7 @@
         state.kids.sister.lastHungerUpdate = now;
         state.kids.brother.lastHungerUpdate = now;
         await saveState();
-        alert(`已模擬經過半天！\n宸希的甜心兔飽食度：${state.kids.sister.hunger}%\n翔岳的元氣虎飽食度：${state.kids.brother.hunger}%`);
+        alert(`已模擬經過半天！\n${state.kids.sister.name}的甜心兔飽食度：${state.kids.sister.hunger}%\n${state.kids.brother.name}的元氣虎飽食度：${state.kids.brother.hunger}%`);
       } catch (e) { alert("儲存失敗！請檢查 Firebase 規則：\n" + e.message); }
     };
     window.triggerPoopNow = async () => {
@@ -2466,20 +2549,20 @@
           state.kids[k].poopPos = randomPoopPos();
         });
         await saveState();
-        alert("💩 甜心兔跟元氣虎都大便了！快叫宸希跟翔岳去清理吧！");
+        alert("💩 甜心兔跟元氣虎都大便了！快叫寶貝去清理吧！");
       } catch (e) { alert("觸發失敗：\n" + e.message); }
     };
     window.bonusCoins = async () => {
       try {
         state.kids.sister.coins += 50; state.kids.brother.coins += 50;
-        await saveState(); alert("已發送 50 金幣給宸希和翔岳！");
+        await saveState(); alert(`已發送 50 金幣給${state.kids.sister.name}和${state.kids.brother.name}！`);
       } catch (e) { alert("發送失敗：\n" + e.message); }
     };
     window.testLevelUp = async () => {
       try {
         state.kids.sister.level++; state.kids.brother.level++;
         await saveState();
-        alert(`已幫兩隻寵物升 1 級！\n宸希：Lv.${state.kids.sister.level} (${getEvolutionInfo("bunny", state.kids.sister.level).title})\n翔岳：Lv.${state.kids.brother.level} (${getEvolutionInfo("tiger", state.kids.brother.level).title})`);
+        alert(`已幫兩隻寵物升 1 級！\n${state.kids.sister.name}：Lv.${state.kids.sister.level} (${getEvolutionInfo("bunny", state.kids.sister.level).title})\n${state.kids.brother.name}：Lv.${state.kids.brother.level} (${getEvolutionInfo("tiger", state.kids.brother.level).title})`);
       } catch (e) { alert("升級失敗：\n" + e.message); }
     };
     window.saveSettings = async () => { state.discordWebhook = document.getElementById("webhook-input").value.trim(); await saveState(); alert("設定已儲存！"); };
@@ -2516,6 +2599,44 @@
       }
     };
 
+    let setupMode = "both";
+
+    window.selectSetupMode = (mode) => {
+      setupMode = mode;
+      ["both", "sister", "brother"].forEach(m => {
+        const btn = document.getElementById(`setup-mode-${m}`);
+        btn.className = m === mode
+          ? "py-2.5 px-2 rounded-2xl font-black text-xs border-2 bg-amber-400 border-amber-500 text-amber-950 transition"
+          : "py-2.5 px-2 rounded-2xl font-black text-xs border-2 bg-white border-slate-200 text-slate-500 transition";
+      });
+      document.getElementById("setup-row-sister").classList.toggle("hidden", mode === "brother");
+      document.getElementById("setup-row-brother").classList.toggle("hidden", mode === "sister");
+    };
+
+    window.finishFamilySetup = async () => {
+      const needSister = setupMode !== "brother";
+      const needBrother = setupMode !== "sister";
+      const sName = document.getElementById("setup-name-sister").value.trim();
+      const bName = document.getElementById("setup-name-brother").value.trim();
+
+      if (needSister && !sName) return alert("請填寫甜心兔的小主人名字喔！");
+      if (needBrother && !bName) return alert("請填寫元氣虎的小主人名字喔！");
+
+      state = JSON.parse(JSON.stringify(defaultData));
+      state.kids.sister.enabled = needSister;
+      state.kids.brother.enabled = needBrother;
+      if (needSister) state.kids.sister.name = sName;
+      if (needBrother) state.kids.brother.name = bName;
+
+      currentKid = needSister ? "sister" : "brother";
+
+      hasLoadedFromCloud = true;
+      await saveState();
+      document.getElementById("setup-view").classList.add("hidden");
+      showRoleView();
+      renderAll(false);
+    };
+
     window.logoutGoogle = async () => {
       if (!auth || !confirm("確定要登出目前的 Google 帳號嗎？")) return;
       if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
@@ -2532,13 +2653,14 @@
         if (snap.exists()) {
           state = snap.data();
           hasLoadedFromCloud = true;
+          document.getElementById("setup-view").classList.add("hidden");
           renderAll(false);
           if (manual) playTone(523, 0.08);
         } else {
-          // 新家庭第一次登入：解鎖並建立全新的初始存檔
-          hasLoadedFromCloud = true;
-          await saveState();
-          renderAll(false);
+          document.getElementById("kid-view").classList.add("hidden");
+          document.getElementById("parent-view").classList.add("hidden");
+          document.getElementById("setup-view").classList.remove("hidden");
+          selectSetupMode("both");
         }
       } catch (e) {
         console.warn("雲端同步重試中...", e);
@@ -2570,6 +2692,7 @@
           hasLoadedFromCloud = false;
           document.getElementById("kid-view").classList.add("hidden");
           document.getElementById("parent-view").classList.add("hidden");
+          document.getElementById("setup-view").classList.add("hidden");
           authView.classList.remove("hidden");
         }
       });
