@@ -722,25 +722,25 @@
 
     // ================= 甜心兔 全互動可移動家具 19 款 =================
     const BUNNY_FURNITURE = [
-      { id: "bf1",  name: "粉紅公主床",   icon: "🛏️", cost: 45, x: 24, y: 76, w: 230, h: 172, svg: "pink_bed",  act: "sleep",  tag: "睡覺 10秒", msg: "晚安喔！蓋好草莓被被睡覺囉！", end: "睡飽飽了！精神好好喔！", fx: ["💤","✨","🌙"], ready3d: true },
+      { id: "bf1",  name: "粉紅公主床",   icon: "🛏️", cost: 45, x: 20, y: 74, w: 230, h: 172, svg: "pink_bed",  act: "sleep",  tag: "睡覺 10秒", msg: "晚安喔！蓋好草莓被被睡覺囉！", end: "睡飽飽了！精神好好喔！", fx: ["💤","✨","🌙"], ready3d: true },
       { id: "bf19", name: "粉紅公主跑車", icon: "🚗", cost: 50, x: 78, y: 78, w: 205, h: 154, svg: "pink_car",  act: "drive",  tag: "開車兜風",  msg: "叭叭！開粉紅跑車出去兜風囉！", end: "兜風好好玩喔！安全停車！", fx: ["💖","💨","✨"], ready3d: true },
-      { id: "bf2",  name: "草莓軟沙發",   icon: "🛋️", cost: 45, x: 76, y: 64, w: 166, h: 104, svg: "pink_sofa", act: "sit",    tag: "坐沙發",    msg: "草莓沙發軟綿綿的好舒服！", end: "休息夠了，繼續玩吧！", fx: ["💖","🎵","✨"], ready3d: true },
-      { id: "bf11", name: "夢幻泡泡浴缸", icon: "🛁", cost: 50, x: 52, y: 78, w: 196, h: 147, svg: "bathtub",   act: "bath",   tag: "泡泡泡澡",  msg: "呼呼！好多香香的泡泡喔！", end: "洗完澡香噴噴的好乾淨！", fx: ["🫧","✨","🫧"], ready3d: true },
-      { id: "bf3",  name: "櫻花大盆栽",   icon: "🌸", cost: 25, x: 28, y: 62, w: 72,  h: 72,  svg: "sakura",    act: "play",   tag: "賞櫻花",    msg: "幫櫻花澆澆水，花瓣飄下來了！", end: "櫻花開得好漂亮喔！", fx: ["🌸","💧","🌸"], ready3d: true },
-      { id: "bf4",  name: "夢幻梳妝鏡",   icon: "🪞", cost: 35, x: 58, y: 54, w: 76,  h: 82,  svg: "mirror",    act: "play",   tag: "照鏡子",    msg: "魔鏡魔鏡，我今天是不是超可愛！", end: "打扮得漂漂亮亮囉！", fx: ["✨","💖","💎"], ready3d: true },
-      { id: "bf5",  name: "粉紅小鋼琴",   icon: "🎹", cost: 60, x: 38, y: 66, w: 86,  h: 76,  svg: "piano",     act: "music",  tag: "彈鋼琴",    msg: "噹噹噹！我彈一首好聽的歌給你聽！", end: "謝謝大家的掌聲！", fx: ["🎵","🎶","✨"], ready3d: true },
-      { id: "bf6",  name: "彩虹雲朵地毯", icon: "🌈", cost: 30, x: 46, y: 86, w: 110, h: 64,  svg: "cloud_rug", act: "rock",   tag: "地毯打滾",  msg: "在彩虹雲朵上滾來滾去好開心！", end: "軟軟的地毯最棒了！", fx: ["🌈","☁️","✨"], ready3d: true },
+      { id: "bf2",  name: "草莓軟沙發",   icon: "🛋️", cost: 45, x: 50, y: 66, w: 166, h: 104, svg: "pink_sofa", act: "sit",    tag: "坐沙發",    msg: "草莓沙發軟綿綿的好舒服！", end: "休息夠了，繼續玩吧！", fx: ["💖","🎵","✨"], ready3d: true },
+      { id: "bf11", name: "夢幻泡泡浴缸", icon: "🛁", cost: 50, x: 40, y: 82, w: 196, h: 147, svg: "bathtub",   act: "bath",   tag: "泡泡泡澡",  msg: "呼呼！好多香香的泡泡喔！", end: "洗完澡香噴噴的好乾淨！", fx: ["🫧","✨","🫧"], ready3d: true },
+      { id: "bf3",  name: "櫻花大盆栽",   icon: "🌸", cost: 25, x: 14, y: 62, w: 72,  h: 72,  svg: "sakura",    act: "play",   tag: "賞櫻花",    msg: "幫櫻花澆澆水，花瓣飄下來了！", end: "櫻花開得好漂亮喔！", fx: ["🌸","💧","🌸"], ready3d: true },
+      { id: "bf4",  name: "夢幻梳妝鏡",   icon: "🪞", cost: 35, x: 66, y: 56, w: 76,  h: 82,  svg: "mirror",    act: "play",   tag: "照鏡子",    msg: "魔鏡魔鏡，我今天是不是超可愛！", end: "打扮得漂漂亮亮囉！", fx: ["✨","💖","💎"], ready3d: true },
+      { id: "bf5",  name: "粉紅小鋼琴",   icon: "🎹", cost: 60, x: 32, y: 62, w: 86,  h: 76,  svg: "piano",     act: "music",  tag: "彈鋼琴",    msg: "噹噹噹！我彈一首好聽的歌給你聽！", end: "謝謝大家的掌聲！", fx: ["🎵","🎶","✨"], ready3d: true },
+      { id: "bf6",  name: "彩虹雲朵地毯", icon: "🌈", cost: 30, x: 56, y: 88, w: 110, h: 64,  svg: "cloud_rug", act: "rock",   tag: "地毯打滾",  msg: "在彩虹雲朵上滾來滾去好開心！", end: "軟軟的地毯最棒了！", fx: ["🌈","☁️","✨"], ready3d: true },
       { id: "bf7",  name: "泰迪大熊熊",   icon: "🧸", cost: 35, x: 88, y: 74, w: 80,  h: 80,  svg: "teddy",     act: "play",   tag: "抱抱熊熊",  msg: "給泰迪大熊熊一個大大的擁抱！", end: "熊熊說他也好喜歡你喔！", fx: ["💕","🧸","✨"], ready3d: true },
       { id: "bf8",  name: "旋轉木馬擺飾", icon: "🎠", cost: 55, x: 16, y: 86, w: 86,  h: 86,  svg: "carousel",  act: "rock",   tag: "騎木馬",    msg: "哇！搭上旋轉木馬轉圈圈囉！", end: "旋轉木馬太好玩啦！", fx: ["✨","🎵","🎠"], ready3d: true },
-      { id: "bf9",  name: "草莓下午茶",   icon: "🍰", cost: 25, x: 54, y: 70, w: 68,  h: 68,  svg: "tea_set",   act: "play",   tag: "喝下午茶",  msg: "一起來享受草莓蛋糕下午茶吧！", end: "甜點吃得好滿足喔！", fx: ["🍰","☕","💖"], ready3d: true },
-      { id: "bf10", name: "水晶愛心吊燈", icon: "🎐", cost: 40, x: 48, y: 18, w: 72,  h: 72,  svg: "lamp_pink", act: "glow",   tag: "點亮吊燈",  msg: "哇！水晶吊燈發出夢幻光芒了！", end: "房間變得亮晶晶的！", fx: ["✨","💎","💖"], ready3d: true },
-      { id: "bf12", name: "獨角獸搖搖馬", icon: "🦄", cost: 50, x: 32, y: 82, w: 84,  h: 84,  svg: "uni_horse", act: "rock",   tag: "騎獨角獸",  msg: "駕！騎著獨角獸搖搖馬飛起來囉！", end: "獨角獸跑得好開心！", fx: ["🦄","🌈","✨"], ready3d: true },
-      { id: "bf13", name: "花朵小壁鐘",   icon: "⏰", cost: 20, x: 24, y: 26, w: 62,  h: 62,  svg: "clock_flw", act: "music",  tag: "聽報時",    msg: "叮咚叮咚！花朵時鐘唱歌報時了！", end: "記得當個守時的小寶貝喔！", fx: ["🎵","⏰","🌸"], ready3d: true },
-      { id: "bf14", name: "童話故事書架", icon: "📚", cost: 30, x: 66, y: 62, w: 76,  h: 76,  svg: "bookshelf", act: "play",   tag: "看故事書",  msg: "翻開童話書，裡面有公主跟城堡喔！", end: "看完一本精彩的故事書了！", fx: ["📖","✨","👑"], ready3d: true },
-      { id: "bf15", name: "愛心抱枕堆",   icon: "🩷", cost: 20, x: 90, y: 64, w: 66,  h: 66,  svg: "pillows",   act: "play",   tag: "跳抱枕堆",  msg: "撲通！跳進滿滿的愛心抱枕裡面！", end: "軟呼呼的好好玩！", fx: ["🩷","💖","✨"], ready3d: true },
-      { id: "bf16", name: "蝴蝶結電視",   icon: "📺", cost: 45, x: 46, y: 58, w: 80,  h: 72,  svg: "tv_pink",   act: "play",   tag: "看卡通",    msg: "打開蝴蝶結電視看可愛卡通囉！", end: "看完一集，讓眼睛休息一下！", fx: ["📺","✨","🎀"], ready3d: true },
-      { id: "bf17", name: "玫瑰花瓶",     icon: "💐", cost: 25, x: 34, y: 68, w: 66,  h: 66,  svg: "roses",     act: "play",   tag: "聞花香",    msg: "深呼吸，玫瑰花聞起來好香喔！", end: "心情都變漂亮了！", fx: ["🌹","✨","💖"], ready3d: true },
-      { id: "bf18", name: "星星小夜燈",   icon: "🌟", cost: 30, x: 64, y: 20, w: 66,  h: 66,  svg: "star_lamp", act: "night",  tag: "開星空燈",  msg: "打開星星夜燈，房間變成夢幻星空了！", end: "天亮囉，又是開心的一天！", fx: ["🌟","🌙","✨"], ready3d: true }
+      { id: "bf9",  name: "草莓下午茶",   icon: "🍰", cost: 25, x: 58, y: 74, w: 68,  h: 68,  svg: "tea_set",   act: "play",   tag: "喝下午茶",  msg: "一起來享受草莓蛋糕下午茶吧！", end: "甜點吃得好滿足喔！", fx: ["🍰","☕","💖"], ready3d: true },
+      { id: "bf10", name: "水晶愛心吊燈", icon: "🎐", cost: 40, x: 50, y: 18, w: 72,  h: 72,  svg: "lamp_pink", act: "glow",   tag: "點亮吊燈",  msg: "哇！水晶吊燈發出夢幻光芒了！", end: "房間變得亮晶晶的！", fx: ["✨","💎","💖"], ready3d: true },
+      { id: "bf12", name: "獨角獸搖搖馬", icon: "🦄", cost: 50, x: 30, y: 84, w: 84,  h: 84,  svg: "uni_horse", act: "rock",   tag: "騎獨角獸",  msg: "駕！騎著獨角獸搖搖馬飛起來囉！", end: "獨角獸跑得好開心！", fx: ["🦄","🌈","✨"], ready3d: true },
+      { id: "bf13", name: "花朵小壁鐘",   icon: "⏰", cost: 20, x: 20, y: 24, w: 62,  h: 62,  svg: "clock_flw", act: "music",  tag: "聽報時",    msg: "叮咚叮咚！花朵時鐘唱歌報時了！", end: "記得當個守時的小寶貝喔！", fx: ["🎵","⏰","🌸"], ready3d: true },
+      { id: "bf14", name: "童話故事書架", icon: "📚", cost: 30, x: 80, y: 58, w: 76,  h: 76,  svg: "bookshelf", act: "play",   tag: "看故事書",  msg: "翻開童話書，裡面有公主跟城堡喔！", end: "看完一本精彩的故事書了！", fx: ["📖","✨","👑"], ready3d: true },
+      { id: "bf15", name: "愛心抱枕堆",   icon: "🩷", cost: 20, x: 88, y: 64, w: 66,  h: 66,  svg: "pillows",   act: "play",   tag: "跳抱枕堆",  msg: "撲通！跳進滿滿的愛心抱枕裡面！", end: "軟呼呼的好好玩！", fx: ["🩷","💖","✨"], ready3d: true },
+      { id: "bf16", name: "蝴蝶結電視",   icon: "📺", cost: 45, x: 48, y: 56, w: 80,  h: 72,  svg: "tv_pink",   act: "play",   tag: "看卡通",    msg: "打開蝴蝶結電視看可愛卡通囉！", end: "看完一集，讓眼睛休息一下！", fx: ["📺","✨","🎀"], ready3d: true },
+      { id: "bf17", name: "玫瑰花瓶",     icon: "💐", cost: 25, x: 38, y: 68, w: 66,  h: 66,  svg: "roses",     act: "play",   tag: "聞花香",    msg: "深呼吸，玫瑰花聞起來好香喔！", end: "心情都變漂亮了！", fx: ["🌹","✨","💖"], ready3d: true },
+      { id: "bf18", name: "星星小夜燈",   icon: "🌟", cost: 30, x: 78, y: 20, w: 66,  h: 66,  svg: "star_lamp", act: "night",  tag: "開星空燈",  msg: "打開星星夜燈，房間變成夢幻星空了！", end: "天亮囉，又是開心的一天！", fx: ["🌟","🌙","✨"], ready3d: true }
     ];
 
     // ================= 元氣虎 服飾 44 款 =================
@@ -793,25 +793,25 @@
 
     // ================= 元氣虎 全互動可移動家具 19 款 =================
     const TIGER_FURNITURE = [
-      { id: "tf1",  name: "極速賽車床",   icon: "🛏️", cost: 50, x: 24, y: 76, w: 230, h: 172, svg: "race_bed",  act: "sleep",     tag: "睡覺 10秒",   msg: "晚安！蓋好星星被被充飽電囉！", end: "充飽電力起床啦！衝啊！", fx: ["💤","⭐","🌙"], ready3d: true },
-      { id: "tf10", name: "消防車",       icon: "🚒", cost: 35, x: 78, y: 78, w: 215, h: 161, svg: "firetruck", act: "firetruck", tag: "噴水滅火 10秒", msg: "嗚伊嗚伊！消防英雄出動，噴水滅火！", end: "太棒了！火全部撲滅囉，英雄大成功！", fx: ["💦","🚨","💧"], ready3d: true },
-      { id: "tf19", name: "酷炫藍跑車",   icon: "🏎️", cost: 50, x: 50, y: 80, w: 205, h: 154, svg: "blue_car",  act: "drive",     tag: "開車飆速",    msg: "轟隆隆！坐進藍跑車極速出發！", end: "第一名衝線！安全停車！", fx: ["💨","⚡","🏁"], ready3d: true },
-      { id: "tf2",  name: "藍白酷沙發",   icon: "🛋️", cost: 45, x: 78, y: 64, w: 166, h: 104, svg: "blue_sofa", act: "sit",       tag: "坐沙發",      msg: "坐在帥氣大沙發上休息一下！", end: "休息好了，繼續冒險！", fx: ["⚡","🎵","✨"], ready3d: true },
-      { id: "tf9",  name: "探險小帳篷",   icon: "⛺", cost: 45, x: 24, y: 86, w: 170, h: 128, svg: "tent",      act: "sleep",     tag: "露營睡覺",    msg: "在秘密探險帳篷裡露營睡覺囉！", end: "早安！露營睡得好舒服！", fx: ["💤","⛺","⭐"], ready3d: true },
+      { id: "tf1",  name: "極速賽車床",   icon: "🛏️", cost: 50, x: 20, y: 74, w: 230, h: 172, svg: "race_bed",  act: "sleep",     tag: "睡覺 10秒",   msg: "晚安！蓋好星星被被充飽電囉！", end: "充飽電力起床啦！衝啊！", fx: ["💤","⭐","🌙"], ready3d: true },
+      { id: "tf10", name: "消防車",       icon: "🚒", cost: 35, x: 80, y: 78, w: 215, h: 161, svg: "firetruck", act: "firetruck", tag: "噴水滅火 10秒", msg: "嗚伊嗚伊！消防英雄出動，噴水滅火！", end: "太棒了！火全部撲滅囉，英雄大成功！", fx: ["💦","🚨","💧"], ready3d: true },
+      { id: "tf19", name: "酷炫藍跑車",   icon: "🏎️", cost: 50, x: 48, y: 82, w: 205, h: 154, svg: "blue_car",  act: "drive",     tag: "開車飆速",    msg: "轟隆隆！坐進藍跑車極速出發！", end: "第一名衝線！安全停車！", fx: ["💨","⚡","🏁"], ready3d: true },
+      { id: "tf2",  name: "藍白酷沙發",   icon: "🛋️", cost: 45, x: 50, y: 66, w: 166, h: 104, svg: "blue_sofa", act: "sit",       tag: "坐沙發",      msg: "坐在帥氣大沙發上休息一下！", end: "休息好了，繼續冒險！", fx: ["⚡","🎵","✨"], ready3d: true },
+      { id: "tf9",  name: "探險小帳篷",   icon: "⛺", cost: 45, x: 34, y: 84, w: 170, h: 128, svg: "tent",      act: "sleep",     tag: "露營睡覺",    msg: "在秘密探險帳篷裡露營睡覺囉！", end: "早安！露營睡得好舒服！", fx: ["💤","⛺","⭐"], ready3d: true },
       { id: "tf3",  name: "大暴龍公仔",   icon: "🦖", cost: 40, x: 88, y: 74, w: 86,  h: 86,  svg: "dino_toy",  act: "play",      tag: "跟恐龍玩",    msg: "吼嗚！跟超巨大暴龍一起探險！", end: "暴龍跟你擊掌變好朋友了！", fx: ["🦖","⚡","💥"], ready3d: true },
-      { id: "tf4",  name: "太空火箭模型", icon: "🚀", cost: 55, x: 26, y: 58, w: 86,  h: 92,  svg: "rocket",    act: "float",     tag: "火箭升空",    msg: "三二一，點火！搭火箭飛向外太空！", end: "安全降落回地球基地囉！", fx: ["🚀","🔥","🌟"], ready3d: true },
-      { id: "tf5",  name: "電玩大電視",   icon: "🎮", cost: 50, x: 46, y: 58, w: 84,  h: 76,  svg: "tv_game",   act: "play",      tag: "打電動",      msg: "開打啦！連招過關破紀錄囉！", end: "破關成功！記得休息保護眼睛喔！", fx: ["🎮","⚡","🏆"], ready3d: true },
-      { id: "tf6",  name: "室內籃球架",   icon: "🏀", cost: 40, x: 64, y: 54, w: 82,  h: 82,  svg: "hoop",      act: "play",      tag: "灌籃投球",    msg: "起跳！超帥氣大灌籃進球啦！", end: "百發百中，神射手就是你！", fx: ["🏀","🔥","✨"], ready3d: true },
-      { id: "tf7",  name: "星球宇宙地毯", icon: "🪐", cost: 35, x: 48, y: 88, w: 110, h: 64,  svg: "space_rug", act: "float",     tag: "太空漫步",    msg: "哇！在宇宙地毯上無重力飄起來了！", end: "太空漫步超酷的！", fx: ["🪐","🌟","✨"], ready3d: true },
-      { id: "tf8",  name: "變形機器人",   icon: "🤖", cost: 45, x: 86, y: 84, w: 84,  h: 84,  svg: "mecha",     act: "play",      tag: "機器人合體",  msg: "嗶嗶波波！變形機器人啟動出擊！", end: "任務完成，機器人敬禮！", fx: ["🤖","⚡","✨"], ready3d: true },
-      { id: "tf11", name: "冠軍獎盃櫃",   icon: "🏆", cost: 50, x: 35, y: 58, w: 74,  h: 74,  svg: "trophy",    act: "play",      tag: "領冠軍獎盃",  msg: "高舉黃金冠軍獎盃，我是第一名！", end: "歡呼聲掌聲不斷！", fx: ["🏆","✨","🎉"], ready3d: true },
-      { id: "tf12", name: "地球儀書桌",   icon: "🌍", cost: 30, x: 56, y: 66, w: 74,  h: 74,  svg: "globe_desk",act: "play",      tag: "轉地球儀",    msg: "轉一轉地球儀，今天要去哪裡探險呢？", end: "環遊世界大冒險真有趣！", fx: ["🌍","✈️","✨"], ready3d: true },
-      { id: "tf13", name: "仙人掌盆栽",   icon: "🌵", cost: 20, x: 90, y: 62, w: 66,  h: 66,  svg: "cactus",    act: "play",      tag: "幫植物澆水",  msg: "幫小仙人掌澆澆水，開出可愛小花了！", end: "仙人掌長得更高更壯了！", fx: ["💧","🌸","✨"], ready3d: true },
-      { id: "tf14", name: "搖滾爵士鼓",   icon: "🥁", cost: 45, x: 62, y: 74, w: 82,  h: 76,  svg: "drums",     act: "music",     tag: "打爵士鼓",    msg: "咚咚鏘！搖滾小鼓手開始表演啦！", end: "這段鼓聲節奏太帥了！", fx: ["🥁","🎵","🎶"], ready3d: true },
-      { id: "tf15", name: "飛碟太空吊燈", icon: "🛸", cost: 45, x: 48, y: 18, w: 78,  h: 68,  svg: "ufo_lamp",  act: "ufo",       tag: "飛碟光束",    msg: "嗡嗡嗡！飛碟放出神秘光束把我吸起來了！", end: "外星人跟我揮手說掰掰囉！", fx: ["🛸","✨","💚"], ready3d: true },
-      { id: "tf16", name: "恐龍蛋化石",   icon: "🥚", cost: 25, x: 36, y: 72, w: 68,  h: 68,  svg: "dino_egg",  act: "rock",      tag: "孵恐龍蛋",    msg: "喀嚓喀嚓！恐龍蛋在搖晃，小恐龍探頭了！", end: "小恐龍跟你說哈囉喔！", fx: ["🥚","🦖","✨"], ready3d: true },
-      { id: "tf17", name: "交通紅綠燈",   icon: "🚦", cost: 25, x: 24, y: 24, w: 64,  h: 68,  svg: "traffic",   act: "play",      tag: "紅綠燈遊戲",  msg: "紅燈停，綠燈行！我是交通指揮小隊長！", end: "大家都好遵守交通規則喔！", fx: ["🔴","🟡","🟢"], ready3d: true },
-      { id: "tf18", name: "極限滑板架",   icon: "🛹", cost: 30, x: 66, y: 22, w: 74,  h: 64,  svg: "skateboard",act: "rock",      tag: "玩滑板",      msg: "咻！踩上極限滑板表演空中特技！", end: "完美落地！太帥了吧！", fx: ["🛹","💨","⚡"], ready3d: true }
+      { id: "tf4",  name: "太空火箭模型", icon: "🚀", cost: 55, x: 16, y: 58, w: 86,  h: 92,  svg: "rocket",    act: "float",     tag: "火箭升空",    msg: "三二一，點火！搭火箭飛向外太空！", end: "安全降落回地球基地囉！", fx: ["🚀","🔥","🌟"], ready3d: true },
+      { id: "tf5",  name: "電玩大電視",   icon: "🎮", cost: 50, x: 48, y: 56, w: 84,  h: 76,  svg: "tv_game",   act: "play",      tag: "打電動",      msg: "開打啦！連招過關破紀錄囉！", end: "破關成功！記得休息保護眼睛喔！", fx: ["🎮","⚡","🏆"], ready3d: true },
+      { id: "tf6",  name: "室內籃球架",   icon: "🏀", cost: 40, x: 66, y: 54, w: 82,  h: 82,  svg: "hoop",      act: "play",      tag: "灌籃投球",    msg: "起跳！超帥氣大灌籃進球啦！", end: "百發百中，神射手就是你！", fx: ["🏀","🔥","✨"], ready3d: true },
+      { id: "tf7",  name: "星球宇宙地毯", icon: "🪐", cost: 35, x: 54, y: 88, w: 110, h: 64,  svg: "space_rug", act: "float",     tag: "太空漫步",    msg: "哇！在宇宙地毯上無重力飄起來了！", end: "太空漫步超酷的！", fx: ["🪐","🌟","✨"], ready3d: true },
+      { id: "tf8",  name: "變形機器人",   icon: "🤖", cost: 45, x: 70, y: 84, w: 84,  h: 84,  svg: "mecha",     act: "play",      tag: "機器人合體",  msg: "嗶嗶波波！變形機器人啟動出擊！", end: "任務完成，機器人敬禮！", fx: ["🤖","⚡","✨"], ready3d: true },
+      { id: "tf11", name: "冠軍獎盃櫃",   icon: "🏆", cost: 50, x: 32, y: 58, w: 74,  h: 74,  svg: "trophy",    act: "play",      tag: "領冠軍獎盃",  msg: "高舉黃金冠軍獎盃，我是第一名！", end: "歡呼聲掌聲不斷！", fx: ["🏆","✨","🎉"], ready3d: true },
+      { id: "tf12", name: "地球儀書桌",   icon: "🌍", cost: 30, x: 82, y: 60, w: 74,  h: 74,  svg: "globe_desk",act: "play",      tag: "轉地球儀",    msg: "轉一轉地球儀，今天要去哪裡探險呢？", end: "環遊世界大冒險真有趣！", fx: ["🌍","✈️","✨"], ready3d: true },
+      { id: "tf13", name: "仙人掌盆栽",   icon: "🌵", cost: 20, x: 90, y: 64, w: 66,  h: 66,  svg: "cactus",    act: "play",      tag: "幫植物澆水",  msg: "幫小仙人掌澆澆水，開出可愛小花了！", end: "仙人掌長得更高更壯了！", fx: ["💧","🌸","✨"], ready3d: true },
+      { id: "tf14", name: "搖滾爵士鼓",   icon: "🥁", cost: 45, x: 64, y: 70, w: 82,  h: 76,  svg: "drums",     act: "music",     tag: "打爵士鼓",    msg: "咚咚鏘！搖滾小鼓手開始表演啦！", end: "這段鼓聲節奏太帥了！", fx: ["🥁","🎵","🎶"], ready3d: true },
+      { id: "tf15", name: "飛碟太空吊燈", icon: "🛸", cost: 45, x: 50, y: 18, w: 78,  h: 68,  svg: "ufo_lamp",  act: "ufo",       tag: "飛碟光束",    msg: "嗡嗡嗡！飛碟放出神秘光束把我吸起來了！", end: "外星人跟我揮手說掰掰囉！", fx: ["🛸","✨","💚"], ready3d: true },
+      { id: "tf16", name: "恐龍蛋化石",   icon: "🥚", cost: 25, x: 36, y: 70, w: 68,  h: 68,  svg: "dino_egg",  act: "rock",      tag: "孵恐龍蛋",    msg: "喀嚓喀嚓！恐龍蛋在搖晃，小恐龍探頭了！", end: "小恐龍跟你說哈囉喔！", fx: ["🥚","🦖","✨"], ready3d: true },
+      { id: "tf17", name: "交通紅綠燈",   icon: "🚦", cost: 25, x: 18, y: 24, w: 64,  h: 68,  svg: "traffic",   act: "play",      tag: "紅綠燈遊戲",  msg: "紅燈停，綠燈行！我是交通指揮小隊長！", end: "大家都好遵守交通規則喔！", fx: ["🔴","🟡","🟢"], ready3d: true },
+      { id: "tf18", name: "極限滑板架",   icon: "🛹", cost: 30, x: 80, y: 24, w: 74,  h: 64,  svg: "skateboard",act: "rock",      tag: "玩滑板",      msg: "咻！踩上極限滑板表演空中特技！", end: "完美落地！太帥了吧！", fx: ["🛹","💨","⚡"], ready3d: true }
     ];
 
     const getClothesCatalog = (kidId) => (kidId === "sister" ? BUNNY_CLOTHES : TIGER_CLOTHES).filter(c => c.ready3d !== false);
@@ -1131,6 +1131,9 @@
     // ================= 10 秒全家具互動引擎（底部漸層羽化、不硬切） =================
     function getInteractionPetLayout(f, pos, roomScale) {
       const s = roomScale || 0.8;
+      // 根據家具在房間左半或右半，自動決定寵物站到哪一側才不會超出畫面
+      const side = (pos && pos.x > 50) ? -1 : 1;
+
       if (f.svg === "pink_bed" || f.svg === "race_bed") {
         return {
           pose: "pet-sleeping",
@@ -1184,13 +1187,41 @@
         return {
           pose: "pet-idle",
           flipX: 1,
-          transform: `translate(0px, ${(-10 * s).toFixed(1)}px) scale(0.78)`,
-          maskImage: "",
+          transform: `translate(0px, ${(-4 * s).toFixed(1)}px) scale(0.76, 0.68)`,
+          maskImage: "linear-gradient(to bottom, black 72%, transparent 88%)",
           sleeping: false,
           inFurniture: true,
           hideClothes: false
         };
       }
+      if (f.svg === "rocket") {
+        return {
+          pose: "pet-floating",
+          flipX: side,
+          transform: `translate(${(34 * side * s).toFixed(1)}px, ${(-12 * s).toFixed(1)}px) scale(0.80)`,
+          maskImage: "",
+          sleeping: false,
+          inFurniture: false,
+          hideClothes: false
+        };
+      }
+      if (f.act === "rock") {
+        return { pose: "pet-rocking", flipX: 1, transform: `translate(0px, ${(-8 * s).toFixed(1)}px) scale(0.84, 0.80)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
+      }
+      if (f.act === "float" || f.act === "ufo") {
+        return { pose: "pet-floating", flipX: 1, transform: f.act === "ufo" ? `translate(0px, ${(60 * s).toFixed(1)}px) scale(0.84)` : `translate(0px, ${(-12 * s).toFixed(1)}px) scale(0.84)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
+      }
+      // 恐龍、熊熊、機器人、鋼琴、電視等擺飾：寵物自動站到側邊並面向家具，不擋住本體
+      return {
+        pose: "pet-playing",
+        flipX: -side,
+        transform: `translate(${(38 * side * s).toFixed(1)}px, ${(6 * s).toFixed(1)}px) scale(0.84)`,
+        maskImage: "",
+        sleeping: false,
+        inFurniture: false,
+        hideClothes: false
+      };
+    }
       if (f.act === "rock") {
         return { pose: "pet-rocking", flipX: 1, transform: `translate(0px, ${(-8 * s).toFixed(1)}px) scale(0.88, 0.84)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
       }
