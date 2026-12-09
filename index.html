@@ -870,6 +870,7 @@
     const defaultData = {
       pin: "1234",
       discordWebhook: "",
+      lastTaskResetDate: getTodayStr(),
       kids: {
         sister: { enabled: true, name: "甜心兔寶", petName: "甜心兔", petType: "bunny", coins: 80, level: 1, exp: 0, hunger: 85, lastHungerUpdate: Date.now(), houseLevel: 1, hasPoop: true, lastPoopDate: getTodayStr(), poopPos: { x: 28, y: 82 }, ownedClothes: [], equipped: { hat: null, face: null, outfit: null, hand: null }, ownedFurniture: [], placedFurniture: [], furniturePositions: {} },
         brother: { enabled: true, name: "元氣虎寶", petName: "元氣虎", petType: "tiger", coins: 80, level: 1, exp: 0, hunger: 80, lastHungerUpdate: Date.now(), houseLevel: 1, hasPoop: true, lastPoopDate: getTodayStr(), poopPos: { x: 72, y: 82 }, ownedClothes: [], equipped: { hat: null, face: null, outfit: null, hand: null }, ownedFurniture: [], placedFurniture: [], furniturePositions: {} }
@@ -960,6 +961,15 @@
           needSync = true;
         }
       });
+      // 👇 就是加在這裡（只重置已核准的 done，保留還沒審核的 pending）
+      if (state.lastTaskResetDate !== today) {
+        state.lastTaskResetDate = today;
+        (state.tasks || []).forEach(t => {
+          if (t.status.sister === "done") t.status.sister = "todo";
+          if (t.status.brother === "done") t.status.brother = "todo";
+        });
+        needSync = true;
+      }
       return needSync;
     }
 
