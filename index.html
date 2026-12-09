@@ -1464,7 +1464,7 @@
       });
 
       layer.addEventListener("pointermove", (e) => {
-        if (!draggingFurniture) return;
+        if (!draggingFurniture || !decorateMode) return;
         const dist = Math.hypot(e.clientX - draggingFurniture.startX, e.clientY - draggingFurniture.startY);
         if (!draggingFurniture.moved && dist > 12) {
           draggingFurniture.moved = true;
