@@ -430,7 +430,7 @@
             </div>
           </div>
 
-          <div id="parent-card-sister" class="bg-orange-50/70 p-3 rounded-2xl border border-orange-100 space-y-2.5">
+          <div id="parent-card-brother" class="bg-orange-50/70 p-3 rounded-2xl border border-orange-100 space-y-2.5">
             <div class="flex items-center justify-between">
               <div class="font-black text-sm text-slate-700 flex items-center gap-1.5"><span class="text-xl">🐯</span> <span id="parent-label-brother">元氣虎寶</span></div>
               <div class="flex items-center gap-1.5">
@@ -555,20 +555,20 @@
 
     if (isFirebaseReady) {
       const app = initializeApp(firebaseConfig);
-      db = initializeFirestore(app, { experimentalForceLongPolling: true });
+      db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
       auth = getAuth(app);
     } else {
       document.getElementById("demo-banner").classList.remove("hidden");
     }
 
-    // ================= 3D 去背圖片路徑設定 (pets/、furniture/、clothes/) =================
+    // ================= 3D 去背圖片路徑設定 (全面 WebP 化) =================
     const FURNITURE_3D_IMAGES = {
-      pink_bed:  "./furniture/pink_bed.png",
-      race_bed:  "./furniture/race_bed.png",
-      pink_car:  "./furniture/pink_car.png",
-      blue_car:  "./furniture/blue_car.png",
-      firetruck: "./furniture/firetruck.png",
-      bathtub:   "./furniture/bathtub.png",
+      pink_bed:  "./furniture/pink_bed.webp",
+      race_bed:  "./furniture/race_bed.webp",
+      pink_car:  "./furniture/pink_car.webp",
+      blue_car:  "./furniture/blue_car.webp",
+      firetruck: "./furniture/firetruck.webp",
+      bathtub:   "./furniture/bathtub.webp",
       pink_sofa: "./furniture/bf2.webp",
       sakura:    "./furniture/bf3.webp",
       mirror:    "./furniture/bf4.webp",
@@ -604,8 +604,8 @@
     };
 
     const QUILT_3D_IMAGES = {
-      pink_bed: "./furniture/pink_quilt.png",
-      race_bed: "./furniture/blue_quilt.png"
+      pink_bed: "./furniture/pink_quilt.webp",
+      race_bed: "./furniture/blue_quilt.webp"
     };
 
     function getPetStageNum(level) {
@@ -617,8 +617,8 @@
 
     function getPet3DImgSrc(kidId, level, isSleeping) {
       const prefix = kidId === "sister" ? "bunny" : "tiger";
-      if (isSleeping) return `./pets/${prefix}_sleep.png`;
-      return `./pets/${prefix}_${getPetStageNum(level)}.png`;
+      if (isSleeping) return `./pets/${prefix}_sleep.webp`;
+      return `./pets/${prefix}_${getPetStageNum(level)}.webp`;
     }
 
     // ================= 4 階段豪華空間擴張設定 =================
@@ -634,7 +634,7 @@
       return {
         ...h,
         name: kidId === "sister" ? h.sisterName : h.brotherName,
-        bgImg: `./rooms/${kidId}_room_${h.level}.jpg`
+        bgImg: `./rooms/${kidId}_room_${h.level}.webp`
       };
     }
 
@@ -2224,7 +2224,6 @@
         }
       }
 
-      // 👇 這兩行原本的要保留
       document.getElementById("parent-all-tasks").innerHTML = state.tasks.map(t => `
         <button onclick="deleteTask('${t.id}')" class="bg-slate-100 hover:bg-rose-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-full">
           ${t.icon} ${t.title} (${t.coins}🪙) ✕
