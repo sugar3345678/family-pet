@@ -1284,13 +1284,15 @@
         return;
       }
       const { item, secondsLeft } = activeInteraction;
+      const kid = state.kids[currentKid];
       const scale = getCurrentRoomScale();
-      const pos = getFurniturePos(state.kids[currentKid], item);
+      const customScale = getFurnitureCustomScale(kid, item);
+      const pos = getFurniturePos(kid, item);
       const isFused = Boolean(FURNITURE_INTERACT_IMAGES[item.svg]);
       const zoomScale = isFused ? (item.w >= 160 ? 1.25 : 1.5) : 1;
       const bounceCls = (item.act === "drive" || item.act === "firetruck") ? "car-bounce" : "";
       fgLayer.innerHTML = `
-        <div class="absolute ${bounceCls}" style="left:${pos.x}%; top:${pos.y}%; width:${Math.round(item.w * scale * zoomScale)}px; height:${Math.round(item.h * scale * zoomScale)}px; transform: translate(-50%, -50%);">
+        <div class="absolute ${bounceCls}" style="left:${pos.x}%; top:${pos.y}%; width:${Math.round(item.w * scale * customScale * zoomScale)}px; height:${Math.round(item.h * scale * customScale * zoomScale)}px; transform: translate(-50%, -50%);">
           ${getInteractionForegroundHTML(item, secondsLeft, pos)}
         </div>`;
 
@@ -1446,7 +1448,7 @@
         speak("房間佈置完成囉！好漂亮！");
       }
     };
-
+    
     window.resetFurniturePositions = async () => {
       if (!confirm("要把目前房間的家具都恢復到原本的預設位置嗎？")) return;
       state.kids[currentKid].furniturePositions = {};
@@ -1455,7 +1457,31 @@
       renderKidRoomFurniture();
       speak("家具都回到預設位置囉！");
     };
+    function isBedFurniture(f) {
+      return f.svg === "pink_bed" || f.svg === "race_bed" || f.act === "sleep";
+    }
 
+    function getFurnitureCustomScale(kid, f) {
+      if (isBedFurniture(f)) return 1;
+      return (kid.furnitureScale && kid.furnitureScale[f.id]) || 1;
+    }
+
+    window.resizeFurniture = async (fid, delta) => {
+      const kid = state.kids[currentKid];
+      const f = getFurnitureCatalog(currentKid).find(item => item.id === fid);
+      if (!f || isBedFurniture(f)) return;
+
+      if (!kid.furnitureScale) kid.furnitureScale = {};
+      const curr = kid.furnitureScale[fid] || 1;
+      // delta 為 0 代表一鍵還原 100%；縮放範圍限制在 0.6 倍 ~ 1.8 倍
+      const next = delta === 0
+        ? 1
+        : Math.min(1.8, Math.max(0.6, Math.round((curr + delta) * 10) / 10));
+
+      kid.furnitureScale[fid] = next;
+      renderKidRoomFurniture();
+      await saveState();
+    };
     function setupFurnitureDrag() {
       const layer = document.getElementById("room-furniture-layer");
       const room = document.getElementById("pet-room");
@@ -1976,16 +2002,27 @@
         const f = fCat.find(item => item.id === fid);
         if (!f) return "";
         const pos = getFurniturePos(kid, f);
+        const customScale = getFurnitureCustomScale(kid, f);
         const isActiveHere = Boolean(activeInteraction && activeInteraction.fid === f.id);
         const isFusedActive = isActiveHere && Boolean(FURNITURE_INTERACT_IMAGES[f.svg]);
         const isCarActive = isActiveHere && (f.act === "drive" || f.act === "firetruck");
         const zoomScale = f.w >= 160 ? 1.25 : 1.5;
-        const zCls = isFusedActive ? "z-[25]" : "z-10";
+        const zCls = isFusedActive ? "z-[25]" : (decorateMode ? "z-20" : "z-10");
+
+        // 佈置模式下，非床鋪家具顯示縮放控制條
+        const resizeCtrl = (decorateMode && !isBedFurniture(f)) ? `
+          <div onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()"
+               class="absolute -top-8 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-slate-900/80 text-white px-1.5 py-0.5 rounded-full text-xs font-bold shadow whitespace-nowrap z-30">
+            <button type="button" onclick="resizeFurniture('${f.id}', -0.1)" class="w-5 h-5 rounded-full bg-white/20 hover:bg-white/30 leading-none">－</button>
+            <button type="button" onclick="resizeFurniture('${f.id}', 0)" class="px-1 text-[10px] hover:underline" title="點擊還原100%">${Math.round(customScale * 100)}%</button>
+            <button type="button" onclick="resizeFurniture('${f.id}', 0.1)" class="w-5 h-5 rounded-full bg-white/20 hover:bg-white/30 leading-none">＋</button>
+          </div>` : "";
 
         return `
           <div data-fid="${f.id}"
                class="furniture-item absolute ${zCls} pointer-events-auto cursor-pointer ${isCarActive ? "car-bounce" : ""}"
-               style="left:${pos.x}%; top:${pos.y}%; width:${Math.round(f.w * scale)}px; height:${Math.round(f.h * scale)}px; transform: translate(-50%, -50%);">
+               style="left:${pos.x}%; top:${pos.y}%; width:${Math.round(f.w * scale * customScale)}px; height:${Math.round(f.h * scale * customScale)}px; transform: translate(-50%, -50%);">
+            ${resizeCtrl}
             <div class="w-full h-full ${isFusedActive ? "interact-zoom" : ""}" style="--zoom:${zoomScale};">
               ${getFurnitureBaseHTML(f, isActiveHere, pos)}
             </div>
