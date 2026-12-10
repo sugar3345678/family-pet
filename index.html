@@ -83,16 +83,160 @@
       #kid-view .sm\:text-lg   { font-size: calc(19px * var(--font-scale)) !important; line-height: 1.4 !important; }
     }
 
-    @keyframes breathe { 0%, 100% { transform: translateY(0px) scaleY(1); } 50% { transform: translateY(-4px) scaleY(1.02); } }
-    @keyframes walkBody {
-      0%   { transform: translateY(0px)   rotate(-4.5deg) scale(1.04, 0.95); }
-      25%  { transform: translateY(-10px) rotate(0deg)    scale(0.96, 1.05); }
-      50%  { transform: translateY(0px)   rotate(4.5deg)  scale(1.04, 0.95); }
-      75%  { transform: translateY(-10px) rotate(0deg)    scale(0.96, 1.05); }
-      100% { transform: translateY(0px)   rotate(-4.5deg) scale(1.04, 0.95); }
+    /* ================= 環境光影與漂浮微塵 ================= */
+    @keyframes sunSway {
+      0%, 100% { transform: rotate(-14deg) scaleX(1); opacity: 0.30; }
+      50%      { transform: rotate(-9deg) scaleX(1.14); opacity: 0.46; }
     }
-    @keyframes swingL { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
-    @keyframes swingR { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(-18deg); } }
+    .sunbeam {
+      background: linear-gradient(180deg, rgba(255,251,210,0.65) 0%, rgba(255,237,160,0.16) 62%, transparent 100%);
+      transform-origin: top center;
+      animation: sunSway 6s ease-in-out infinite;
+      filter: blur(8px);
+    }
+    @keyframes dustFloat {
+      0%   { transform: translateY(0px) translateX(0px) scale(0.8); opacity: 0; }
+      25%  { opacity: 0.9; }
+      75%  { opacity: 0.8; }
+      100% { transform: translateY(-68px) translateX(18px) scale(1.2); opacity: 0; }
+    }
+    .dust-mote {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #FFFBEB 20%, #FDE047 80%, transparent 100%);
+      box-shadow: 0 0 8px #FDE047;
+      animation: dustFloat 5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* ================= 2.5D 分層骨骼動畫 (Puppet Rig) ================= */
+    @keyframes idleBodySquash {
+      0%, 100% { transform: scale(1, 1) translateY(0px); }
+      50%      { transform: scale(1.035, 0.965) translateY(2px); }
+    }
+    @keyframes idleHeadBob {
+      0%, 100% { transform: translateY(0px) rotate(-1.8deg); }
+      50%      { transform: translateY(3px) rotate(2.2deg); }
+    }
+    @keyframes wingFlap {
+      0%, 100% { transform: translate(-50%, -50%) scaleX(1); }
+      50%      { transform: translate(-50%, -52%) scaleX(0.88); }
+    }
+    @keyframes propWave {
+      0%, 100% { transform: translate(-50%, -50%) rotate(var(--prop-rot, 15deg)); }
+      50%      { transform: translate(-50%, -52%) rotate(calc(var(--prop-rot, 15deg) + 9deg)); }
+    }
+    /* 麻糬彈跳走路步態 */
+    @keyframes hopArc {
+      0%, 100% { transform: translateY(0px) scale(1.09, 0.90); }
+      18%      { transform: translateY(-2px) scale(0.92, 1.09); }
+      50%      { transform: translateY(-20px) rotate(3deg) scale(0.96, 1.05); }
+      85%      { transform: translateY(0px) scale(1.12, 0.88); }
+    }
+    @keyframes hopHead {
+      0%, 100% { transform: rotate(-5deg) translateY(2px); }
+      45%      { transform: rotate(6deg) translateY(-3px); }
+      85%      { transform: rotate(-7deg) translateY(3px); }
+    }
+    @keyframes hopShadow {
+      0%, 100% { transform: translateX(-50%) scale(1.08, 1); opacity: 0.26; }
+      50%      { transform: translateX(-50%) scale(0.70, 0.72); opacity: 0.12; }
+    }
+    /* 夾娃娃抓起懸空掙扎 */
+    @keyframes dangleSwing {
+      0%, 100% { transform: rotate(-11deg) scale(0.94, 1.07); }
+      50%      { transform: rotate(11deg) scale(0.95, 1.06); }
+    }
+    @keyframes dangleHeadPanic {
+      0%, 100% { transform: rotate(8deg); }
+      50%      { transform: rotate(-8deg); }
+    }
+    /* 連戳暈頭轉向 (蚊香眼搖晃) */
+    @keyframes dizzyWobble {
+      0%, 100% { transform: rotate(-13deg) translateX(-5px) scale(1.03, 0.97); }
+      25%      { transform: rotate(0deg) translateY(3px) scale(0.97, 1.03); }
+      50%      { transform: rotate(13deg) translateX(5px) scale(1.03, 0.97); }
+      75%      { transform: rotate(0deg) translateY(3px) scale(0.97, 1.03); }
+    }
+    @keyframes dizzyHeadRoll {
+      0%, 100% { transform: rotate(-16deg); }
+      50%      { transform: rotate(16deg); }
+    }
+    @keyframes haloSpin {
+      0%   { transform: translateX(-50%) rotate(0deg); }
+      100% { transform: translateX(-50%) rotate(360deg); }
+    }
+    /* 落地果凍回彈 & 換裝轉圈 & 特技後空翻 */
+    @keyframes jellyLand {
+      0%   { transform: scale(0.86, 1.16) translateY(-14px); }
+      30%  { transform: scale(1.24, 0.76) translateY(5px); }
+      55%  { transform: scale(0.92, 1.09) translateY(-4px); }
+      75%  { transform: scale(1.06, 0.95) translateY(1px); }
+      100% { transform: scale(1, 1) translateY(0px); }
+    }
+    @keyframes dressSpinPop {
+      0%   { transform: scale(0.85) rotateY(0deg); }
+      45%  { transform: scale(1.15) translateY(-12px) rotateY(180deg); }
+      80%  { transform: scale(0.96) translateY(2px) rotateY(360deg); }
+      100% { transform: scale(1) translateY(0px) rotateY(360deg); }
+    }
+    @keyframes backflipSuccess {
+      0%   { transform: translateY(0) scale(1.18, 0.82); }
+      20%  { transform: translateY(-56px) rotate(-110deg) scale(0.95, 1.06); }
+      55%  { transform: translateY(-72px) rotate(-250deg); }
+      80%  { transform: translateY(0) rotate(-360deg) scale(1.22, 0.78); }
+      92%  { transform: translateY(-7px) rotate(-360deg) scale(0.96, 1.05); }
+      100% { transform: translateY(0) rotate(-360deg) scale(1, 1); }
+    }
+    @keyframes backflipFail {
+      0%   { transform: translateY(0) scale(1.18, 0.82); }
+      22%  { transform: translateY(-50px) rotate(-100deg); }
+      48%  { transform: translateY(-28px) rotate(-210deg); }
+      62%  { transform: translateY(8px) rotate(-265deg) scale(1.15, 0.85); }
+      78%  { transform: translateY(8px) rotate(-262deg) scale(1.12, 0.88); }
+      90%  { transform: translateY(-10px) rotate(-360deg) scale(0.94, 1.08); }
+      100% { transform: translateY(0) rotate(-360deg) scale(1, 1); }
+    }
+    @keyframes poopShockJump {
+      0%   { transform: translateY(0) scale(1.2, 0.8); }
+      28%  { transform: translateY(-60px) rotate(-14deg) scale(0.86, 1.18); }
+      45%  { transform: translateY(-56px) rotate(12deg) scale(0.9, 1.12); }
+      78%  { transform: translateY(0) scale(1.18, 0.82); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+    @keyframes snotBubble {
+      0%, 100% { transform: scale(0.45) translate(0, 0); opacity: 0.75; }
+      50%      { transform: scale(1.35) translate(4px, -5px); opacity: 0.95; }
+    }
+    @keyframes headbangRock {
+      0%, 100% { transform: rotate(-14deg) translateY(0px); }
+      50%      { transform: rotate(16deg) translateY(6px); }
+    }
+    @keyframes rugRollSpin {
+      0%   { transform: translateX(-18px) rotate(-25deg); }
+      50%  { transform: translateX(18px) rotate(25deg); }
+      100% { transform: translateX(-18px) rotate(-25deg); }
+    }
+    @keyframes ufoAbductSpin {
+      0%   { transform: translateY(0px) rotate(-12deg) scale(0.96); }
+      50%  { transform: translateY(-20px) rotate(14deg) scale(1.04); }
+      100% { transform: translateY(0px) rotate(-12deg) scale(0.96); }
+    }
+    @keyframes engineRumble {
+      0%, 100% { transform: translateY(0px) scale(1, 1); }
+      50%      { transform: translateY(-3.5px) scale(1.018, 0.982); }
+    }
+    @keyframes carSpinOut {
+      0%   { transform: rotate(0deg) scale(1); }
+      25%  { transform: rotate(190deg) scale(1.06); }
+      50%  { transform: rotate(380deg) scale(0.96); }
+      75%  { transform: rotate(560deg) scale(1.05); }
+      100% { transform: rotate(720deg) scale(1); }
+    }
+    @keyframes furnitureBop {
+      0%, 100% { transform: scale(1, 1) translateY(0px); }
+      50%      { transform: scale(1.06, 0.93) translateY(3px); }
+    }
     @keyframes bouncePop { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-4deg); } 70% { transform: scale(0.94) rotate(4deg); } 100% { transform: scale(1); } }
     @keyframes twinkle { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
     @keyframes poopWiggle { 0%, 100% { transform: translate(-50%, -50%) rotate(-5deg) scale(1); } 50% { transform: translate(-50%, -54%) rotate(5deg) scale(1.08); } }
@@ -101,39 +245,92 @@
     @keyframes waterFlow { 0% { stroke-dashoffset: 40; } 100% { stroke-dashoffset: 0; } }
     @keyframes fireFlicker { 0%, 100% { transform: scale(1) rotate(-3deg); } 50% { transform: scale(1.14) rotate(4deg); } }
     @keyframes sirenBlink { 0%, 100% { fill: #EF4444; filter: drop-shadow(0 0 6px #EF4444); } 50% { fill: #3B82F6; filter: drop-shadow(0 0 6px #3B82F6); } }
-    @keyframes carBounce { 0%, 100% { transform: translate(-50%, -50%) translateY(0px); } 50% { transform: translate(-50%, -50%) translateY(-4px); } }
-    @keyframes rockSide { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
-    @keyframes playJump { 0%, 100% { transform: translateY(0px) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
-    @keyframes ufoFloat { 0%, 100% { transform: translateY(0px) rotate(-4deg); } 50% { transform: translateY(-14px) rotate(4deg); } }
-    @keyframes sleepBreath { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.03); } }
-    @keyframes interactZoom {
-      0%   { transform: scale(1); }
-      100% { transform: scale(var(--zoom, 1.35)); }
+    @keyframes rockSide { 0%, 100% { transform: rotate(-14deg) translateY(-4px); } 50% { transform: rotate(14deg) translateY(2px); } }
+    @keyframes playJump { 0%, 100% { transform: translateY(0px) scale(1.08, 0.92) rotate(-3deg); } 50% { transform: translateY(-16px) scale(0.94, 1.07) rotate(4deg); } }
+    @keyframes sleepBreath { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.035); } }
+
+    @keyframes puffOut {
+      0%   { opacity: 0.95; transform: translate(-50%, -50%) scale(0.4); }
+      60%  { opacity: 0.85; transform: translate(calc(-50% + var(--dx, 28px)), calc(-50% + var(--dy, -22px))) scale(1.25); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx2, 54px)), calc(-50% + var(--dy2, -46px))) scale(1.65); }
     }
-    .interact-zoom {
-      animation: interactZoom 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.25));
+    .fx-puff { position: absolute; pointer-events: none; animation: puffOut 0.85s ease-out forwards; z-index: 38; }
+
+    @keyframes pawFade {
+      0%   { opacity: 0.55; transform: translate(-50%, -50%) scale(0.7); }
+      20%  { opacity: 0.65; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
     }
-    .pet-idle .pet-rig { animation: breathe 2.4s ease-in-out infinite; transform-origin: center bottom; }
-    .pet-walking .pet-rig { animation: walkBody 0.56s ease-in-out infinite; transform-origin: center bottom; }
-    .pet-walking .limb-l { animation: swingL 0.42s ease-in-out infinite; transform-origin: 55px 115px; }
-    .pet-walking .limb-r { animation: swingR 0.42s ease-in-out infinite; transform-origin: 85px 115px; }
-    .pet-walking .arm-l { animation: swingR 0.42s ease-in-out infinite; transform-origin: 46px 96px; }
-    .pet-walking .arm-r { animation: swingL 0.42s ease-in-out infinite; transform-origin: 94px 96px; }
-    .pet-sleeping .pet-rig { animation: sleepBreath 2.6s ease-in-out infinite; transform-origin: center center; }
-    .pet-playing .pet-rig { animation: playJump 0.6s ease-in-out infinite; transform-origin: center bottom; }
-    .pet-rocking .pet-rig { animation: rockSide 0.7s ease-in-out infinite; transform-origin: center bottom; }
-    .pet-floating .pet-rig { animation: ufoFloat 1.4s ease-in-out infinite; transform-origin: center center; }
+    .paw-print { position: absolute; pointer-events: none; font-size: 13px; animation: pawFade 1.5s ease-out forwards; z-index: 6; }
+
+    @keyframes stinkRise {
+      0%   { opacity: 0; transform: translateY(4px) scale(0.7) rotate(-8deg); }
+      40%  { opacity: 0.88; }
+      100% { opacity: 0; transform: translateY(-36px) scale(1.25) rotate(12deg); }
+    }
+    .stink-wave { animation: stinkRise 1.6s ease-in-out infinite; }
+
+    @keyframes thoughtFloat {
+      0%, 100% { transform: translate(-50%, 0px) scale(1); }
+      50%      { transform: translate(-50%, -6px) scale(1.06); }
+    }
+    .thought-bubble { animation: thoughtFloat 1.1s ease-in-out infinite; }
+
+    @keyframes butterflyWing {
+      0%, 100% { transform: scaleX(1) rotate(-8deg); }
+      50%      { transform: scaleX(0.38) rotate(8deg); }
+    }
+    .butterfly-flap { display: inline-block; animation: butterflyWing 0.24s ease-in-out infinite; }
+
+    @keyframes balloonBob {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0px) rotate(-4deg); }
+      50%      { transform: translate(-50%, -50%) translateY(-13px) rotate(5deg); }
+    }
+    .balloon-float { animation: balloonBob 2s ease-in-out infinite; }
+
+    /* 寵物各狀態骨骼掛載 */
+    .pet-back-wing { animation: wingFlap 1.1s ease-in-out infinite; }
+    .pet-hand-prop { animation: propWave 1.6s ease-in-out infinite; }
+    .pet-idle .pet-rig { animation: idleBodySquash 2.1s ease-in-out infinite; transform-origin: 50% 96%; }
+    .pet-idle .pet-head-pivot { animation: idleHeadBob 2.1s ease-in-out infinite; animation-delay: -0.25s; }
+    .pet-walking .pet-rig { animation: hopArc 0.46s cubic-bezier(0.32, 0.08, 0.24, 1) infinite; transform-origin: 50% 96%; }
+    .pet-walking .pet-head-pivot { animation: hopHead 0.46s ease-in-out infinite; }
+    .pet-walking .pet-ground-shadow { animation: hopShadow 0.46s ease-in-out infinite; }
+    .pet-dangling .pet-rig { animation: dangleSwing 0.36s ease-in-out infinite; transform-origin: 50% 18%; }
+    .pet-dangling .pet-head-pivot { animation: dangleHeadPanic 0.24s ease-in-out infinite; }
+    .pet-dangling .pet-ground-shadow { transform: translateX(-50%) scale(0.5) translateY(20px) !important; opacity: 0.1 !important; }
+    .pet-dizzy .pet-rig { animation: dizzyWobble 0.7s ease-in-out infinite; transform-origin: 50% 96%; }
+    .pet-dizzy .pet-head-pivot { animation: dizzyHeadRoll 0.48s ease-in-out infinite; }
+    .pet-sleeping .pet-rig { animation: sleepBreath 2.5s ease-in-out infinite; transform-origin: center center; }
+    .pet-playing .pet-rig { animation: playJump 0.52s ease-in-out infinite; transform-origin: 50% 96%; }
+    .pet-playing .pet-head-pivot { animation: hopHead 0.52s ease-in-out infinite; }
+    .pet-rocking .pet-rig { animation: rockSide 0.62s ease-in-out infinite; transform-origin: 50% 92%; }
+    .pet-floating .pet-rig { animation: ufoAbductSpin 1.35s ease-in-out infinite; transform-origin: center center; }
+    .pet-headbang .pet-rig { animation: idleBodySquash 0.36s ease-in-out infinite; transform-origin: 50% 96%; }
+    .pet-headbang .pet-head-pivot { animation: headbangRock 0.36s ease-in-out infinite; }
+    .pet-rolling .pet-rig { animation: rugRollSpin 0.85s ease-in-out infinite; transform-origin: center center; }
+    .pet-static .pet-rig, .pet-static .pet-head-pivot, .pet-static .pet-back-wing, .pet-static .pet-hand-prop { animation: none !important; }
+
+    .dizzy-halo { animation: haloSpin 1.5s linear infinite; }
+    .snot-bubble { animation: snotBubble 2.2s ease-in-out infinite; transform-origin: left bottom; }
+    .anim-jelly-land { animation: jellyLand 0.55s cubic-bezier(0.25, 1, 0.5, 1); transform-origin: 50% 96%; }
+    .anim-dress-spin { animation: dressSpinPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); transform-origin: 50% 70%; }
+    .anim-backflip-ok { animation: backflipSuccess 1.02s cubic-bezier(0.25, 0.8, 0.35, 1) forwards; transform-origin: 50% 62%; }
+    .anim-backflip-fail { animation: backflipFail 1.42s cubic-bezier(0.25, 0.8, 0.35, 1) forwards; transform-origin: 50% 62%; }
+    .anim-shock-jump { animation: poopShockJump 0.72s ease-out; transform-origin: 50% 96%; }
+
+    .car-engine-on { animation: engineRumble 0.16s ease-in-out infinite; transform-origin: 50% 88%; }
+    .car-spin-panic { animation: carSpinOut 1.2s cubic-bezier(0.35, 0.1, 0.25, 1) infinite; transform-origin: 50% 65%; }
+    .furniture-bop { animation: furnitureBop 0.42s ease-in-out infinite; transform-origin: 50% 94%; }
     .pet-pop { animation: bouncePop 0.5s ease; }
     .sparkle-anim { animation: twinkle 1.8s ease-in-out infinite; transform-origin: center; }
-    .poop-anim { animation: poopWiggle 1.6s ease-in-out infinite; }
+    .poop-anim { animation: poopWiggle 1.4s ease-in-out infinite; }
     .eat-fx-anim { animation: eatFloat 1.1s ease-out forwards; }
     .fx-float { animation: floatUpLoop 1.8s ease-out infinite; }
-    .water-stream { stroke-dasharray: 12 8; animation: waterFlow 0.35s linear infinite; }
-    .fire-flicker { animation: fireFlicker 0.35s ease-in-out infinite; transform-origin: center bottom; }
-    .siren-blink { animation: sirenBlink 0.45s infinite; }
-    .car-bounce { animation: carBounce 0.35s ease-in-out infinite; }
-    .blanket-breath { animation: sleepBreath 2.6s ease-in-out infinite; transform-origin: center center; }
+    .water-stream { stroke-dasharray: 12 8; animation: waterFlow 0.32s linear infinite; }
+    .fire-flicker { animation: fireFlicker 0.32s ease-in-out infinite; transform-origin: center bottom; }
+    .siren-blink { animation: sirenBlink 0.38s infinite; }
+    .blanket-breath { animation: sleepBreath 2.5s ease-in-out infinite; transform-origin: center center; }
 
     #pet-room-viewport { -webkit-overflow-scrolling: touch; scrollbar-width: none; }
     #pet-room-viewport::-webkit-scrollbar { display: none; }
@@ -211,10 +408,13 @@
   <div id="kid-view" class="hidden max-w-4xl mx-auto p-3 sm:p-4">
     <div class="flex items-start sm:items-center justify-between gap-2 mb-3">
       <div id="kid-switcher" class="flex flex-wrap gap-2"></div>
-      <div class="flex items-center gap-2 flex-shrink-0">
-        <div onclick="forceSync(true)" class="bg-amber-400 text-amber-950 font-black px-4 py-2 rounded-2xl shadow-sm text-lg flex items-center gap-1 cursor-pointer active:scale-95 transition">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+        <div onclick="forceSync(true)" title="點擊同步雲端金幣" class="bg-amber-400 text-amber-950 font-black px-3.5 sm:px-4 py-2 rounded-2xl shadow-sm text-lg flex items-center gap-1 cursor-pointer active:scale-95 transition">
           🪙 <span id="kid-coins">0</span>
         </div>
+        <button id="btn-sound-toggle" onclick="toggleSoundMute()" title="開關音效與語音" class="bg-white hover:bg-amber-50 text-amber-700 font-black px-2.5 py-2 rounded-2xl shadow-sm border-2 border-amber-200 text-sm active:scale-95 transition">
+          🔊
+        </button>
         <button onclick="logoutGoogle()" title="登出 Google 帳號" class="bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 font-black px-3 py-2 rounded-2xl shadow-sm border-2 border-slate-200 text-xs sm:text-sm active:scale-95 transition">
           🚪 登出
         </button>
@@ -251,6 +451,13 @@
           </button>
         </div>
 
+        <!-- 搞笑耍寶特技快捷鈕 -->
+        <div class="absolute bottom-2 right-2 z-40 flex items-center gap-1.5" onclick="event.stopPropagation()">
+          <button id="btn-stunt" onclick="playNextFunnyStunt()" class="bg-gradient-to-r from-pink-500 to-amber-500 hover:from-pink-600 hover:to-amber-600 text-white border-2 border-white/80 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow active:scale-95 transition">
+            🎭 耍寶特技
+          </button>
+        </div>
+
         <div id="decorate-banner" class="hidden absolute top-11 left-1/2 -translate-x-1/2 z-40 bg-amber-500 text-white px-3.5 py-0.5 rounded-full text-[11px] font-black shadow-lg whitespace-nowrap pointer-events-none">
           ✨ 拖曳家具自由佈置、點 ＋/－ 調大小，放開自動存檔！
         </div>
@@ -271,22 +478,57 @@
               <div id="room-floor" class="absolute inset-x-0 bottom-0 h-[44%] wood-floor"></div>
             </div>
 
+            <!-- 陽光光束與漂浮金色微塵層 -->
+            <div class="absolute inset-0 pointer-events-none z-[2] overflow-hidden">
+              <div class="sunbeam absolute -top-10 left-[22%] w-28 h-[390px]"></div>
+              <div class="sunbeam absolute -top-10 left-[64%] w-32 h-[390px]" style="animation-delay:-2.8s;"></div>
+              <div id="room-dust-layer" class="absolute inset-0"></div>
+            </div>
+
+            <!-- 地板肉球腳印特效層 -->
+            <div id="room-floor-fx" class="absolute inset-0 pointer-events-none z-[6] overflow-hidden"></div>
+
             <div id="room-ambient" class="hidden absolute inset-0 pointer-events-none z-[8] transition-all duration-500"></div>
 
             <!-- 家具背景層 (z-10) -->
             <div id="room-furniture-layer" class="absolute inset-0 pointer-events-none"></div>
 
-            <!-- 每日大便互動圖層 -->
+            <!-- 互動搞笑道具（飆車香蕉皮 & 消防失火點） -->
+            <div id="room-banana-prop" class="hidden absolute z-[16] -translate-x-1/2 -translate-y-1/2 text-4xl drop-shadow-md pointer-events-none">🍌</div>
+            <div id="room-fire-prop" class="hidden absolute z-[28] -translate-x-1/2 -translate-y-1/2 pointer-events-none flex flex-col items-center"></div>
+
+            <!-- 飛舞小蝴蝶 (環境生命力) -->
+            <div id="room-butterfly" class="absolute z-[18] pointer-events-none transition-all duration-1000 ease-in-out" style="left: 26%; top: 36%;">
+              <span class="butterfly-flap text-2xl drop-shadow">🦋</span>
+            </div>
+
+            <!-- 驚喜金幣禮物氣球 -->
+            <div id="surprise-balloon" onclick="event.stopPropagation(); popSurpriseBalloon()"
+                 class="hidden absolute z-[36] cursor-pointer balloon-float flex flex-col items-center group"
+                 style="left: 14%; top: 30%;">
+              <div class="bg-rose-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow mb-0.5 whitespace-nowrap group-hover:scale-105 transition">點我 +3🪙</div>
+              <div class="text-5xl drop-shadow-lg leading-none">🎈</div>
+            </div>
+
+            <!-- 每日大便互動圖層（附搞笑臭氣波紋） -->
             <div id="room-poop" onclick="event.stopPropagation(); cleanPoop()" class="hidden absolute z-30 cursor-pointer poop-anim flex flex-col items-center">
-              <div class="bg-amber-800 text-white text-[11px] font-black px-2 py-0.5 rounded-full shadow mb-0.5 whitespace-nowrap">點我清理 🧹</div>
+              <div class="relative w-full">
+                <span class="stink-wave absolute -top-5 -left-1 text-base pointer-events-none">🤢</span>
+                <span class="stink-wave absolute -top-6 left-4 text-sm pointer-events-none" style="animation-delay:0.55s;">💨</span>
+                <span class="stink-wave absolute -top-5 right-0 text-xs pointer-events-none" style="animation-delay:1.1s;">🪰</span>
+              </div>
+              <div class="bg-amber-800 hover:bg-emerald-600 text-white text-[11px] font-black px-2 py-0.5 rounded-full shadow mb-0.5 whitespace-nowrap transition">點我清理 🧹</div>
               <div class="text-5xl drop-shadow-md leading-none">💩</div>
             </div>
 
-            <!-- 可拖曳＋自由走動寵物 (z-20) -->
+            <!-- 可拖曳＋自由走動 2.5D 骨骼寵物 (z-20) -->
             <div id="pet-mover" class="absolute z-20 -translate-x-1/2 -translate-y-1/2" style="left: 50%; top: 78%;">
               <div id="pet-eat-fx" class="hidden absolute -top-2 left-1/2 text-5xl pointer-events-none z-30 drop-shadow-md"></div>
-              <div id="pet-speech" class="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap bg-white/95 text-amber-900 font-bold text-xs px-3 py-1 rounded-full shadow border border-amber-200 pointer-events-none">
-                把我拖到家具上玩吧！
+              <div id="pet-thought" class="hidden thought-bubble absolute -top-20 left-[66%] bg-white/95 border-2 border-pink-300 rounded-3xl px-2.5 py-1 shadow-lg text-xl whitespace-nowrap pointer-events-none z-40">
+                💭 🍣🍜🍰
+              </div>
+              <div id="pet-speech" class="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap bg-white/95 text-amber-900 font-bold text-xs px-3 py-1 rounded-full shadow border border-amber-200 pointer-events-none z-40 transition-transform duration-200">
+                把我拖到家具上玩，或連戳我肚肚試試看！✨
               </div>
               <div id="pet-flipper" class="transition-transform duration-300">
                 <div id="pet-pose-wrap" class="transition-transform duration-500">
@@ -297,6 +539,9 @@
 
             <!-- 家具前景覆蓋與特效層 (z-30) -->
             <div id="room-fg-layer" class="absolute inset-0 pointer-events-none z-30"></div>
+
+            <!-- 粒子爆發層 (愛心尾氣、彩虹屁、水花泡泡、金幣噴泉) -->
+            <div id="room-particle-layer" class="absolute inset-0 pointer-events-none z-[37] overflow-hidden"></div>
           </div>
         </div>
       </div>
@@ -1086,31 +1331,133 @@
       return needSync;
     }
 
-    window.speak = (text) => {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "zh-TW"; utter.rate = 0.95; utter.pitch = 1.1;
-      window.speechSynthesis.speak(utter);
-    };
+    // ================= 單例卡通音效合成器與語音系統 =================
+    let soundMuted = localStorage.getItem("family_pet_sound_muted") === "1";
+    let sharedAudioCtx = null;
 
-    const playTone = (freq = 523, duration = 0.14, type = "sine") => {
+    function getSharedAudioCtx() {
+      if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume();
+      return sharedAudioCtx;
+    }
+
+    window.toggleSoundMute = () => {
+      soundMuted = !soundMuted;
+      localStorage.setItem("family_pet_sound_muted", soundMuted ? "1" : "0");
+      const btn = document.getElementById("btn-sound-toggle");
+      if (btn) btn.textContent = soundMuted ? "🔇" : "🔊";
+      if (soundMuted && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      else playSlideTone(523, 784, 0.12, "sine", 0.16);
+    };
+    setTimeout(() => {
+      const btn = document.getElementById("btn-sound-toggle");
+      if (btn) btn.textContent = soundMuted ? "🔇" : "🔊";
+    }, 0);
+
+    function playSlideTone(fStart, fEnd, dur = 0.16, type = "sine", vol = 0.16, delay = 0) {
+      if (soundMuted) return;
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const ctx = getSharedAudioCtx();
+        const t0 = ctx.currentTime + delay;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = type; osc.frequency.value = freq;
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start();
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-        osc.stop(ctx.currentTime + duration);
-      } catch (e) {}
+        osc.type = type;
+        osc.frequency.setValueAtTime(Math.max(20, fStart), t0);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, fEnd), t0 + dur);
+        gain.gain.setValueAtTime(vol, t0);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur);
+      } catch (_) {}
+    }
+
+    const playTone = (freq = 523, duration = 0.14, type = "sine") => {
+      playSlideTone(freq, freq, duration, type, 0.16, 0);
     };
 
     function playMelody(notes) {
       notes.forEach(([freq, delay, dur, type]) => {
-        setTimeout(() => playTone(freq, dur || 0.16, type || "sine"), delay);
+        playSlideTone(freq, freq * 1.01, dur || 0.16, type || "sine", 0.15, (delay || 0) / 1000);
       });
+    }
+
+    const SFX = {
+      boing: () => { playSlideTone(240, 620, 0.15, "sine", 0.19); playSlideTone(620, 460, 0.11, "sine", 0.12, 0.13); },
+      hop: () => playSlideTone(310, 520, 0.08, "sine", 0.08),
+      squish: () => { playSlideTone(220, 95, 0.11, "triangle", 0.21); playSlideTone(320, 540, 0.13, "sine", 0.13, 0.09); },
+      grab: () => playSlideTone(330, 760, 0.15, "sine", 0.16),
+      dress: () => { [523, 659, 784, 1046].forEach((f, i) => playSlideTone(f, f * 1.03, 0.13, "triangle", 0.14, i * 0.06)); },
+      dizzy: () => { [620, 530, 660, 490, 640, 470].forEach((f, i) => playSlideTone(f, f * 0.95, 0.13, "sine", 0.15, i * 0.11)); },
+      fart: () => { playSlideTone(175, 60, 0.34, "sawtooth", 0.18); playSlideTone(130, 50, 0.22, "square", 0.1, 0.08); },
+      splat: () => playSlideTone(190, 55, 0.22, "sawtooth", 0.21),
+      shock: () => playSlideTone(420, 1180, 0.18, "triangle", 0.21),
+      engine: () => { [110, 148, 125, 178].forEach((f, i) => playSlideTone(f, f * 1.2, 0.12, "sawtooth", 0.11, i * 0.09)); },
+      siren: () => { [660, 880, 660, 880].forEach((f, i) => playSlideTone(f, i % 2 ? 660 : 880, 0.22, "triangle", 0.14, i * 0.22)); },
+      slip: () => {
+        playSlideTone(920, 320, 0.24, "sine", 0.19);
+        playSlideTone(320, 980, 0.24, "sine", 0.19, 0.23);
+        playSlideTone(980, 360, 0.24, "sine", 0.17, 0.46);
+      },
+      brake: () => playSlideTone(1150, 700, 0.3, "sawtooth", 0.11),
+      splash: () => { playSlideTone(280, 720, 0.14, "triangle", 0.17); playSlideTone(840, 420, 0.18, "sine", 0.13, 0.1); },
+      ufo: () => { [440, 554, 659, 880, 659, 554].forEach((f, i) => playSlideTone(f, f * 1.12, 0.18, "sine", 0.13, i * 0.14)); },
+      pop: () => playSlideTone(580, 1280, 0.08, "sine", 0.24)
+    };
+
+    window.speak = (text, updateBubble = false) => {
+      if (updateBubble && text) {
+        const sp = document.getElementById("pet-speech");
+        if (sp) {
+          sp.textContent = text;
+          sp.style.transform = "translateX(-50%) scale(1.08)";
+          setTimeout(() => { sp.style.transform = "translateX(-50%) scale(1)"; }, 180);
+        }
+      }
+      if (soundMuted || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const clean = String(text || "").replace(/[^\u4e00-\u9fa5a-zA-Z0-9，。！？～]/g, "");
+        if (!clean) return;
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = "zh-TW"; utter.rate = 1.02; utter.pitch = 1.18;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    };
+
+    // ================= 房間粒子與腳印特效產生器 =================
+    function spawnRoomPuff(xPct, yPct, emoji, count = 3, spread = 46) {
+      const layer = document.getElementById("room-particle-layer");
+      if (!layer) return;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "fx-puff text-2xl select-none";
+        const dx = Math.round((Math.random() - 0.5) * spread * 1.6);
+        const dy = Math.round(-10 - Math.random() * spread);
+        el.style.left = `${xPct}%`;
+        el.style.top = `${yPct}%`;
+        el.style.setProperty("--dx", `${dx}px`);
+        el.style.setProperty("--dy", `${dy}px`);
+        el.style.setProperty("--dx2", `${Math.round(dx * 1.7)}px`);
+        el.style.setProperty("--dy2", `${Math.round(dy * 1.8)}px`);
+        el.textContent = Array.isArray(emoji) ? emoji[i % emoji.length] : emoji;
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 900);
+      }
+    }
+
+    function dropRoomPawPrint(xPct, yPct) {
+      const layer = document.getElementById("room-floor-fx");
+      if (!layer) return;
+      const el = document.createElement("div");
+      el.className = "paw-print";
+      el.style.left = `${xPct + (Math.random() * 1.8 - 0.9)}%`;
+      el.style.top = `${Math.min(93, yPct + 7)}%`;
+      el.style.filter = isBunnyKid(currentKid) ? "hue-rotate(300deg) brightness(1.15)" : "hue-rotate(15deg) brightness(1.05)";
+      el.textContent = "🐾";
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1550);
     }
 
     async function saveState() {
@@ -1229,30 +1576,77 @@
       </div>`;
     }
 
-    function getFurnitureBaseHTML(f, isActiveHere, pos) {
-      const interactImg = isActiveHere ? FURNITURE_INTERACT_IMAGES[f.svg] : null;
-      const img3d = interactImg || FURNITURE_3D_IMAGES[f.svg];
-      const fallbackHtml = getFurnitureFallbackSVG(f, isActiveHere, pos);
-      if (!img3d) return fallbackHtml;
+    // ================= 三明治前景遮罩與家具渲染（全面停用裸體死圖，100% 活體換裝互動） =================
+    function getFurnitureFrontMaskClip(f) {
+      if (f.svg === "pink_car" || f.svg === "blue_car") {
+        return "polygon(0% 48%, 12% 37%, 26% 31.5%, 42% 35.5%, 54% 39%, 59% 29.7%, 66% 31.5%, 69% 40.7%, 77% 42.4%, 85% 35.6%, 96% 34.8%, 100% 46%, 100% 100%, 0% 100%)";
+      }
+      if (f.svg === "firetruck") {
+        return "polygon(0% 42%, 18% 46%, 36% 52%, 48% 48%, 54% 36%, 100% 30%, 100% 100%, 0% 100%)";
+      }
+      if (f.svg === "bathtub") {
+        return "polygon(0% 44%, 24% 38%, 46% 43%, 68% 37%, 86% 41%, 100% 38%, 100% 100%, 0% 100%)";
+      }
+      if (f.svg === "pink_sofa" || f.svg === "blue_sofa") {
+        return "polygon(0% 72%, 57% 68%, 60% 44%, 76% 40%, 100% 45%, 100% 100%, 0% 100%)";
+      }
+      if (f.svg === "tent") {
+        return "polygon(41% 0%, 100% 0%, 100% 100%, 55% 100%, 43% 36%)";
+      }
+      return "";
+    }
 
-      const flipStyle = (f.svg === "firetruck" && pos && pos.x < 35) ? "transform: scaleX(-1);" : "";
+    function getFurnitureVehicleTransform(isActiveHere, f, pos) {
+      if (isActiveHere && activeInteraction) {
+        const fx = activeInteraction.vehFlipX || 1;
+        const tilt = activeInteraction.vehTilt || 0;
+        return `transform: scaleX(${fx}) rotate(${tilt}deg);`;
+      }
+      if (f.svg === "firetruck" && pos && pos.x < 35) {
+        return "transform: scaleX(-1);";
+      }
+      return "";
+    }
+
+    function getFurnitureAnimClass(isActiveHere) {
+      if (!isActiveHere || !activeInteraction) return "";
+      if (activeInteraction.vehSpin) return "car-spin-panic";
+      if (activeInteraction.engineOn) return "car-engine-on";
+      if (activeInteraction.furnitureBop) return "furniture-bop";
+      return "";
+    }
+
+    function getFurnitureBaseHTML(f, isActiveHere, pos) {
+      const img3d = FURNITURE_3D_IMAGES[f.svg];
+      const fallbackHtml = getFurnitureFallbackSVG(f, isActiveHere, pos);
+      const vehStyle = getFurnitureVehicleTransform(isActiveHere, f, pos);
+      const animCls = getFurnitureAnimClass(isActiveHere);
+      if (!img3d) return `<div data-veh-flip class="w-full h-full transition-transform duration-300" style="${vehStyle}"><div data-veh-phys class="w-full h-full ${animCls}">${fallbackHtml}</div></div>`;
+
       return `
-        <div class="relative w-full h-full flex items-center justify-center">
-          <img src="${img3d}" alt="${f.name}" draggable="false"
-               class="w-full h-full object-contain drop-shadow-md pointer-events-none select-none"
-               style="${flipStyle}"
-               onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-          <div class="hidden w-full h-full">${fallbackHtml}</div>
+        <div data-veh-flip class="relative w-full h-full transition-transform duration-300" style="${vehStyle}">
+          <div data-veh-phys class="relative w-full h-full flex items-center justify-center ${animCls}">
+            <img src="${img3d}" alt="${f.name}" draggable="false"
+                 class="w-full h-full object-contain drop-shadow-md pointer-events-none select-none"
+                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden w-full h-full">${fallbackHtml}</div>
+          </div>
         </div>`;
     }
 
     function getInteractionForegroundHTML(f, secondsLeft, pos) {
       const fx = f.fx || ["✨", "💖", "🎵"];
       const floatIcons = `
-        <div class="absolute -top-6 left-[28%] text-3xl fx-float" style="animation-delay:0s;">${fx[0]}</div>
-        <div class="absolute -top-10 left-[58%] text-3xl fx-float" style="animation-delay:0.55s;">${fx[1]}</div>
-        <div class="absolute -top-6 left-[80%] text-2xl fx-float" style="animation-delay:1.1s;">${fx[2]}</div>`;
+        <div class="absolute -top-7 left-[24%] text-3xl fx-float" style="animation-delay:0s;">${fx[0]}</div>
+        <div class="absolute -top-11 left-[55%] text-3xl fx-float" style="animation-delay:0.55s;">${fx[1]}</div>
+        <div class="absolute -top-7 left-[82%] text-2xl fx-float" style="animation-delay:1.1s;">${fx[2]}</div>`;
 
+      const img3d = FURNITURE_3D_IMAGES[f.svg];
+      const clipPoly = getFurnitureFrontMaskClip(f);
+      const vehStyle = getFurnitureVehicleTransform(true, f, pos);
+      const animCls = getFurnitureAnimClass(true);
+
+      // 立體棉被前景 (床鋪睡覺)
       if (f.svg === "pink_bed" || f.svg === "race_bed") {
         const quiltSrc = QUILT_3D_IMAGES[f.svg];
         const fallbackSvg = f.svg === "pink_bed"
@@ -1269,138 +1663,261 @@
         </div>`;
       }
 
+      // 消防車：三明治車門前景遮罩 + 閃爍警笛 + 動態噴水柱
       if (f.svg === "firetruck") {
-        const isExtinguished = secondsLeft <= 2;
-        const shootRight = pos && pos.x < 35;
-        const fireSideCls = shootRight ? "-right-20" : "-left-20";
+        const spraying = Boolean(activeInteraction && activeInteraction.sprayingWater);
         return `<div class="relative w-full h-full">
           ${floatIcons}
-          <svg viewBox="0 0 196 120" class="w-full h-full overflow-visible" style="${shootRight ? "transform: scaleX(-1);" : ""}">
-            <ellipse cx="75" cy="24" rx="10" ry="6" class="siren-blink" opacity="0.9"/>
-            <path d="M138,24 Q42,-16 -52,82" fill="none" stroke="#38BDF8" stroke-width="11" stroke-linecap="round" opacity="0.55"/>
-            <path d="M138,24 Q42,-16 -52,82" fill="none" stroke="#E0F2FE" stroke-width="5" stroke-linecap="round" class="water-stream"/>
-            <path d="M138,24 Q34,-2 -46,88" fill="none" stroke="#0EA5E9" stroke-width="4" stroke-linecap="round" class="water-stream"/>
-          </svg>
-          <div class="absolute ${fireSideCls} bottom-1 flex flex-col items-center">
-            ${isExtinguished
-              ? `<div class="text-5xl animate-bounce">💨</div><div class="bg-emerald-500 text-white text-[11px] font-black px-2 py-0.5 rounded-full shadow whitespace-nowrap">火滅了！</div>`
-              : `<div class="text-5xl fire-flicker">🔥</div><div class="text-3xl -mt-7 animate-ping">💦</div>`}
+          <div data-fg-flip class="relative w-full h-full transition-transform duration-300" style="${vehStyle}">
+            <div data-fg-phys class="relative w-full h-full ${animCls}">
+              ${img3d ? `<img src="${img3d}" alt="" draggable="false" class="absolute inset-0 w-full h-full object-contain pointer-events-none select-none" style="clip-path: ${clipPoly};" />` : ""}
+              <svg viewBox="0 0 196 120" class="absolute inset-0 w-full h-full overflow-visible">
+                <ellipse cx="64" cy="18" rx="11" ry="6" class="siren-blink" opacity="0.92"/>
+                ${spraying ? `
+                  <path d="M142,20 Q42,-22 -64,76" fill="none" stroke="#38BDF8" stroke-width="12" stroke-linecap="round" opacity="0.55"/>
+                  <path d="M142,20 Q42,-22 -64,76" fill="none" stroke="#E0F2FE" stroke-width="5.5" stroke-linecap="round" class="water-stream"/>
+                  <path d="M142,20 Q34,-6 -58,84" fill="none" stroke="#0EA5E9" stroke-width="4.5" stroke-linecap="round" class="water-stream"/>
+                ` : ""}
+              </svg>
+            </div>
           </div>
         </div>`;
       }
 
-      if (f.svg === "bathtub") {
-        return `<div class="relative w-full h-full">${floatIcons}</div>`;
-      }
-
-      if (f.svg === "tent") {
+      // 敞篷跑車 / 浴缸 / 沙發 / 露營帳篷：三明治前景遮罩
+      if (clipPoly && img3d) {
+        const extraCampfire = f.svg === "tent"
+          ? `<div class="absolute -right-5 bottom-1 text-3xl fire-flicker">🔥</div>`
+          : "";
         return `<div class="relative w-full h-full">
           ${floatIcons}
-          <div class="absolute -right-6 bottom-0 text-3xl fire-flicker">🔥</div>
+          <div data-fg-flip class="relative w-full h-full transition-transform duration-300" style="${vehStyle}">
+            <div data-fg-phys class="relative w-full h-full ${animCls}">
+              <img src="${img3d}" alt="" draggable="false"
+                   class="w-full h-full object-contain pointer-events-none select-none"
+                   style="clip-path: ${clipPoly};" />
+            </div>
+          </div>
+          ${extraCampfire}
         </div>`;
       }
 
       if (f.act === "ufo") {
         return `<div class="relative w-full h-full">
           ${floatIcons}
-          <div class="absolute left-1/2 top-12 -translate-x-1/2 w-28 h-48 bg-gradient-to-b from-emerald-300/60 to-transparent" style="clip-path: polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%);"></div>
+          <div class="absolute left-1/2 top-10 -translate-x-1/2 w-32 h-56 bg-gradient-to-b from-emerald-300/65 via-teal-300/35 to-transparent animate-pulse"
+               style="clip-path: polygon(28% 0%, 72% 0%, 100% 100%, 0% 100%);"></div>
         </div>`;
       }
 
       return `<div class="relative w-full h-full">${floatIcons}</div>`;
     }
 
-    // ================= 10 秒全家具互動引擎 =================
-    function getInteractionPetLayout(f, pos, roomScale) {
-      const s = roomScale || 0.8;
+    // ================= 10 秒全家具活體換裝＆搞笑小劇場引擎 =================
+    function panCameraToPct(xPct) {
+      const vp = document.getElementById("pet-room-viewport");
+      const room = document.getElementById("pet-room");
+      if (!vp || !room || vp.scrollWidth <= vp.clientWidth) return;
+      const targetPx = (xPct / 100) * room.offsetWidth - vp.clientWidth / 2;
+      vp.scrollTo({ left: Math.max(0, Math.min(vp.scrollWidth - vp.clientWidth, targetPx)), behavior: "smooth" });
+    }
+
+    function getInteractionPetLayout(f, pos, roomScale, customScale = 1, vehFlipX = 1) {
+      const s = (roomScale || 0.8) * (isBedFurniture(f) ? 1 : customScale);
       const side = (pos && pos.x > 50) ? -1 : 1;
 
       if (f.svg === "pink_bed" || f.svg === "race_bed") {
         return {
           pose: "pet-sleeping",
           flipX: 1,
-          transform: `translate(${(16 * s).toFixed(1)}px, ${(-18 * s).toFixed(1)}px) rotate(-26deg) scaleX(-1) scale(0.75)`,
-          maskImage: "",
+          transform: `translate(${(22 * (roomScale || 0.8)).toFixed(1)}px, ${(-22 * (roomScale || 0.8)).toFixed(1)}px) rotate(-54deg) scaleX(-1) scale(0.76)`,
           sleeping: true,
           inFurniture: true,
-          hideClothes: true
+          hideClothes: false,
+          hideBackWings: true
         };
       }
       if (f.svg === "tent") {
-        return { pose: "pet-sleeping", flipX: 1, transform: `translate(0px, ${(12 * s).toFixed(1)}px) scale(0.76)`, maskImage: "", sleeping: true, inFurniture: true, hideClothes: true };
-      }
-      if (f.svg === "firetruck") {
-        const flipped = pos && pos.x < 35;
-        const dir = flipped ? 1 : -1;
         return {
-          pose: "pet-playing",
+          pose: "pet-sleeping",
           flipX: 1,
-          transform: `translate(${(26 * dir * s).toFixed(1)}px, ${(-10 * s).toFixed(1)}px) scale(0.56)`,
-          maskImage: "linear-gradient(to bottom, black 55%, transparent 66%)",
-          sleeping: false,
+          transform: `translate(${(-8 * s).toFixed(1)}px, ${(16 * s).toFixed(1)}px) rotate(-18deg) scale(${(0.74 * Math.min(1.4, customScale)).toFixed(2)})`,
+          sleeping: true,
           inFurniture: true,
-          hideClothes: false
+          hideClothes: false,
+          hideBackWings: true
         };
       }
       if (f.svg === "pink_car" || f.svg === "blue_car") {
         return {
-          pose: "pet-playing",
-          flipX: 1,
-          transform: `translate(${(10 * s).toFixed(1)}px, ${(-20 * s).toFixed(1)}px) scale(0.66)`,
-          maskImage: "linear-gradient(to bottom, black 54%, transparent 67%)",
+          pose: "pet-idle",
+          flipX: -vehFlipX,
+          transform: `translate(${(7 * vehFlipX * s).toFixed(1)}px, ${(-38 * s).toFixed(1)}px) scale(${(0.76 * Math.min(1.5, customScale)).toFixed(2)})`,
           sleeping: false,
           inFurniture: true,
-          hideClothes: false
+          hideClothes: false,
+          hideBackWings: false
+        };
+      }
+      if (f.svg === "firetruck") {
+        return {
+          pose: "pet-idle",
+          flipX: -vehFlipX,
+          transform: `translate(${(-22 * vehFlipX * s).toFixed(1)}px, ${(-18 * s).toFixed(1)}px) scale(${(0.62 * Math.min(1.5, customScale)).toFixed(2)})`,
+          sleeping: false,
+          inFurniture: true,
+          hideClothes: false,
+          hideBackWings: true
         };
       }
       if (f.svg === "bathtub") {
         return {
           pose: "pet-playing",
           flipX: 1,
-          transform: `translate(0px, ${(-18 * s).toFixed(1)}px) scale(0.74)`,
-          maskImage: "linear-gradient(to bottom, black 54%, transparent 66%)",
+          transform: `translate(0px, ${(-22 * s).toFixed(1)}px) scale(${(0.76 * Math.min(1.5, customScale)).toFixed(2)})`,
           sleeping: false,
           inFurniture: true,
-          hideClothes: true
+          hideClothes: false,
+          hideBackWings: true
         };
       }
       if (f.svg === "pink_sofa" || f.svg === "blue_sofa") {
         return {
-          pose: "pet-idle",
+          pose: "pet-playing",
           flipX: 1,
-          transform: `translate(0px, ${(-4 * s).toFixed(1)}px) scale(0.76, 0.68)`,
-          maskImage: "linear-gradient(to bottom, black 72%, transparent 88%)",
+          transform: `translate(${(-10 * s).toFixed(1)}px, ${(-16 * s).toFixed(1)}px) scale(${(0.76 * Math.min(1.4, customScale)).toFixed(2)})`,
           sleeping: false,
           inFurniture: true,
-          hideClothes: false
+          hideClothes: false,
+          hideBackWings: false
         };
       }
-      if (f.svg === "rocket") {
+      if (f.svg === "skateboard") {
         return {
-          pose: "pet-floating",
-          flipX: side,
-          transform: `translate(${(34 * side * s).toFixed(1)}px, ${(-12 * s).toFixed(1)}px) scale(0.80)`,
-          maskImage: "",
+          pose: "pet-rocking",
+          flipX: -vehFlipX,
+          transform: `translate(0px, ${(-38 * s).toFixed(1)}px) scale(${(0.84 * Math.min(1.4, customScale)).toFixed(2)})`,
+          sleeping: false,
+          inFurniture: true,
+          hideClothes: false,
+          hideBackWings: false
+        };
+      }
+      if (f.svg === "uni_horse" || f.svg === "carousel") {
+        return {
+          pose: "pet-rocking",
+          flipX: 1,
+          transform: `translate(${(-4 * s).toFixed(1)}px, ${(-28 * s).toFixed(1)}px) scale(${(0.78 * Math.min(1.4, customScale)).toFixed(2)})`,
+          sleeping: false,
+          inFurniture: true,
+          hideClothes: false,
+          hideBackWings: false
+        };
+      }
+      if (f.svg === "cloud_rug") {
+        return {
+          pose: "pet-rolling",
+          flipX: 1,
+          transform: `translate(0px, ${(-14 * s).toFixed(1)}px) scale(0.84)`,
+          sleeping: false,
+          inFurniture: true,
+          hideClothes: false,
+          hideBackWings: false
+        };
+      }
+      if (f.act === "music" || f.svg === "piano" || f.svg === "drums") {
+        return {
+          pose: "pet-headbang",
+          flipX: -side,
+          transform: `translate(${(34 * side * (roomScale || 0.8)).toFixed(1)}px, ${(6 * (roomScale || 0.8)).toFixed(1)}px) scale(0.88)`,
           sleeping: false,
           inFurniture: false,
-          hideClothes: false
+          hideClothes: false,
+          hideBackWings: false
+        };
+      }
+      if (f.act === "ufo") {
+        return {
+          pose: "pet-floating",
+          flipX: 1,
+          transform: `translate(0px, ${(74 * (roomScale || 0.8)).toFixed(1)}px) scale(0.84)`,
+          sleeping: false,
+          inFurniture: true,
+          hideClothes: false,
+          hideBackWings: false
+        };
+      }
+      if (f.svg === "rocket" || f.act === "float") {
+        return {
+          pose: "pet-floating",
+          flipX: -side,
+          transform: `translate(${(26 * side * (roomScale || 0.8)).toFixed(1)}px, ${(-16 * (roomScale || 0.8)).toFixed(1)}px) scale(0.84)`,
+          sleeping: false,
+          inFurniture: true,
+          hideClothes: false,
+          hideBackWings: false
         };
       }
       if (f.act === "rock") {
-        return { pose: "pet-rocking", flipX: 1, transform: `translate(0px, ${(-8 * s).toFixed(1)}px) scale(0.84, 0.80)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
-      }
-      if (f.act === "float" || f.act === "ufo") {
-        return { pose: "pet-floating", flipX: 1, transform: f.act === "ufo" ? `translate(0px, ${(60 * s).toFixed(1)}px) scale(0.84)` : `translate(0px, ${(-12 * s).toFixed(1)}px) scale(0.84)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
+        return {
+          pose: "pet-rocking",
+          flipX: -side,
+          transform: `translate(${(24 * side * (roomScale || 0.8)).toFixed(1)}px, ${(-6 * (roomScale || 0.8)).toFixed(1)}px) scale(0.86)`,
+          sleeping: false,
+          inFurniture: false,
+          hideClothes: false,
+          hideBackWings: false
+        };
       }
       return {
         pose: "pet-playing",
         flipX: -side,
-        transform: `translate(${(38 * side * s).toFixed(1)}px, ${(6 * s).toFixed(1)}px) scale(0.84)`,
-        maskImage: "",
+        transform: `translate(${(36 * side * (roomScale || 0.8)).toFixed(1)}px, ${(6 * (roomScale || 0.8)).toFixed(1)}px) scale(0.88)`,
         sleeping: false,
         inFurniture: false,
-        hideClothes: false
+        hideClothes: false,
+        hideBackWings: false
       };
+    }
+
+    function applyActiveVehicleDOMSync(transitionCss = "") {
+      if (!activeInteraction) return;
+      const { fid, item, dynPos, vehFlipX, vehTilt, vehSpin, engineOn, furnitureBop } = activeInteraction;
+      const kid = state.kids[currentKid];
+      const scale = getCurrentRoomScale();
+      const customScale = getFurnitureCustomScale(kid, item);
+      const layout = getInteractionPetLayout(item, dynPos, scale, customScale, vehFlipX || 1);
+
+      const fEl = document.querySelector(`.furniture-item[data-fid="${fid}"]`);
+      const fgBox = document.getElementById("active-fg-box");
+      const mover = document.getElementById("pet-mover");
+      const flipper = document.getElementById("pet-flipper");
+      const poseWrap = document.getElementById("pet-pose-wrap");
+
+      [fEl, fgBox, mover].forEach(el => {
+        if (!el) return;
+        if (transitionCss) el.style.transition = transitionCss;
+        el.style.left = `${dynPos.x}%`;
+        el.style.top = `${dynPos.y}%`;
+      });
+
+      if (!activeInteraction.ejectedFromVehicle) {
+        petX = dynPos.x;
+        petY = dynPos.y;
+        flipper.style.transform = `scaleX(${layout.flipX || 1})`;
+        poseWrap.style.transform = vehSpin ? `${layout.transform} rotate(360deg)` : layout.transform;
+      }
+
+      const flipStyle = `scaleX(${vehFlipX || 1}) rotate(${vehTilt || 0}deg)`;
+      const animCls = vehSpin ? "car-spin-panic" : (engineOn ? "car-engine-on" : (furnitureBop ? "furniture-bop" : ""));
+      [fEl?.querySelector("[data-veh-flip]"), fgBox?.querySelector("[data-fg-flip]")].forEach(el => {
+        if (el) el.style.transform = flipStyle;
+      });
+      [fEl?.querySelector("[data-veh-phys]"), fgBox?.querySelector("[data-fg-phys]")].forEach(el => {
+        if (!el) return;
+        el.classList.remove("car-spin-panic", "car-engine-on", "furniture-bop");
+        if (animCls) el.classList.add(animCls);
+      });
     }
 
     function renderActiveInteractionOverlay() {
@@ -1413,29 +1930,450 @@
         ambient.className = "hidden absolute inset-0 pointer-events-none z-[8] transition-all duration-500";
         return;
       }
-      const { item, secondsLeft } = activeInteraction;
+      const { item, secondsLeft, dynPos, statusText } = activeInteraction;
       const kid = state.kids[currentKid];
       const scale = getCurrentRoomScale();
       const customScale = getFurnitureCustomScale(kid, item);
-      const pos = getFurniturePos(kid, item);
-      const isFused = Boolean(FURNITURE_INTERACT_IMAGES[item.svg]);
-      const zoomScale = isFused ? (item.w >= 160 ? 1.25 : 1.5) : 1;
-      const bounceCls = (item.act === "drive" || item.act === "firetruck") ? "car-bounce" : "";
+      const pos = dynPos || getFurniturePos(kid, item);
+
       fgLayer.innerHTML = `
-        <div class="absolute ${bounceCls}" style="left:${pos.x}%; top:${pos.y}%; width:${Math.round(item.w * scale * customScale * zoomScale)}px; height:${Math.round(item.h * scale * customScale * zoomScale)}px; transform: translate(-50%, -50%);">
+        <div id="active-fg-box" class="absolute" style="left:${pos.x}%; top:${pos.y}%; width:${Math.round(item.w * scale * customScale)}px; height:${Math.round(item.h * scale * customScale)}px; transform: translate(-50%, -50%);">
           ${getInteractionForegroundHTML(item, secondsLeft, pos)}
         </div>`;
 
       bar.classList.remove("hidden");
-      document.getElementById("interaction-text").textContent = `${item.icon} ${item.tag}`;
+      document.getElementById("interaction-text").textContent = statusText || `${item.icon} ${item.tag}`;
       document.getElementById("interaction-timer").textContent = `${secondsLeft}秒`;
 
-      if (item.act === "night") {
-        ambient.className = "absolute inset-0 pointer-events-none z-[8] bg-indigo-950/35 transition-all duration-500";
+      if (item.act === "night" || item.act === "ufo") {
+        ambient.className = "absolute inset-0 pointer-events-none z-[8] bg-indigo-950/40 transition-all duration-500";
       } else if (item.act === "glow") {
-        ambient.className = "absolute inset-0 pointer-events-none z-[8] bg-amber-200/20 transition-all duration-500";
+        ambient.className = "absolute inset-0 pointer-events-none z-[8] bg-amber-200/25 transition-all duration-500";
       } else {
         ambient.className = "hidden absolute inset-0 pointer-events-none z-[8] transition-all duration-500";
+      }
+    }
+
+    function addShowTimer(fn, ms) {
+      if (!activeInteraction) return;
+      const id = setTimeout(() => {
+        if (!activeInteraction) return;
+        fn();
+      }, ms);
+      activeInteraction.stageTimers.push(id);
+    }
+
+    function ejectPetBackflipLanding(landX, landY, cheerMsg) {
+      if (!activeInteraction) return;
+      activeInteraction.ejectedFromVehicle = true;
+      const mover = document.getElementById("pet-mover");
+      const poseWrap = document.getElementById("pet-pose-wrap");
+      setPetFaceMood("normal");
+      poseWrap.style.transform = "";
+      SFX.boing();
+      triggerPetJellyBounce("anim-backflip-ok");
+      mover.style.transition = "left 0.9s ease-out, top 0.9s cubic-bezier(0.35, 1.4, 0.6, 1)";
+      petX = Math.max(16, Math.min(84, landX));
+      petY = Math.max(70, Math.min(86, landY));
+      mover.style.left = `${petX}%`;
+      mover.style.top = `${petY}%`;
+      addShowTimer(() => {
+        SFX.dress();
+        confetti({ particleCount: 60, spread: 65, origin: { y: 0.58 } });
+        if (cheerMsg) speak(cheerMsg, true);
+      }, 840);
+    }
+
+    function scheduleFurnitureComedyShow(f, basePos, scale, customScale) {
+      const startX = basePos.x, startY = basePos.y;
+
+      // -------- 劇場 1：敞篷跑車全房間飆車＋壓香蕉皮打滑＋彈射空翻落地 --------
+      if (f.svg === "pink_car" || f.svg === "blue_car") {
+        const goLeftFirst = startX >= 45;
+        const farX = goLeftFirst ? 20 : 80;
+        const midX = 50;
+        const bananaEl = document.getElementById("room-banana-prop");
+
+        activeInteraction.vehFlipX = goLeftFirst ? 1 : -1;
+        activeInteraction.engineOn = true;
+        renderKidRoomFurniture();
+        renderActiveInteractionOverlay();
+        applyActiveVehicleDOMSync();
+        SFX.boing();
+        SFX.engine();
+        spawnRoomPuff(startX + (goLeftFirst ? 8 : -8), startY + 4, ["💨", "💖", "✨"], 5, 42);
+
+        // 1.3s：翹孤輪氮氣衝刺！
+        addShowTimer(() => {
+          activeInteraction.statusText = "🔥 翹孤輪氮氣加速衝刺！！";
+          activeInteraction.vehTilt = 9;
+          activeInteraction.dynPos = { x: farX, y: Math.min(85, Math.max(72, startY + 2)) };
+          renderActiveInteractionOverlay();
+          applyActiveVehicleDOMSync("left 1.85s cubic-bezier(0.35, 0, 0.2, 1), top 1.85s ease-in-out");
+          panCameraToPct(farX);
+          SFX.engine();
+          speak("轟隆隆～！翹孤輪超速衝刺囉！衣服帽子抓緊啦～！💨", true);
+          for (let i = 1; i <= 4; i++) {
+            addShowTimer(() => {
+              const px = startX + ((farX - startX) * i) / 5;
+              spawnRoomPuff(px, startY + 4, f.svg === "pink_car" ? ["💨", "💖", "🌈"] : ["💨", "⚡", "🔥"], 2, 30);
+            }, i * 320);
+          }
+        }, 1300);
+
+        // 3.5s：華麗甩尾掉頭 + 地板出現香蕉皮🍌！
+        addShowTimer(() => {
+          SFX.brake();
+          activeInteraction.statusText = "🌈 華麗甩尾掉頭！（前方有香蕉皮🍌！）";
+          activeInteraction.vehFlipX = goLeftFirst ? -1 : 1;
+          activeInteraction.vehTilt = 8;
+          activeInteraction.dynPos = { x: midX, y: 80 };
+          if (bananaEl) {
+            bananaEl.style.left = `${midX}%`;
+            bananaEl.style.top = "82%";
+            bananaEl.classList.remove("hidden");
+          }
+          renderActiveInteractionOverlay();
+          applyActiveVehicleDOMSync("left 1.55s cubic-bezier(0.4, 0, 0.6, 1), top 1.55s ease-in-out");
+          panCameraToPct(midX);
+          speak("帥氣大甩尾～！咦？前面地上那是什麼黃黃的？！🍌", true);
+        }, 3500);
+
+        // 5.1s：壓到香蕉皮！720 度瘋狂旋轉打滑＋冒冷汗尖叫！
+        addShowTimer(() => {
+          bananaEl?.classList.add("hidden");
+          SFX.slip();
+          setPetFaceMood("sweat");
+          spawnRoomPuff(midX, 78, ["🍌", "😱", "💦", "💫"], 6, 62);
+          activeInteraction.statusText = "🍌 糟糕！壓到香蕉皮打滑轉圈圈啦！！";
+          activeInteraction.engineOn = false;
+          activeInteraction.vehSpin = true;
+          activeInteraction.vehTilt = 0;
+          activeInteraction.dynPos = { x: startX, y: startY };
+          renderActiveInteractionOverlay();
+          applyActiveVehicleDOMSync("left 1.95s ease-out, top 1.95s ease-out");
+          panCameraToPct(startX);
+          speak("哇啊啊啊～！壓到香蕉皮方向盤失控轉圈圈啦！！😱💦", true);
+        }, 5100);
+
+        // 7.3s：緊急煞車車頭下沉！
+        addShowTimer(() => {
+          SFX.brake();
+          activeInteraction.vehSpin = false;
+          activeInteraction.vehFlipX = 1;
+          activeInteraction.vehTilt = -13;
+          activeInteraction.statusText = "🛑 緊急煞車！！慣性彈射預備——";
+          renderActiveInteractionOverlay();
+          applyActiveVehicleDOMSync("left 0.3s ease-out");
+          spawnRoomPuff(startX - 8, startY + 6, ["💨", "⚡"], 4, 42);
+          speak("嘰————！！緊急煞車！！要飛出去啦～！🚀", true);
+        }, 7300);
+
+        // 8.4s：從敞篷座艙彈射後空翻完美落地！
+        addShowTimer(() => {
+          activeInteraction.vehTilt = 0;
+          applyActiveVehicleDOMSync();
+          ejectPetBackflipLanding(startX > 50 ? startX - 24 : startX + 24, 78, "咚！空中轉體完美落地！飆車太刺激啦！🎉");
+        }, 8400);
+        return;
+      }
+
+      // -------- 劇場 2：消防車緊急出動衝向火場噴水滅火 --------
+      if (f.svg === "firetruck") {
+        const fireX = startX >= 50 ? Math.max(18, startX - 46) : Math.min(82, startX + 46);
+        const goLeft = fireX < startX;
+        const stopX = goLeft ? fireX + 16 : fireX - 16;
+        const fireEl = document.getElementById("room-fire-prop");
+
+        activeInteraction.vehFlipX = goLeft ? 1 : -1;
+        activeInteraction.engineOn = true;
+        if (fireEl) {
+          fireEl.style.left = `${fireX}%`;
+          fireEl.style.top = "80%";
+          fireEl.innerHTML = `<div class="bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow mb-0.5">失火啦！🔥</div><div class="text-5xl fire-flicker">🔥</div>`;
+          fireEl.classList.remove("hidden");
+        }
+        renderKidRoomFurniture();
+        renderActiveInteractionOverlay();
+        applyActiveVehicleDOMSync();
+        SFX.siren();
+        speak("嗚伊嗚伊🚨！前方發現火警，消防英雄緊急出動！！", true);
+
+        // 1.3s：翹孤輪衝向失火點！
+        addShowTimer(() => {
+          SFX.engine();
+          activeInteraction.statusText = "🚒 消防車全速趕往火場！！";
+          activeInteraction.vehTilt = 7;
+          activeInteraction.dynPos = { x: stopX, y: 79 };
+          renderActiveInteractionOverlay();
+          applyActiveVehicleDOMSync("left 1.7s cubic-bezier(0.3, 0, 0.2, 1), top 1.7s ease-out");
+          panCameraToPct(fireX);
+        }, 1300);
+
+        // 3.1s：抵達火場急煞，開啟高壓水砲狂噴！
+        addShowTimer(() => {
+          SFX.brake();
+          SFX.splash();
+          activeInteraction.vehTilt = 0;
+          activeInteraction.sprayingWater = true;
+          activeInteraction.statusText = "💦 強力高壓水砲噴水滅火中！！";
+          renderActiveInteractionOverlay();
+          applyActiveVehicleDOMSync();
+          speak("瞄準火苗——強力水柱發射！！噗滋噗滋💦！", true);
+          for (let i = 1; i <= 5; i++) {
+            addShowTimer(() => {
+              SFX.splash();
+              spawnRoomPuff(fireX, 78, ["💦", "🫧", "💧"], 4, 44);
+            }, i * 650);
+          }
+        }, 3100);
+
+        // 7.0s：大火成功撲滅！
+        addShowTimer(() => {
+          activeInteraction.sprayingWater = false;
+          activeInteraction.statusText = "🏅 火勢完全撲滅！消防大英雄！";
+          if (fireEl) {
+            fireEl.innerHTML = `<div class="bg-emerald-500 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full shadow">🏅 滅火成功！</div><div class="text-5xl animate-bounce">💨</div>`;
+          }
+          renderActiveInteractionOverlay();
+          applyActiveVehicleDOMSync();
+          confetti({ particleCount: 70, spread: 70, origin: { y: 0.55 } });
+          SFX.dress();
+          speak("太棒啦！火全部撲滅囉！任務大成功！🏅", true);
+        }, 7000);
+
+        // 8.4s：消防車開回基地，英雄跳下車！
+        addShowTimer(() => {
+          fireEl?.classList.add("hidden");
+          activeInteraction.dynPos = { x: startX, y: startY };
+          applyActiveVehicleDOMSync("left 1.1s ease-in-out, top 1.1s ease-in-out");
+          panCameraToPct(startX);
+          ejectPetBackflipLanding(startX > 50 ? startX - 18 : startX + 18, 78, f.end);
+        }, 8400);
+        return;
+      }
+
+      // -------- 劇場 3：蓋被子／鑽帳篷睡覺＋吹鼻涕泡泡說夢話＋泡泡破掉嚇醒 --------
+      if (f.svg === "pink_bed" || f.svg === "race_bed" || f.svg === "tent") {
+        setPetFaceMood("sleep");
+        playMelody([[523, 0, 0.25], [440, 220, 0.25], [392, 440, 0.35]]);
+
+        addShowTimer(() => {
+          activeInteraction.statusText = "😪 呼嚕嚕…吹鼻涕泡泡說夢話中…";
+          renderActiveInteractionOverlay();
+          document.getElementById("pet-thought")?.classList.remove("hidden");
+          speak("呼嚕嚕…夢裡有十碗大拉麵跟草莓蛋糕…嘿嘿🤤", true);
+        }, 3800);
+
+        addShowTimer(() => {
+          document.getElementById("pet-thought")?.classList.add("hidden");
+          SFX.pop();
+          setPetFaceMood("sweat");
+          spawnRoomPuff(startX, startY - 8, ["🫧", "💦", "😲"], 5, 45);
+          triggerPetJellyBounce("anim-jelly-land");
+          activeInteraction.statusText = "🫧 啵！鼻涕泡泡破掉嚇醒啦！";
+          renderActiveInteractionOverlay();
+          speak("啵！！咦？！誰戳破我的鼻涕泡泡！睡得好飽喔～✨", true);
+        }, 8200);
+        return;
+      }
+
+      // -------- 劇場 4：泡泡浴缸頂小黃鴨玩水＋甩乾水珠 --------
+      if (f.svg === "bathtub") {
+        SFX.splash();
+        setPetFaceMood("bath_duck");
+        spawnRoomPuff(startX, startY - 6, ["💦", "🫧", "🐤"], 6, 54);
+
+        for (let i = 1; i <= 4; i++) {
+          addShowTimer(() => {
+            SFX.hop();
+            spawnRoomPuff(startX + (i % 2 ? 6 : -6), startY - 8, ["🫧", "✨", "💧"], 4, 48);
+            if (i === 2) speak("啦啦啦～頭頂小黃鴨洗澎澎好舒服喔！🫧🐤", true);
+          }, i * 1600);
+        }
+
+        addShowTimer(() => {
+          SFX.splash();
+          ejectPetBackflipLanding(startX > 50 ? startX - 20 : startX + 20, 78, "嘩啦～！跳出浴缸甩乾水珠，香噴噴亮晶晶！✨");
+        }, 8300);
+        return;
+      }
+
+      // -------- 劇場 5：極限滑板全房衝刺＋空中 360 度豚跳空翻 --------
+      if (f.svg === "skateboard") {
+        const targetX = startX >= 50 ? 22 : 78;
+        activeInteraction.vehFlipX = targetX < startX ? 1 : -1;
+        renderKidRoomFurniture();
+        renderActiveInteractionOverlay();
+        applyActiveVehicleDOMSync();
+        SFX.boing();
+
+        addShowTimer(() => {
+          activeInteraction.statusText = "🛹 極限滑板全速滑行中！！";
+          activeInteraction.dynPos = { x: 50, y: 79 };
+          renderActiveInteractionOverlay();
+          applyActiveVehicleDOMSync("left 1.6s cubic-bezier(0.3, 0, 0.4, 1), top 1.6s ease-out");
+          panCameraToPct(50);
+          spawnRoomPuff(startX, startY + 3, ["💨", "⚡", "🛹"], 4, 40);
+        }, 1100);
+
+        addShowTimer(() => {
+          SFX.boing();
+          activeInteraction.statusText = "⚡ 空中 360 度豚跳大特技！！";
+          renderActiveInteractionOverlay();
+          triggerPetJellyBounce("anim-backflip-ok");
+          spawnRoomPuff(50, 68, ["⚡", "🌟", "🔥"], 6, 58);
+          speak("看我的招牌特技——空中 360 度滑板大空翻！！🛹⚡", true);
+          activeInteraction.dynPos = { x: targetX, y: 78 };
+          applyActiveVehicleDOMSync("left 1.6s ease-out, top 1.6s ease-out");
+          panCameraToPct(targetX);
+        }, 3400);
+
+        addShowTimer(() => {
+          activeInteraction.vehFlipX = targetX < startX ? -1 : 1;
+          activeInteraction.dynPos = { x: startX, y: startY };
+          applyActiveVehicleDOMSync("left 1.8s ease-in-out, top 1.8s ease-in-out");
+          panCameraToPct(startX);
+        }, 5800);
+
+        addShowTimer(() => {
+          ejectPetBackflipLanding(startX > 50 ? startX - 16 : startX + 16, 78, f.end);
+        }, 8400);
+        return;
+      }
+
+      // -------- 劇場 6：飛碟神秘光束半空綁架 & 火箭衝上雲霄 --------
+      if (f.act === "ufo" || f.svg === "rocket") {
+        SFX.ufo();
+        const mover = document.getElementById("pet-mover");
+        if (f.act === "ufo") {
+          addShowTimer(() => {
+            activeInteraction.statusText = "🛸 哇啊！被外星神秘光束吸到半空中啦！";
+            renderActiveInteractionOverlay();
+            setPetFaceMood("sweat");
+            mover.style.transition = "top 2.2s ease-in-out, left 1.2s ease-in-out";
+            petY = Math.max(28, startY + 18);
+            mover.style.top = `${petY}%`;
+            spawnRoomPuff(startX, petY, ["🛸", "👽", "✨"], 5, 50);
+            speak("哇啊啊～身體飄起來了！外星人不要抓我走～👽🛸", true);
+          }, 1200);
+
+          addShowTimer(() => {
+            triggerPetJellyBounce("anim-dress-spin");
+            speak("咦？無重力在空中轉圈圈其實超好玩的耶～！✨", true);
+          }, 5000);
+
+          addShowTimer(() => {
+            setPetFaceMood("normal");
+            mover.style.transition = "top 0.48s cubic-bezier(0.55, 0.08, 0.85, 0.65)";
+            petY = 78;
+            mover.style.top = `${petY}%`;
+            addShowTimer(() => {
+              SFX.squish();
+              triggerPetJellyBounce("anim-jelly-land");
+              spawnRoomPuff(petX, 82, ["💨", "✨"], 3, 35);
+            }, 500);
+          }, 8300);
+        } else {
+          // 太空火箭升空巡航！
+          activeInteraction.engineOn = true;
+          applyActiveVehicleDOMSync();
+          spawnRoomPuff(startX, startY + 8, ["🔥", "💨", "🚀"], 6, 48);
+          addShowTimer(() => {
+            SFX.engine();
+            activeInteraction.statusText = "🚀 火箭點火升空！飛向宇宙囉！";
+            activeInteraction.dynPos = { x: startX > 50 ? 32 : 68, y: 30 };
+            renderActiveInteractionOverlay();
+            applyActiveVehicleDOMSync("left 2.4s ease-in-out, top 2.4s cubic-bezier(0.3, 0, 0.2, 1)");
+            speak("三、二、一點火🔥！抓穩火箭飛向外太空囉～！🚀🌟", true);
+          }, 1400);
+
+          addShowTimer(() => {
+            spawnRoomPuff(activeInteraction.dynPos.x, 30, ["🪐", "🌟", "✨"], 6, 55);
+            activeInteraction.dynPos = { x: startX, y: startY };
+            applyActiveVehicleDOMSync("left 2.4s ease-in-out, top 2.4s ease-in-out");
+            speak("跟外星星星打完招呼，準備降落回房間基地！🪐", true);
+          }, 5200);
+
+          addShowTimer(() => {
+            activeInteraction.engineOn = false;
+            ejectPetBackflipLanding(startX > 50 ? startX - 16 : startX + 16, 78, f.end);
+          }, 8400);
+        }
+        return;
+      }
+
+      // -------- 劇場 7：沙發彈簧床狂跳 / 籃球大灌籃 / 樂器搖滾演奏 / 魔鏡走秀 --------
+      activeInteraction.furnitureBop = true;
+      renderKidRoomFurniture();
+      applyActiveVehicleDOMSync();
+
+      if (f.act === "music" || f.svg === "piano" || f.svg === "drums") {
+        // 連續彈奏歡樂小星星旋律！
+        const song = [[523,0],[523,350],[784,700],[784,1050],[880,1400],[880,1750],[784,2100],[698,2700],[698,3050],[659,3400],[659,3750],[587,4100],[587,4450],[523,4800]];
+        song.forEach(([freq, delay]) => {
+          addShowTimer(() => {
+            playSlideTone(freq, freq * 1.02, 0.22, f.svg === "drums" ? "triangle" : "sine", 0.15);
+            spawnRoomPuff(startX, startY - 8, ["🎵", "🎶", "✨"], 2, 42);
+          }, delay + 400);
+        });
+        addShowTimer(() => {
+          triggerPetJellyBounce("anim-dress-spin");
+          speak("安可！安可！謝謝大家的熱烈掌聲～！🎵👏", true);
+        }, 6800);
+      } else if (f.svg === "pink_sofa" || f.svg === "blue_sofa" || f.svg === "pillows") {
+        SFX.boing();
+        addShowTimer(() => {
+          SFX.boing();
+          activeInteraction.statusText = "🤸 把沙發當彈簧床高空翻滾跳！！";
+          renderActiveInteractionOverlay();
+          triggerPetJellyBounce("anim-backflip-ok");
+          spawnRoomPuff(startX, startY - 12, ["💖", "✨", "🎵"], 5, 50);
+          speak("嘿咻～！沙發軟QQ的當彈簧床跳超好玩！！🤸", true);
+        }, 3200);
+        addShowTimer(() => {
+          SFX.squish();
+          triggerPetJellyBounce("anim-jelly-land");
+        }, 6800);
+      } else if (f.svg === "hoop") {
+        addShowTimer(() => {
+          SFX.boing();
+          activeInteraction.statusText = "🏀 飛身空中 360 度大灌籃！！";
+          renderActiveInteractionOverlay();
+          triggerPetJellyBounce("anim-backflip-ok");
+          spawnRoomPuff(startX, startY - 14, ["🏀", "🔥", "💯"], 6, 56);
+          confetti({ particleCount: 45, spread: 55, origin: { y: 0.5 } });
+          speak("起跳——空中大轉身轟炸籃框！！得分 💯！！🏀🔥", true);
+        }, 3200);
+      } else if (f.svg === "mirror") {
+        addShowTimer(() => {
+          SFX.dress();
+          triggerPetJellyBounce("anim-dress-spin");
+          spawnRoomPuff(startX, startY - 8, ["✨", "💎", "💖"], 6, 52);
+          speak("轉一圈看看～我今天這身打扮真是全宇宙最可愛！✨", true);
+        }, 2800);
+        addShowTimer(() => {
+          SFX.dress();
+          triggerPetJellyBounce("anim-dress-spin");
+        }, 6200);
+      } else if (f.svg === "dino_egg") {
+        addShowTimer(() => {
+          SFX.shock();
+          spawnRoomPuff(startX, startY - 8, ["🦖", "🥚", "💥"], 6, 52);
+          triggerPetJellyBounce("anim-shock-jump");
+          speak("喀嚓！哇啊～小恐龍從蛋裡蹦出來跟我打招呼了！🦖", true);
+        }, 3500);
+      } else {
+        SFX.boing();
+        addShowTimer(() => {
+          SFX.boing();
+          triggerPetJellyBounce("anim-dress-spin");
+          spawnRoomPuff(startX, startY - 8, f.fx || ["✨", "💖", "🌟"], 5, 48);
+        }, 3600);
+        addShowTimer(() => {
+          SFX.squish();
+          triggerPetJellyBounce("anim-jelly-land");
+        }, 7000);
       }
     }
 
@@ -1446,49 +2384,71 @@
 
       stopInteraction(false);
 
+      const kid = state.kids[currentKid];
       const scale = getCurrentRoomScale();
-      const pos = getFurniturePos(state.kids[currentKid], f);
-      const layout = getInteractionPetLayout(f, pos, scale);
+      const customScale = getFurnitureCustomScale(kid, f);
+      const pos = getFurniturePos(kid, f);
+      const initFlipX = (f.svg === "firetruck" && pos.x < 35) ? -1 : 1;
+      const layout = getInteractionPetLayout(f, pos, scale, customScale, initFlipX);
+
       const mover = document.getElementById("pet-mover");
       const flipper = document.getElementById("pet-flipper");
       const poseWrap = document.getElementById("pet-pose-wrap");
       const avatar = document.getElementById("pet-avatar");
 
       clearTimeout(walkTimer);
+      clearInterval(pawStepTimer);
+      currentStunt = null;
+      document.getElementById("pet-thought")?.classList.add("hidden");
+
       flipper.style.transform = `scaleX(${layout.flipX || 1})`;
-      flipper.style.opacity = FURNITURE_INTERACT_IMAGES[f.svg] ? "0" : "1";
+      flipper.style.opacity = "1"; // 永遠顯示穿著當前衣服與頭飾的活體寵物！
       petX = pos.x;
       petY = pos.y;
-      mover.style.transition = "left 0.45s ease-out, top 0.45s ease-out";
+      mover.style.transition = "left 0.46s ease-out, top 0.46s cubic-bezier(0.2, 1.32, 0.5, 1)";
       mover.style.left = `${petX}%`;
       mover.style.top = `${petY}%`;
       poseWrap.style.transform = layout.transform;
       avatar.style.clipPath = "";
-      avatar.style.webkitMaskImage = layout.maskImage || "";
-      avatar.style.maskImage = layout.maskImage || "";
+      avatar.style.webkitMaskImage = "";
+      avatar.style.maskImage = "";
 
-      avatar.classList.remove("pet-idle", "pet-walking", "pet-sleeping", "pet-playing", "pet-rocking", "pet-floating");
+      avatar.classList.remove("pet-idle", "pet-walking", "pet-dangling", "pet-dizzy", "pet-sleeping", "pet-playing", "pet-rocking", "pet-floating", "pet-headbang", "pet-rolling");
       avatar.classList.add(layout.pose);
 
-      activeInteraction = { fid, item: f, secondsLeft: 10, timerId: null, sleeping: layout.sleeping, inFurniture: layout.inFurniture, hideClothes: layout.hideClothes };
+      activeInteraction = {
+        fid,
+        item: f,
+        secondsLeft: 10,
+        timerId: null,
+        stageTimers: [],
+        dynPos: { x: pos.x, y: pos.y },
+        vehFlipX: initFlipX,
+        vehTilt: 0,
+        vehSpin: false,
+        engineOn: false,
+        furnitureBop: false,
+        sprayingWater: false,
+        ejectedFromVehicle: false,
+        statusText: `${f.icon} ${f.tag}`,
+        sleeping: layout.sleeping,
+        inFurniture: layout.inFurniture,
+        hideClothes: layout.hideClothes,
+        hideBackWings: layout.hideBackWings
+      };
+
+      setPetFaceMood(layout.sleeping ? "sleep" : "normal");
       renderKidRoomFurniture();
-      avatar.innerHTML = getPetSVG(currentKid, { sleeping: layout.sleeping, inFurniture: layout.inFurniture, hideClothes: layout.hideClothes });
-      document.getElementById("pet-speech").textContent = f.msg;
-
-      if (f.act === "sleep") {
-        playMelody([[523, 0, 0.25], [440, 220, 0.25], [392, 440, 0.35]]);
-      } else if (f.act === "firetruck") {
-        playMelody([[660, 0, 0.22, "triangle"], [880, 240, 0.22, "triangle"], [660, 480, 0.22, "triangle"], [880, 720, 0.22, "triangle"]]);
-      } else if (f.act === "music") {
-        playMelody([[523, 0, 0.16], [587, 170, 0.16], [659, 340, 0.16], [784, 510, 0.25]]);
-      } else if (f.act === "drive") {
-        playMelody([[220, 0, 0.18, "sawtooth"], [330, 160, 0.22, "sawtooth"]]);
-      } else {
-        playTone(659, 0.16);
-      }
-
-      speak(f.msg);
+      avatar.innerHTML = getPetSVG(currentKid, {
+        sleeping: layout.sleeping,
+        inFurniture: layout.inFurniture,
+        hideClothes: layout.hideClothes,
+        hideBackWings: layout.hideBackWings
+      });
+      speak(f.msg, true);
       renderActiveInteractionOverlay();
+
+      scheduleFurnitureComedyShow(f, pos, scale, customScale);
 
       activeInteraction.timerId = setInterval(() => {
         if (!activeInteraction) return;
@@ -1496,7 +2456,8 @@
         if (activeInteraction.secondsLeft <= 0) {
           stopInteraction(true);
         } else {
-          renderActiveInteractionOverlay();
+          const tEl = document.getElementById("interaction-timer");
+          if (tEl) tEl.textContent = `${activeInteraction.secondsLeft}秒`;
         }
       }, 1000);
     };
@@ -1504,38 +2465,44 @@
     function stopInteraction(completedNormally = false) {
       if (!activeInteraction) return;
       const finishedItem = activeInteraction.item;
+      const wasEjected = activeInteraction.ejectedFromVehicle;
       clearInterval(activeInteraction.timerId);
+      (activeInteraction.stageTimers || []).forEach(id => clearTimeout(id));
       activeInteraction = null;
+
+      document.getElementById("room-banana-prop")?.classList.add("hidden");
+      document.getElementById("room-fire-prop")?.classList.add("hidden");
+      document.getElementById("pet-thought")?.classList.add("hidden");
 
       const mover = document.getElementById("pet-mover");
       const flipper = document.getElementById("pet-flipper");
       const poseWrap = document.getElementById("pet-pose-wrap");
       const avatar = document.getElementById("pet-avatar");
 
+      setPetFaceMood("normal");
       flipper.style.transform = "scaleX(1)";
       flipper.style.opacity = "1";
       poseWrap.style.transform = "";
       avatar.style.clipPath = "";
       avatar.style.webkitMaskImage = "";
       avatar.style.maskImage = "";
-      avatar.classList.remove("pet-sleeping", "pet-playing", "pet-rocking", "pet-floating", "pet-walking");
+      avatar.classList.remove("pet-sleeping", "pet-playing", "pet-rocking", "pet-floating", "pet-walking", "pet-dangling", "pet-dizzy", "pet-headbang", "pet-rolling");
       avatar.classList.add("pet-idle");
       avatar.innerHTML = getPetSVG(currentKid, { sleeping: false, inFurniture: false, hideClothes: false });
       renderKidRoomFurniture();
       renderActiveInteractionOverlay();
 
       if (completedNormally) {
-        mover.style.transition = "left 0.6s ease-out, top 0.6s ease-out";
-        petX = Math.max(15, Math.min(85, petX + (petX > 50 ? -8 : 8)));
-        petY = 78;
-        mover.style.left = `${petX}%`;
-        mover.style.top = `${petY}%`;
-
-        avatar.classList.remove("pet-pop"); void avatar.offsetWidth; avatar.classList.add("pet-pop");
-        playTone(784, 0.18);
-        if (finishedItem.act === "firetruck") confetti({ particleCount: 55, spread: 60, origin: { y: 0.5 } });
-        document.getElementById("pet-speech").textContent = finishedItem.end;
-        speak(finishedItem.end);
+        if (!wasEjected) {
+          mover.style.transition = "left 0.55s ease-out, top 0.55s ease-out";
+          petX = Math.max(15, Math.min(85, petX + (petX > 50 ? -10 : 10)));
+          petY = 78;
+          mover.style.left = `${petX}%`;
+          mover.style.top = `${petY}%`;
+          SFX.squish();
+          triggerPetJellyBounce("anim-jelly-land");
+        }
+        speak(finishedItem.end, true);
       }
     }
 
@@ -1561,6 +2528,7 @@
       room.classList.toggle("decorate-active", decorateMode);
       resetBtn.classList.toggle("hidden", !decorateMode);
       banner.classList.toggle("hidden", !decorateMode);
+      document.getElementById("btn-stunt")?.classList.toggle("hidden", decorateMode);
 
       if (decorateMode) {
         btn.textContent = "✅ 完成佈置";
@@ -1677,10 +2645,97 @@
       layer.addEventListener("pointercancel", finishFurnitureDrag);
     }
 
-    // ================= 寵物拖曳系統 =================
+    // ================= 寵物夾娃娃拖曳、連戳暴走彩蛋與搞笑小劇場系統 =================
+    let pawStepTimer = null;
+    let currentStunt = null; // null | 'stunt' | 'dizzy'
+    let pokeComboCount = 0;
+    let pokeComboResetTimer = null;
+    let backflipFailToggle = false;
+    let stuntCycleIdx = 0;
+    let surpriseBalloonTimer = null;
+
+    function initRoomAmbientLife() {
+      const dustEl = document.getElementById("room-dust-layer");
+      if (dustEl) {
+        let html = "";
+        for (let i = 0; i < 14; i++) {
+          const left = Math.round(10 + Math.random() * 80);
+          const top = Math.round(20 + Math.random() * 64);
+          const size = (4 + Math.random() * 4.5).toFixed(1);
+          const delay = (-Math.random() * 5).toFixed(2);
+          const dur = (4.2 + Math.random() * 3.4).toFixed(2);
+          html += `<span class="dust-mote" style="left:${left}%; top:${top}%; width:${size}px; height:${size}px; animation-delay:${delay}s; animation-duration:${dur}s;"></span>`;
+        }
+        dustEl.innerHTML = html;
+      }
+
+      // 蝴蝶自由飛舞
+      setInterval(() => {
+        if (document.getElementById("kid-view")?.classList.contains("hidden")) return;
+        const bf = document.getElementById("room-butterfly");
+        if (!bf) return;
+        bf.style.left = `${Math.round(12 + Math.random() * 76)}%`;
+        bf.style.top = `${Math.round(18 + Math.random() * 44)}%`;
+      }, 2900);
+
+      // 定期飄過驚喜金幣氣球
+      setInterval(() => {
+        if (document.getElementById("kid-view")?.classList.contains("hidden")) return;
+        if (decorateMode) return;
+        const b = document.getElementById("surprise-balloon");
+        if (b && b.classList.contains("hidden")) {
+          window.spawnSurpriseBalloon();
+        }
+      }, 24000);
+    }
+
+    window.spawnSurpriseBalloon = () => {
+      const b = document.getElementById("surprise-balloon");
+      if (!b) return;
+      clearInterval(surpriseBalloonTimer);
+      let bx = 8;
+      b.style.left = `${bx}%`;
+      b.style.top = `${24 + Math.round(Math.random() * 16)}%`;
+      b.classList.remove("hidden");
+      SFX.hop();
+
+      surpriseBalloonTimer = setInterval(() => {
+        bx += 0.42;
+        b.style.left = `${bx}%`;
+        if (bx > 93) {
+          clearInterval(surpriseBalloonTimer);
+          b.classList.add("hidden");
+        }
+      }, 50);
+    };
+
+    window.popSurpriseBalloon = async () => {
+      const b = document.getElementById("surprise-balloon");
+      if (!b || b.classList.contains("hidden")) return;
+      clearInterval(surpriseBalloonTimer);
+      const bx = parseFloat(b.style.left) || 50;
+      const by = parseFloat(b.style.top) || 30;
+      b.classList.add("hidden");
+
+      SFX.pop();
+      SFX.dress();
+      spawnRoomPuff(bx, by, ["🪙", "🎉", "✨", "🍬"], 8, 68);
+      confetti({ particleCount: 45, spread: 60, origin: { y: 0.45 } });
+
+      const kid = state.kids[currentKid];
+      if (kid) {
+        kid.coins = Number(kid.coins || 0) + 3;
+        if (!activeInteraction && !currentStunt) {
+          triggerPetJellyBounce("anim-jelly-land");
+          speak("啵！戳破驚喜氣球撿到 3 個金幣啦！好耶～！🎈🪙", true);
+        }
+        await saveState();
+      }
+    };
+
     function findOverlappingFurniture() {
       const petRect = document.getElementById("pet-avatar").getBoundingClientRect();
-      const padX = petRect.width * 0.18, padY = petRect.height * 0.18;
+      const padX = petRect.width * 0.16, padY = petRect.height * 0.16;
       const pL = petRect.left + padX, pR = petRect.right - padX, pT = petRect.top + padY, pB = petRect.bottom - padY;
 
       let bestFid = null, bestArea = 0;
@@ -1705,6 +2760,57 @@
       });
     }
 
+    function setAvatarAnimPose(pose) {
+      const avatar = document.getElementById("pet-avatar");
+      if (!avatar) return;
+      avatar.classList.remove("pet-idle", "pet-walking", "pet-dangling", "pet-dizzy", "pet-sleeping", "pet-playing", "pet-rocking", "pet-floating", "pet-headbang", "pet-rolling");
+      if (pose) avatar.classList.add(pose);
+    }
+
+    function checkAndReactToPoop() {
+      const kid = state.kids[currentKid];
+      if (!kid || !kid.hasPoop || activeInteraction || currentStunt || decorateMode || isDraggingPet) return;
+      const pPos = kid.poopPos || { x: 30, y: 80 };
+      if (Math.hypot(petX - pPos.x, petY - pPos.y) < 15) {
+        reactToPoopPanic(pPos);
+      }
+    }
+
+    function reactToPoopPanic(pPos) {
+      clearTimeout(walkTimer);
+      clearInterval(pawStepTimer);
+      currentStunt = "stunt";
+      SFX.shock();
+      setPetFaceMood("sweat");
+      setAvatarAnimPose("pet-idle");
+      triggerPetJellyBounce("anim-shock-jump");
+      spawnRoomPuff(petX, petY - 10, ["😱", "🤢", "💦"], 5, 48);
+      speak("噫！！好臭好臭！差點踩到大便啦～快幫我清乾淨！🤢💩", true);
+
+      const escapeX = pPos.x < 50 ? Math.min(84, pPos.x + 34) : Math.max(16, pPos.x - 34);
+      const mover = document.getElementById("pet-mover");
+      const flipper = document.getElementById("pet-flipper");
+      flipper.style.transform = escapeX < petX ? "scaleX(-1)" : "scaleX(1)";
+
+      setTimeout(() => {
+        if (activeInteraction) return;
+        petX = escapeX;
+        petY = 76;
+        mover.style.transition = "left 0.55s cubic-bezier(0.2, 0.9, 0.3, 1), top 0.55s ease-out";
+        setAvatarAnimPose("pet-walking");
+        mover.style.left = `${petX}%`;
+        mover.style.top = `${petY}%`;
+      }, 220);
+
+      setTimeout(() => {
+        if (!activeInteraction) {
+          setAvatarAnimPose("pet-idle");
+          setPetFaceMood("normal");
+        }
+        currentStunt = null;
+      }, 920);
+    }
+
     function setupPetDrag() {
       const avatar = document.getElementById("pet-avatar");
       const mover = document.getElementById("pet-mover");
@@ -1727,18 +2833,33 @@
           dragMoved = true;
           if (activeInteraction) stopInteraction(false);
           clearTimeout(walkTimer);
+          clearInterval(pawStepTimer);
+          currentStunt = null;
+          document.getElementById("pet-thought")?.classList.add("hidden");
+
+          SFX.grab();
           mover.classList.add("dragging");
-          document.getElementById("pet-pose-wrap").style.transform = "scale(1.08)";
-          document.getElementById("pet-speech").textContent = "放開我就可以玩囉！✨";
+          setAvatarAnimPose("pet-dangling");
+          setPetFaceMood("sweat");
+          document.getElementById("pet-pose-wrap").style.transform = "scale(1.05)";
+          speak("哇啊啊～被夾到半空中晃來晃去了！好高喔～💦", true);
         }
         if (dragMoved) {
           autoPanViewport(e.clientX);
           const rect = room.getBoundingClientRect();
-          petX = Math.max(15, Math.min(85, ((e.clientX - rect.left) / rect.width) * 100));
-          petY = Math.max(14, Math.min(89, ((e.clientY - rect.top) / rect.height) * 100));
+          petX = Math.max(10, Math.min(90, ((e.clientX - rect.left) / rect.width) * 100));
+          petY = Math.max(16, Math.min(89, ((e.clientY - rect.top) / rect.height) * 100));
           mover.style.left = `${petX}%`;
           mover.style.top = `${petY}%`;
-          setDropHighlight(findOverlappingFurniture());
+
+          const hitFid = findOverlappingFurniture();
+          setDropHighlight(hitFid);
+          if (hitFid) {
+            const hitItem = getFurnitureCatalog(currentKid).find(x => x.id === hitFid);
+            if (hitItem) {
+              document.getElementById("pet-speech").textContent = `放開手就可以玩【${hitItem.name}】囉！✨`;
+            }
+          }
         }
       });
 
@@ -1754,17 +2875,31 @@
         if (!dragMoved) {
           petInteract();
         } else if (dropFid) {
+          setPetFaceMood("normal");
           document.getElementById("pet-pose-wrap").style.transform = "";
           startFurnitureInteraction(dropFid);
         } else {
+          setPetFaceMood("normal");
           document.getElementById("pet-pose-wrap").style.transform = "";
-          if (petY < 62) {
+          if (petY < 64) {
             petY = 78;
-            mover.style.transition = "left 0.45s ease-out, top 0.45s ease-out";
+            mover.style.transition = "top 0.34s cubic-bezier(0.55, 0.08, 0.85, 0.65)";
             mover.style.top = `${petY}%`;
+            setTimeout(() => {
+              if (activeInteraction) return;
+              setAvatarAnimPose("pet-idle");
+              SFX.squish();
+              triggerPetJellyBounce("anim-jelly-land");
+              spawnRoomPuff(petX, petY + 5, "💨", 2, 26);
+              speak("咚！像果凍布丁一樣Q彈安全落地～🍮", true);
+              checkAndReactToPoop();
+            }, 350);
+          } else {
+            setAvatarAnimPose("pet-idle");
+            SFX.squish();
+            triggerPetJellyBounce("anim-jelly-land");
+            checkAndReactToPoop();
           }
-          playTone(480, 0.08);
-          document.getElementById("pet-speech").textContent = "把我拖到家具上試試看吧！";
         }
       };
 
@@ -1772,43 +2907,186 @@
       avatar.addEventListener("pointercancel", endDrag);
     }
 
-    // ================= 寵物自然等速散步引擎 =================
-    function movePetTo(targetX, targetY) {
-      if (isDraggingPet || draggingFurniture || activeInteraction || decorateMode) return;
+    // ================= 麻糬彈跳步與搞笑待機小劇場引擎 =================
+    function movePetTo(targetX, targetY, speedMult = 1) {
+      if (isDraggingPet || draggingFurniture || activeInteraction || decorateMode || currentStunt) return;
       const mover = document.getElementById("pet-mover");
       const flipper = document.getElementById("pet-flipper");
-      const avatar = document.getElementById("pet-avatar");
       if (!mover) return;
 
-      const clampedX = Math.max(15, Math.min(85, targetX));
-      const clampedY = Math.max(66, Math.min(88, targetY));
+      const clampedX = Math.max(14, Math.min(86, targetX));
+      const clampedY = Math.max(66, Math.min(87, targetY));
       const dist = Math.hypot(clampedX - petX, clampedY - petY);
-      if (dist < 1.5) return;
+      if (dist < 1.8) return;
 
-      const duration = Math.max(0.55, Math.min(2.6, dist * 0.045));
-      mover.style.transition = `left ${duration.toFixed(2)}s cubic-bezier(0.25, 0.1, 0.25, 1), top ${duration.toFixed(2)}s cubic-bezier(0.25, 0.1, 0.25, 1)`;
+      const startX = petX, startY = petY;
+      const duration = Math.max(0.45, Math.min(2.3, (dist * 0.04) / speedMult));
+      mover.style.transition = `left ${duration.toFixed(2)}s linear, top ${duration.toFixed(2)}s linear`;
       flipper.style.transform = clampedX < petX ? "scaleX(-1)" : "scaleX(1)";
       petX = clampedX; petY = clampedY;
 
-      avatar.classList.remove("pet-idle");
-      avatar.classList.add("pet-walking");
+      setAvatarAnimPose("pet-walking");
       mover.style.left = `${petX}%`;
       mover.style.top = `${petY}%`;
 
+      clearInterval(pawStepTimer);
+      let stepIdx = 0;
+      const totalSteps = Math.max(2, Math.round(duration / 0.23));
+      pawStepTimer = setInterval(() => {
+        if (activeInteraction || isDraggingPet || decorateMode) {
+          clearInterval(pawStepTimer);
+          return;
+        }
+        stepIdx++;
+        const ratio = Math.min(1, stepIdx / totalSteps);
+        const cx = startX + (clampedX - startX) * ratio;
+        const cy = startY + (clampedY - startY) * ratio;
+        dropRoomPawPrint(cx, cy);
+        if (stepIdx % 2 === 1) SFX.hop();
+
+        const kid = state.kids[currentKid];
+        if (kid && kid.hasPoop && kid.poopPos && Math.hypot(cx - kid.poopPos.x, cy - kid.poopPos.y) < 14) {
+          petX = cx; petY = cy;
+          reactToPoopPanic(kid.poopPos);
+        }
+      }, 230);
+
       clearTimeout(walkTimer);
       walkTimer = setTimeout(() => {
-        if (!activeInteraction) {
-          avatar.classList.remove("pet-walking");
-          avatar.classList.add("pet-idle");
+        clearInterval(pawStepTimer);
+        if (!activeInteraction && !currentStunt && !isDraggingPet) {
+          setAvatarAnimPose("pet-idle");
+          checkAndReactToPoop();
         }
       }, Math.round(duration * 1000) + 40);
     }
 
+    window.triggerPetBackflip = () => {
+      if (decorateMode || isDraggingPet) return;
+      if (activeInteraction) stopInteraction(false);
+      if (currentStunt) return;
+      clearTimeout(walkTimer);
+      clearInterval(pawStepTimer);
+
+      currentStunt = "stunt";
+      setAvatarAnimPose("pet-idle");
+      const willFail = backflipFailToggle;
+      backflipFailToggle = !backflipFailToggle;
+
+      SFX.boing();
+      if (!willFail) {
+        speak("看我的超帥特技——空中 360 度後空翻！！🤸✨", true);
+        triggerPetJellyBounce("anim-backflip-ok");
+        setTimeout(() => {
+          if (activeInteraction) return;
+          SFX.squish();
+          spawnRoomPuff(petX, petY - 8, ["🌟", "👏", "✨"], 5, 48);
+          speak("嘿嘿！10分滿分完美落地！我厲害吧～😎", true);
+        }, 800);
+        setTimeout(() => { if (currentStunt === "stunt") currentStunt = null; }, 1120);
+      } else {
+        speak("再翻一個更厲害的——咦？腳滑了一下？！", true);
+        triggerPetJellyBounce("anim-backflip-fail");
+        setTimeout(() => {
+          if (activeInteraction) return;
+          SFX.splat();
+          setPetFaceMood("fall");
+          spawnRoomPuff(petX, petY + 2, ["💥", "💫", "💦"], 5, 46);
+          speak("啪！！好痛喔…剛、剛剛是地板太滑了啦！沒人看到吧😳", true);
+        }, 700);
+        setTimeout(() => {
+          if (!activeInteraction) setPetFaceMood("normal");
+          if (currentStunt === "stunt") currentStunt = null;
+        }, 1550);
+      }
+    };
+
+    window.triggerRainbowFart = () => {
+      if (decorateMode || isDraggingPet) return;
+      if (activeInteraction) stopInteraction(false);
+      if (currentStunt) return;
+      clearTimeout(walkTimer);
+      clearInterval(pawStepTimer);
+
+      currentStunt = "stunt";
+      setAvatarAnimPose("pet-idle");
+      SFX.fart();
+      setPetFaceMood("blush");
+
+      const flipper = document.getElementById("pet-flipper");
+      const facingLeft = flipper?.style.transform.includes("-1");
+      spawnRoomPuff(facingLeft ? petX + 7 : petX - 7, petY + 3, ["💨", "🌸", "🌈", "💖"], 6, 50);
+      triggerPetJellyBounce("anim-jelly-land");
+      speak("噗～♪ 啊！！不、不是我放的屁！是草莓蛋糕的香味啦！！😳🌸", true);
+
+      setTimeout(() => {
+        if (activeInteraction) return;
+        currentStunt = null;
+        const shyX = petX > 50 ? Math.max(18, petX - 24) : Math.min(82, petX + 24);
+        movePetTo(shyX, petY, 1.35);
+        setTimeout(() => { if (!activeInteraction && !currentStunt) setPetFaceMood("normal"); }, 1200);
+      }, 650);
+    };
+
+    window.triggerHungryDrool = () => {
+      if (decorateMode || isDraggingPet) return;
+      if (activeInteraction) stopInteraction(false);
+      if (currentStunt) return;
+      clearTimeout(walkTimer);
+      clearInterval(pawStepTimer);
+
+      currentStunt = "stunt";
+      setAvatarAnimPose("pet-idle");
+      setPetFaceMood("drool");
+      document.getElementById("pet-thought")?.classList.remove("hidden");
+      playSlideTone(240, 140, 0.24, "triangle", 0.15);
+      playSlideTone(190, 118, 0.26, "triangle", 0.15, 0.26);
+      speak("咕嚕嚕～好想吃豪華壽司、特濃拉麵跟滿漢大餐喔…🤤", true);
+
+      setTimeout(() => {
+        document.getElementById("pet-thought")?.classList.add("hidden");
+        if (!activeInteraction && currentStunt === "stunt") {
+          setPetFaceMood("normal");
+          currentStunt = null;
+        }
+      }, 3300);
+    };
+
+    window.playNextFunnyStunt = () => {
+      if (decorateMode) return;
+      const actions = [
+        window.triggerPetBackflip,
+        window.triggerRainbowFart,
+        window.triggerHungryDrool,
+        () => {
+          window.spawnSurpriseBalloon();
+          SFX.boing();
+          triggerPetJellyBounce("anim-dress-spin");
+          speak("哇！你看天上飄來一顆驚喜金幣氣球耶！快戳破它！🎈", true);
+        }
+      ];
+      const fn = actions[stuntCycleIdx % actions.length];
+      stuntCycleIdx++;
+      fn();
+    };
+
     setInterval(() => {
       if (document.getElementById("kid-view").classList.contains("hidden")) return;
-      if (isDraggingPet || draggingFurniture || activeInteraction || decorateMode) return;
-      movePetTo(Math.floor(Math.random() * 70) + 15, Math.floor(Math.random() * 14) + 70);
-    }, 5200);
+      if (isDraggingPet || draggingFurniture || activeInteraction || decorateMode || currentStunt) return;
+      const kid = state.kids[currentKid];
+      const roll = Math.random();
+      if (kid && kid.hunger < 45 && roll > 0.65) {
+        window.triggerHungryDrool();
+      } else if (roll < 0.62) {
+        movePetTo(Math.floor(Math.random() * 68) + 16, Math.floor(Math.random() * 15) + 70);
+      } else if (roll < 0.78) {
+        window.triggerPetBackflip();
+      } else if (roll < 0.90) {
+        window.triggerRainbowFart();
+      } else {
+        window.triggerHungryDrool();
+      }
+    }, 6200);
 
     setInterval(() => {
       if (!hasLoadedFromCloud) return;
@@ -1817,11 +3095,15 @@
 
     window.commandPetWalk = (e) => {
       if (isDraggingPet || draggingFurniture || decorateMode) return;
-      if (activeInteraction) stopInteraction(false);
+      if (e.target.closest("#surprise-balloon") || e.target.closest("#room-poop")) return;
+      if (activeInteraction) {
+        stopInteraction(false);
+        return;
+      }
       const rect = document.getElementById("pet-room").getBoundingClientRect();
-      const xPct = Math.max(15, Math.min(85, ((e.clientX - rect.left) / rect.width) * 100));
-      const yPct = Math.max(66, Math.min(88, ((e.clientY - rect.top) / rect.height) * 100));
-      playTone(440, 0.08);
+      const xPct = Math.max(14, Math.min(86, ((e.clientX - rect.left) / rect.width) * 100));
+      const yPct = Math.max(66, Math.min(87, ((e.clientY - rect.top) / rect.height) * 100));
+      spawnRoomPuff(xPct, yPct, "🐾", 1, 12);
       movePetTo(xPct, yPct);
     };
 
@@ -1871,10 +3153,14 @@
 
       return slots.map(({ slot, item }) => {
         const l = getClothesLayout(petType, stage, slot, item);
+        const isWing = slot === "hand" && isBackItem(item);
+        const isProp = slot === "hand" && !isBackItem(item);
+        const animCls = isWing ? "pet-back-wing" : (isProp ? "pet-hand-prop" : "");
         return `
           <img src="./clothes/${item.id}.webp" alt="${item.name}" draggable="false"
-               class="absolute object-contain pointer-events-none select-none"
+               class="absolute object-contain pointer-events-none select-none ${animCls}"
                style="left:${l.left}%; top:${l.top}%; width:${l.width}%; height:${l.height}%;
+                      --prop-rot:${l.rotate}deg;
                       transform: translate(-50%,-50%) rotate(${l.rotate}deg);
                       filter: drop-shadow(0 2px 2px rgba(0,0,0,.18));"
                onerror="this.remove();" />`;
@@ -1993,6 +3279,30 @@
         </svg>`;
     }
 
+    let currentPetMood = "normal"; // normal | sweat | blush | dizzy | drool | fall | sleep | bath_duck
+
+    function setPetFaceMood(mood = "normal") {
+      currentPetMood = mood;
+      const root = document.getElementById("pet-avatar");
+      if (!root) return;
+      root.querySelectorAll("[data-mood-sweat]").forEach(el => el.classList.toggle("hidden", mood !== "sweat"));
+      root.querySelectorAll("[data-mood-blush]").forEach(el => el.classList.toggle("hidden", mood !== "blush"));
+      root.querySelectorAll("[data-mood-dizzy]").forEach(el => el.classList.toggle("hidden", mood !== "dizzy"));
+      root.querySelectorAll("[data-mood-drool]").forEach(el => el.classList.toggle("hidden", mood !== "drool"));
+      root.querySelectorAll("[data-mood-halo]").forEach(el => el.classList.toggle("hidden", mood !== "dizzy" && mood !== "fall"));
+      root.querySelectorAll("[data-mood-snot]").forEach(el => el.classList.toggle("hidden", mood !== "sleep"));
+      root.querySelectorAll("[data-mood-duck]").forEach(el => el.classList.toggle("hidden", mood !== "bath_duck"));
+    }
+
+    function triggerPetJellyBounce(animClass = "anim-jelly-land") {
+      const av = document.getElementById("pet-avatar");
+      const rig = av && av.querySelector(".pet-rig");
+      if (!rig) return;
+      rig.classList.remove("anim-jelly-land", "anim-dress-spin", "anim-backflip-ok", "anim-backflip-fail", "anim-shock-jump");
+      void rig.offsetWidth;
+      rig.classList.add(animClass);
+    }
+
     window._dressedCache = {};
 
     window._handlePetImgLoad = (imgEl, dressedKey) => {
@@ -2005,27 +3315,30 @@
 
     window._handlePetImgError = (imgEl, dressedKey, pngSrc, baseSrc, encodedFallbackHtml) => {
       const step = imgEl.dataset.dressedStep || "";
+      const root = imgEl.closest("[data-pet-root]");
+      const mirrorHead = root && root.querySelector("[data-pet-head-mirror]");
       if (step === "webp" && pngSrc) {
         imgEl.dataset.dressedStep = "png";
         imgEl.src = pngSrc;
+        if (mirrorHead) mirrorHead.src = pngSrc;
         return;
       }
       if (step === "webp" || step === "png" || step === "cached") {
         imgEl.dataset.dressedStep = "base";
         if (dressedKey) window._dressedCache[dressedKey] = false;
         imgEl.src = baseSrc;
-        const root = imgEl.closest("[data-pet-root]");
+        if (mirrorHead) mirrorHead.src = baseSrc;
         const fb = root && root.querySelector("[data-outfit-fallback]");
         if (fb) fb.classList.remove("hidden");
         return;
       }
-      const root = imgEl.closest("[data-pet-root]");
       if (root) root.innerHTML = decodeURIComponent(encodedFallbackHtml);
     };
 
     function getPetSVG(kidId, opts = {}) {
       const kid = state.kids[kidId];
       const petType = getKidPetType(kidId);
+      const isBunny = petType === "bunny";
       const evo = getEvolutionInfo(petType, kid.level);
       const catalog = getClothesCatalog(kidId);
       const eq = opts.overrideEquipped || kid.equipped || {};
@@ -2033,15 +3346,19 @@
       const hatItem = getItem("hat"), faceItem = getItem("face"), outfitItem = getItem("outfit"), handItem = getItem("hand");
       const isSleeping = Boolean(opts.sleeping);
       const inFurniture = Boolean(opts.inFurniture);
+      const isPreview = Boolean(opts.isPreview);
+      const isCalib = new URLSearchParams(location.search).get("calib") === "1";
 
       const stage = getPetStageNum(kid.level);
-      const prefix = isBunnyKid(kidId) ? "bunny" : "tiger";
-      const imgSrc = getPet3DImgSrc(kidId, kid.level, isSleeping);
+      const prefix = isBunny ? "bunny" : "tiger";
+      // 全面保留換裝造型：睡覺時也不再強制換成裸體 sleep 圖，讓衣服與頭飾全程留在寵物身上！
+      const imgSrc = `./pets/${prefix}_${stage}.webp`;
       const fallbackHtml = getPetFallbackSVG(kidId, opts);
       const safeFallback = encodeURIComponent(fallbackHtml).replace(/'/g, "%27");
       const imgScale = inFurniture ? 1 : evo.scale;
       const imgOrigin = inFurniture ? "center center" : "center bottom";
-      const hideClothes = opts.hideClothes !== undefined ? Boolean(opts.hideClothes) : isSleeping;
+      const hideClothes = Boolean(opts.hideClothes);
+      const hideBackWings = Boolean(opts.hideBackWings);
 
       const headClip = CLOTHES_TUNE[petType]?.[stage]?.headClip ?? 50;
 
@@ -2075,14 +3392,60 @@
                style="clip-path: inset(0 0 ${100 - headClip}% 0);" />
         </div>`;
 
-      const backItem = isBackItem(handItem) ? handItem : null;
+      const backItem = (!hideBackWings && isBackItem(handItem)) ? handItem : null;
       const frontHandItem = isBackItem(handItem) ? null : handItem;
 
       const backAccessoriesHTML = hideClothes ? "" :
         render3DClothesOverlayHTML(petType, stage, null, null, null, backItem);
+      const frontHandHTML = hideClothes ? "" :
+        render3DClothesOverlayHTML(petType, stage, null, null, null, frontHandItem);
 
-      const accessoriesHTML = hideClothes ? "" :
-        render3DClothesOverlayHTML(petType, stage, null, faceItem, hatItem, frontHandItem);
+      // 2.5D 頭身分層關節：在非校準模式下，將頭（含頭飾、眼鏡與搞笑表情）與身體分成兩個可動關節！
+      // 注意：未穿衣的 Lv.10 兔子 (bunny_4) 背後有橫跨脖子的大魔法光環且未戴帽時不裁切，以完整保留光環。
+      const hasBunny4Halo = isBunny && stage === 4 && !outfitItem && !hatItem;
+      const useSplitHead = !isCalib && !hasBunny4Halo;
+      const bodyClipStyle = useSplitHead
+        ? `clip-path: inset(${isBunny ? 56 : 52}% 0% 0% 0%);`
+        : "";
+      const bareHeadPoly = isBunny
+        ? "clip-path: polygon(14% 0%, 86% 0%, 86% 55%, 76% 60%, 64% 63.5%, 36% 63.5%, 24% 60%, 14% 55%);"
+        : "clip-path: polygon(6% 0%, 94% 0%, 94% 51%, 76% 57%, 64% 59%, 36% 59%, 24% 57%, 6% 51%);";
+
+      const mood = isPreview ? "normal" : (isSleeping ? "sleep" : currentPetMood);
+      const faceMoodHTML = isPreview ? "" : `
+        <div data-mood-sweat class="${mood === "sweat" ? "" : "hidden"} absolute right-[16%] top-[28%] text-lg animate-bounce pointer-events-none">💦</div>
+        <div data-mood-blush class="${mood === "blush" ? "" : "hidden"} absolute inset-x-[22%] top-[44%] flex justify-between opacity-85 pointer-events-none">
+          <span class="w-3.5 h-2 rounded-full bg-rose-500 blur-[2px]"></span>
+          <span class="w-3.5 h-2 rounded-full bg-rose-500 blur-[2px]"></span>
+        </div>
+        <div data-mood-dizzy class="${mood === "dizzy" ? "" : "hidden"} absolute inset-x-[22%] top-[37%] flex justify-between text-lg leading-none pointer-events-none">
+          <span class="inline-block animate-spin">🌀</span>
+          <span class="inline-block animate-spin" style="animation-direction:reverse;">🌀</span>
+        </div>
+        <div data-mood-drool class="${mood === "drool" ? "" : "hidden"} absolute left-[53%] top-[51%] text-sm animate-pulse pointer-events-none">💧</div>
+        <div data-mood-snot class="${mood === "sleep" ? "" : "hidden"} snot-bubble absolute left-[53%] top-[44%] text-xl pointer-events-none select-none">🫧</div>
+        <div data-mood-duck class="${mood === "bath_duck" && !hatItem ? "" : "hidden"} absolute left-1/2 ${isBunny ? "top-[16%]" : "top-[10%]"} -translate-x-1/2 text-2xl pointer-events-none drop-shadow">🐤</div>
+        <div data-mood-halo class="${(mood === "dizzy" || mood === "fall") ? "" : "hidden"} dizzy-halo absolute -top-2 left-1/2 text-sm whitespace-nowrap pointer-events-none">
+          ⭐ 🐤 ⭐ 💫
+        </div>`;
+
+      const headLayerHTML = useSplitHead ? `
+        <div class="pet-head-pivot absolute inset-0 pointer-events-none" style="transform-origin: 50% ${isBunny ? 61 : 56}%;">
+          ${(!hideClothes && hatItem && hatItem.ready3d)
+            ? render3DClothesOverlayHTML(petType, stage, null, null, hatItem, null)
+            : `<img data-pet-head-mirror src="${activeSrc}" alt="" draggable="false"
+                    class="absolute inset-0 w-full h-full object-contain drop-shadow-sm select-none"
+                    style="${bareHeadPoly}" />`}
+          ${hideClothes ? "" : render3DClothesOverlayHTML(petType, stage, null, faceItem, null, null)}
+          ${faceMoodHTML}
+        </div>` : `
+        <div class="pet-head-pivot absolute inset-0 pointer-events-none" style="transform-origin: 50% 58%;">
+          ${hideClothes ? "" : render3DClothesOverlayHTML(petType, stage, null, faceItem, hatItem, null)}
+          ${faceMoodHTML}
+        </div>`;
+
+      const shadowHTML = (inFurniture || isPreview) ? "" : `
+        <div class="pet-ground-shadow absolute bottom-0.5 left-1/2 -translate-x-1/2 w-[54%] h-3.5 rounded-full bg-amber-950/25 blur-[2px] transition-all duration-200 pointer-events-none"></div>`;
 
       const fallbackSvgOverlay = hideClothes ? "" : `
         <svg viewBox="0 0 140 155" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" style="transform: scale(${imgScale}); transform-origin: ${imgOrigin};">
@@ -2090,17 +3453,20 @@
         </svg>`;
 
       return `
-        <div data-pet-root class="relative w-full h-full flex items-center justify-center">
+        <div data-pet-root class="relative w-full h-full flex items-center justify-center ${isCalib ? "pet-static" : ""}">
+          ${shadowHTML}
           <div class="pet-rig relative w-full h-full">
             <div class="absolute inset-0" style="transform: scale(${imgScale}); transform-origin: ${imgOrigin};">
               ${backAccessoriesHTML}
               <img src="${activeSrc}" alt="${evo.title}" draggable="false"
                    data-dressed-step="${dressedStep}"
                    class="absolute inset-0 w-full h-full object-contain drop-shadow-md pointer-events-none select-none"
+                   style="${bodyClipStyle}"
                    onload="window._handlePetImgLoad(this, '${dressedKey}')"
                    onerror="window._handlePetImgError(this, '${dressedKey}', '${pngSrc}', '${imgSrc}', '${safeFallback}')" />
               ${outfitFallbackHTML}
-              ${accessoriesHTML}
+              ${frontHandHTML}
+              ${headLayerHTML}
             </div>
           </div>
           ${fallbackSvgOverlay}
@@ -2138,13 +3504,10 @@
       document.getElementById("room-furniture-layer").innerHTML = (kid.placedFurniture || []).map(fid => {
         const f = fCat.find(item => item.id === fid);
         if (!f) return "";
-        const pos = getFurniturePos(kid, f);
-        const customScale = getFurnitureCustomScale(kid, f);
         const isActiveHere = Boolean(activeInteraction && activeInteraction.fid === f.id);
-        const isFusedActive = isActiveHere && Boolean(FURNITURE_INTERACT_IMAGES[f.svg]);
-        const isCarActive = isActiveHere && (f.act === "drive" || f.act === "firetruck");
-        const zoomScale = f.w >= 160 ? 1.25 : 1.5;
-        const zCls = isFusedActive ? "z-[25]" : (decorateMode ? "z-20" : "z-10");
+        const pos = (isActiveHere && activeInteraction.dynPos) ? activeInteraction.dynPos : getFurniturePos(kid, f);
+        const customScale = getFurnitureCustomScale(kid, f);
+        const zCls = decorateMode ? "z-20" : "z-10";
 
         const resizeCtrl = (decorateMode && !isBedFurniture(f)) ? `
           <div onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()"
@@ -2156,10 +3519,10 @@
 
         return `
           <div data-fid="${f.id}"
-               class="furniture-item absolute ${zCls} pointer-events-auto cursor-pointer ${isCarActive ? "car-bounce" : ""}"
+               class="furniture-item absolute ${zCls} pointer-events-auto cursor-pointer"
                style="left:${pos.x}%; top:${pos.y}%; width:${Math.round(f.w * scale * customScale)}px; height:${Math.round(f.h * scale * customScale)}px; transform: translate(-50%, -50%);">
             ${resizeCtrl}
-            <div class="w-full h-full ${isFusedActive ? "interact-zoom" : ""}" style="--zoom:${zoomScale};">
+            <div class="w-full h-full">
               ${getFurnitureBaseHTML(f, isActiveHere, pos)}
             </div>
           </div>`;
@@ -2296,7 +3659,8 @@
       avEl.innerHTML = getPetSVG(currentKid, {
         sleeping: Boolean(activeInteraction && activeInteraction.sleeping),
         inFurniture: Boolean(activeInteraction && activeInteraction.inFurniture),
-        hideClothes: Boolean(activeInteraction && activeInteraction.hideClothes)
+        hideClothes: Boolean(activeInteraction && activeInteraction.hideClothes),
+        hideBackWings: Boolean(activeInteraction && activeInteraction.hideBackWings)
       });
 
       const hasPreview = Object.keys(previewClothes).length > 0;
@@ -2305,6 +3669,7 @@
         sleeping: false,
         inFurniture: false,
         hideClothes: false,
+        isPreview: true,
         overrideEquipped: previewEq
       });
       document.getElementById("wardrobe-preview-badge")?.classList.toggle("hidden", !hasPreview);
@@ -2738,18 +4103,63 @@
 
     window.petInteract = () => {
       if (activeInteraction) {
-        speak(activeInteraction.item.msg);
+        SFX.boing();
+        triggerPetJellyBounce("anim-jelly-land");
+        speak(activeInteraction.item.msg, true);
         return;
       }
-      const el = document.getElementById("pet-avatar");
-      el.classList.remove("pet-pop"); void el.offsetWidth; el.classList.add("pet-pop");
-      playTone(587, 0.12);
+      if (currentStunt === "dizzy") return;
+
+      pokeComboCount++;
+      clearTimeout(pokeComboResetTimer);
+      pokeComboResetTimer = setTimeout(() => { pokeComboCount = 0; }, 2200);
+
+      if (pokeComboCount >= 5) {
+        pokeComboCount = 0;
+        clearTimeout(walkTimer);
+        clearInterval(pawStepTimer);
+        currentStunt = "dizzy";
+        SFX.dizzy();
+        setAvatarAnimPose("pet-dizzy");
+        setPetFaceMood("dizzy");
+        spawnRoomPuff(petX, petY - 12, ["🌀", "💫", "🐤"], 6, 52);
+        speak("救命啊～肚肚被戳到眼冒蚊香了～好多小鴨子在轉圈圈🌀", true);
+
+        setTimeout(() => {
+          if (currentStunt === "dizzy" && !activeInteraction) {
+            currentStunt = null;
+            setAvatarAnimPose("pet-idle");
+            setPetFaceMood("normal");
+            triggerPetJellyBounce("anim-jelly-land");
+            speak("呼～終於不暈了！你的手速也太快了吧！😆", true);
+          }
+        }, 3300);
+        return;
+      }
+
+      if (pokeComboCount >= 3) {
+        SFX.boing();
+        triggerPetJellyBounce("anim-jelly-land");
+        setPetFaceMood("blush");
+        spawnRoomPuff(petX, petY - 8, ["😳", "💢", "💗"], 3, 36);
+        speak("哎呀～不要一直狂戳人家肚肚啦！超癢的耶😳", true);
+        setTimeout(() => { if (!activeInteraction && !currentStunt) setPetFaceMood("normal"); }, 1100);
+        return;
+      }
+
+      SFX.boing();
+      triggerPetJellyBounce("anim-jelly-land");
+      spawnRoomPuff(petX, petY - 10, ["💖", "✨", "🎵"], 3, 38);
       const kid = state.kids[currentKid];
       const msg = kid.hasPoop
-        ? "哎呀！我大便了，快幫我清乾淨吧！"
-        : ["把我拖到床上或車子上玩吧！", "升級房子會變超大好豪華喔！", "我想吃壽司跟拉麵！", "好癢喔哈哈！"][Math.floor(Math.random() * 4)];
-      document.getElementById("pet-speech").textContent = msg;
-      speak(msg);
+        ? "哎呀！房間有臭臭的大便💩，快幫我掃乾淨嘛！"
+        : [
+            "嘿嘿～好癢喔哈哈！連戳我5下我會頭暈喔！😆",
+            "把我拖到車子或家具上，我穿新衣服也能直接玩喔！✨",
+            "點右下角的「耍寶特技」看我表演後空翻！🤸",
+            "我想吃豪華壽司跟特濃拉麵！🍣🍜"
+          ][Math.floor(Math.random() * 4)];
+      speak(msg, true);
     };
 
     window.cleanPoop = async () => {
@@ -2817,17 +4227,30 @@
       if (kid.coins < item.cost) return speak("金幣還不夠喔！");
       kid.coins -= item.cost; kid.ownedClothes.push(cid); kid.equipped[item.slot] = cid;
       delete previewClothes[item.slot];
-      confetti({ particleCount: 50, spread: 50 }); playTone(659, 0.15);
-      speak(`買到${item.name}了！穿起來好可愛！`); await saveState();
+      confetti({ particleCount: 55, spread: 55 }); SFX.dress();
+      speak(`買到${item.name}了！轉一圈～穿起來超可愛！✨`, true);
+      await saveState();
+      setTimeout(() => {
+        triggerPetJellyBounce("anim-dress-spin");
+        spawnRoomPuff(petX, petY - 8, ["✨", "💖", "🌟"], 5, 48);
+      }, 60);
     };
 
     window.toggleClothes = async (cid) => {
       const kid = state.kids[currentKid];
       const item = getClothesCatalog(currentKid).find(c => c.id === cid);
       if (!item) return;
-      kid.equipped[item.slot] = kid.equipped[item.slot] === cid ? null : cid;
+      const puttingOn = kid.equipped[item.slot] !== cid;
+      kid.equipped[item.slot] = puttingOn ? cid : null;
       delete previewClothes[item.slot];
-      playTone(523, 0.1); await saveState();
+      if (puttingOn) SFX.dress(); else playTone(440, 0.1);
+      await saveState();
+      if (puttingOn) {
+        setTimeout(() => {
+          triggerPetJellyBounce("anim-dress-spin");
+          spawnRoomPuff(petX, petY - 8, ["✨", "💖"], 4, 42);
+        }, 60);
+      }
     };
 
     window.clearAllClothes = async () => {
@@ -3151,6 +4574,7 @@
     window.saveSettings = async () => { state.discordWebhook = document.getElementById("webhook-input").value.trim(); await saveState(); alert("設定已儲存！"); };
 
     // ================= 路由與初始化 =================
+    initRoomAmbientLife();
     setupPetDrag();
     setupFurnitureDrag();
 
@@ -3603,7 +5027,6 @@
         getClothesCatalog(currentKid).forEach(c => { if (c.ready3d) urls.add(`./clothes/${c.id}.webp`); });
         getFurnitureCatalog(currentKid).forEach(f => {
           if (FURNITURE_3D_IMAGES[f.svg]) urls.add(FURNITURE_3D_IMAGES[f.svg]);
-          if (FURNITURE_INTERACT_IMAGES[f.svg]) urls.add(FURNITURE_INTERACT_IMAGES[f.svg]);
         });
         Object.values(QUILT_3D_IMAGES).forEach(u => urls.add(u));
 
