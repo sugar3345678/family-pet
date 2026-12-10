@@ -1,4 +1,52 @@
 <!DOCTYPE html>
+<!--
+================================================================================
+【萌寵家事大冒險 (family-pet) 系統架構與運作流程備忘錄】
+================================================================================
+一、三層架構
+  1. 前端靜態網頁（本檔 index.html + config.js + WebP 資源）
+     - 支援 1~4 位寶貝（兔／虎可自由重複）、3D 黏土風全景房間（4 階段擴張）、
+       家具拖曳與縮放（60%~360%）、10 秒互動、每日大便與飢餓遞減、家長後台。
+     - 網址加上 ?calib=1 開啟浮動雙分頁工具箱：
+       (A) 配件校準器：即時調整頭飾／臉飾／衣服／手持物座標與 headClip。
+       (B) 系統除錯器：自動攔截 JS/Promise/Firebase 錯誤、連線健檢、測試 DC 推播、
+           掃描 WebP 破圖、一鍵複製含架構摘要的診斷報告貼給 Gemini 排查。
+  2. 雲端資料庫（Firebase Auth Google 登入 + Firestore）
+     - 單一真實資料來源：每個家庭獨立儲存於 families/{uid}。
+     - 前端透過 onSnapshot 即時同步所有裝置（iPad、手機、電腦）。
+  3. 多家庭 Discord 簽核機器人（Synology NAS Container Manager / Docker: pet-discord-bot）
+     - 程式：bot.py (discord.py + firebase-admin) + serviceAccountKey.json。
+     - 常駐監聽 Firestore families 集合，推播互動按鈕卡片並以 Transaction 交易鎖防重複發幣。
+     - 機器人邀請連結（權限 84992 = 檢視頻道 + 傳送訊息 + 嵌入連結 + 讀取訊息歷史記錄）：
+       https://discord.com/oauth2/authorize?client_id=1580397701802102846&permissions=84992&integration_type=0&scope=bot+applications.commands
+
+二、Firestore 核心欄位（families/{uid}）
+  - kids              : 各寶貝資料（name, petType, coins, level, exp, hunger, houseLevel,
+                        ownedClothes, equipped, ownedFurniture, placedFurniture,
+                        furniturePositions, furnitureScale, hasPoop...）
+  - kidOrder          : 寶貝顯示順序陣列（最多 4 位）
+  - tasks             : 任務清單，每筆含 status: { [kidId]: "todo" | "pending" | "done" }
+  - redemptions       : 待爸媽發放的實體獎勵陣列 [{ id, kidId, title, icon }]
+  - discordChannelId  : 已綁定的 Discord 頻道 ID（由 bot.py 寫入）
+  - discordBindCode   : 前端產生的 6 位數一次性綁定碼（綁定成功後由 bot.py 刪除）
+  - discordBindExpire : 綁定碼過期時間戳（ms，預設 10 分鐘有效）
+
+三、核心運作流程
+  1. [頻道綁定] 家長後台點「產生 6 位數綁定碼」-> 寫入 discordBindCode & discordBindExpire
+     -> 家長在 Discord 頻道輸入 /bind 6位數 -> NAS bot.py 驗證後寫入 discordChannelId 並刪除綁定碼
+     -> 網頁 onSnapshot 即時更新顯示「✅ 已連線」。
+  2. [任務簽核] 小孩點「✅ 我做完了！」-> status[kidId] 改為 "pending"
+     -> bot.py 偵測新 pending 推播卡片（custom_id 含 pet:approve/reject:uid:taskId:kidId）
+     -> 爸媽按核准／退回 -> bot.py 透過 Firestore Transaction 驗證仍為 pending 後寫回 done、加金幣與經驗值
+     -> 小孩端畫面即時噴彩帶入帳。
+  3. [獎勵兌換] 小孩兌換獎勵 -> push 至 redemptions -> bot.py 推播卡片
+     -> 爸媽按「👌 已給獎勵」-> Transaction 從 redemptions 移除結案。
+  4. [快速除錯三段定位]
+     - DC 打 / 看不到 /bind、/pending -> 查 NAS 容器狀態、日誌與 Bot Token。
+     - DC 頻道打 /pending 無回應或沒卡片 -> 查頻道綁定、私人頻道權限、Firebase 私鑰。
+     - DC 核准成功但 iPad 沒反應 -> 用 ?calib=1 點「🔌 連線與綁定健檢」與「📋 複製診斷報告」。
+================================================================================
+-->
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
@@ -423,10 +471,32 @@
         <div id="parent-add-kid-box"></div>
       </div>
 
+      <!-- Discord Bot 多家庭雙向簽核綁定 -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-indigo-100 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-black text-base text-slate-800">🤖 Discord 免開網頁直接簽核</h2>
+          <span id="dc-bind-pill" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500">未綁定</span>
+        </div>
+        <p class="text-xs text-slate-500">綁定後，寶貝完成任務或兌換獎勵時，機器人會直接推播帶「核准 / 退回」按鈕的卡片到群組。</p>
+        <div id="dc-bind-status" class="bg-slate-50 p-3 rounded-2xl border border-slate-200 text-xs space-y-2"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <a id="dc-invite-link"
+             href="https://discord.com/oauth2/authorize?client_id=1580397701802102846&permissions=84992&integration_type=0&scope=bot+applications.commands"
+             target="_blank" rel="noopener"
+             class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black text-xs py-2.5 px-3 rounded-xl text-center shadow-sm transition">
+            1️⃣ 邀請機器人進群
+          </a>
+          <button type="button" onclick="generateDiscordBindCode()"
+                  class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-xs py-2.5 px-3 rounded-xl shadow-sm transition">
+            2️⃣ 產生 6 位數綁定碼
+          </button>
+        </div>
+      </div>
+
       <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
         <h2 class="font-black text-base">⚙️ 通知與測試</h2>
         <div>
-          <label class="text-xs font-bold text-slate-500 block mb-1">Discord Webhook 網址（選填）</label>
+          <label class="text-xs font-bold text-slate-500 block mb-1">Discord Webhook 網址（選填，舊版純文字通知）</label>
           <div class="flex gap-2">
             <input id="webhook-input" type="url" placeholder="https://discord.com/api/webhooks/..." class="flex-1 border-2 border-slate-200 rounded-xl px-3 py-1.5 text-xs" />
             <button onclick="saveSettings()" class="bg-slate-800 text-white text-xs font-bold px-4 rounded-xl">儲存</button>
@@ -454,23 +524,55 @@
     import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { firebaseConfig } from "./config.js";
 
+    // ================= 系統架構摘要與除錯日誌攔截器 =================
+    const DISCORD_BOT_INVITE_URL = "https://discord.com/oauth2/authorize?client_id=1580397701802102846&permissions=84992&integration_type=0&scope=bot+applications.commands";
+    const SYSTEM_ARCH_SUMMARY = [
+      "【專案】萌寵家事大冒險 (family-pet) 多家庭版",
+      "【前端】index.html + config.js + WebP 資源（1~4 位寶貝、3D 全景房間、家具縮放 60%~360%、?calib=1 校準＆除錯面板）",
+      "【資料庫】Firebase Auth (Google) + Firestore，單家庭存於 families/{uid}，透過 onSnapshot 即時同步",
+      "【Bot】Synology NAS Docker (pet-discord-bot / bot.py: discord.py + firebase-admin + serviceAccountKey.json)",
+      "【流程1 綁定】家長後台產生 6 位數 discordBindCode (10分有效) -> DC 輸入 /bind 碼 -> Bot 寫入 discordChannelId 並刪除綁定碼",
+      "【流程2 簽核】小孩按完成 -> tasks[].status[kidId]='pending' -> Bot 監聽推播核准/退回卡片 -> Bot 以 Transaction 防重覆發幣改 done",
+      "【流程3 兌換】小孩兌換獎勵 -> push 至 redemptions -> Bot 推播 -> 爸媽按已給獎勵 -> Transaction 移除結案",
+      "【DC 指令】/bind <碼>、/unbind、/pending（可驗 Bot 與 Firestore 讀取是否正常）"
+    ].join("\n");
+
+    const debugLogs = [];
+    const MAX_DEBUG_LOGS = 40;
+    function logDebug(level, msg, detail = "") {
+      const ts = new Date().toLocaleTimeString("zh-TW", { hour12: false });
+      const text = detail ? `${msg} | ${detail}` : String(msg);
+      debugLogs.push({ ts, level, text });
+      if (debugLogs.length > MAX_DEBUG_LOGS) debugLogs.shift();
+      if (typeof window._refreshDebugLogView === "function") window._refreshDebugLogView();
+    }
+
     window.addEventListener("error", (ev) => {
+      const loc = ev.filename ? `${ev.filename.split("/").pop()}:${ev.lineno}:${ev.colno}` : "";
+      logDebug("ERR", ev.message || "未知腳本錯誤", loc);
       const b = document.getElementById("err-banner");
       if (b) { b.textContent = "程式訊息：" + ev.message; b.classList.remove("hidden"); }
+    });
+    window.addEventListener("unhandledrejection", (ev) => {
+      const reason = ev.reason?.message || String(ev.reason || "Promise 未處理例外");
+      logDebug("ERR", "Promise 例外", reason);
     });
 
     const PARENT_UNLOCK_KEY = "family_pet_parent_unlocked_v1";
     const HUNGER_DECAY_PER_MS = 35 / (8 * 60 * 60 * 1000);
     const MAX_KIDS = 4;
     const isFirebaseReady = Boolean(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId);
-    let db = null, auth = null, familyDocRef = null, unsubSnapshot = null;
+    let db = null, auth = null, familyDocRef = null, unsubSnapshot = null, currentAuthUser = null;
+    let lastCloudSyncAt = null, lastSnapshotAt = null, lastSaveError = null;
 
     if (isFirebaseReady) {
       const app = initializeApp(firebaseConfig);
       db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
       auth = getAuth(app);
+      logDebug("INFO", "Firebase 初始化完成", `projectId=${firebaseConfig.projectId}`);
     } else {
       document.getElementById("demo-banner").classList.remove("hidden");
+      logDebug("WARN", "未偵測到 config.js，進入本機測試模式");
     }
 
     // ================= 3D 去背圖片路徑設定 (全面 WebP 化) =================
@@ -1013,8 +1115,19 @@
 
     async function saveState() {
       if (isFirebaseReady) {
-        if (!hasLoadedFromCloud || !familyDocRef) return;
-        await setDoc(familyDocRef, state);
+        if (!hasLoadedFromCloud || !familyDocRef) {
+          logDebug("WARN", "略過 saveState（尚未完成雲端載入或未登入）");
+          return;
+        }
+        try {
+          await setDoc(familyDocRef, state);
+          lastSaveError = null;
+          lastCloudSyncAt = Date.now();
+        } catch (e) {
+          lastSaveError = e?.message || String(e);
+          logDebug("ERR", "Firestore 寫入失敗", lastSaveError);
+          throw e;
+        }
       } else {
         localStorage.setItem("joon_home_state_v14", JSON.stringify(state));
         renderAll(false);
@@ -1023,7 +1136,16 @@
 
     async function sendDiscord(msg) {
       if (!state.discordWebhook) return;
-      try { await fetch(state.discordWebhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: msg }) }); } catch (e) {}
+      try {
+        const res = await fetch(state.discordWebhook, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: msg })
+        });
+        if (!res.ok) logDebug("WARN", "Webhook 回傳非 2xx", `HTTP ${res.status}`);
+      } catch (e) {
+        logDebug("WARN", "Webhook 發送失敗", e?.message || String(e));
+      }
     }
 
     window.scrollRoom = (dir) => {
@@ -1455,7 +1577,6 @@
         playTone(784, 0.12);
         speak("房間佈置完成囉！好漂亮！");
       }
-      // 立刻重新渲染家具以顯示／隱藏 － / 100% / ＋ 縮放鈕
       renderKidRoomFurniture();
     };
 
@@ -2480,6 +2601,49 @@
           <div class="text-center text-xs font-bold text-slate-400 pt-1">已達上限（最多 ${MAX_KIDS} 隻寵物）</div>`;
       }
 
+      // 5. Discord Bot 綁定狀態即時顯示
+      const dcStatusEl = document.getElementById("dc-bind-status");
+      const dcPillEl = document.getElementById("dc-bind-pill");
+      const dcInviteEl = document.getElementById("dc-invite-link");
+      if (dcInviteEl) dcInviteEl.href = DISCORD_BOT_INVITE_URL;
+      if (dcStatusEl) {
+        const now = Date.now();
+        if (state.discordChannelId) {
+          if (dcPillEl) {
+            dcPillEl.textContent = "✅ 已連線";
+            dcPillEl.className = "text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
+          }
+          dcStatusEl.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-black text-emerald-700">✅ 已綁定 Discord 通知頻道</div>
+                <div class="text-[11px] text-slate-500 font-mono truncate">Channel ID: ${escapeHtml(state.discordChannelId)}</div>
+              </div>
+              <button type="button" onclick="unbindDiscordChannel()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-black px-2.5 py-1 rounded-xl text-xs flex-shrink-0">解除綁定</button>
+            </div>`;
+        } else if (state.discordBindCode && state.discordBindExpire && now < state.discordBindExpire) {
+          const minsLeft = Math.max(1, Math.ceil((state.discordBindExpire - now) / 60000));
+          if (dcPillEl) {
+            dcPillEl.textContent = `⏳ 剩 ${minsLeft} 分鐘`;
+            dcPillEl.className = "text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+          }
+          dcStatusEl.innerHTML = `
+            <div class="text-center space-y-1.5">
+              <div class="text-slate-600 font-bold">請在家庭 Discord 頻道輸入以下指令（剩餘約 ${minsLeft} 分鐘有效）：</div>
+              <div class="flex items-center justify-center gap-2">
+                <div class="text-lg font-black tracking-widest text-indigo-700 bg-white px-4 py-1.5 rounded-xl border-2 border-indigo-200 select-all font-mono">/bind ${escapeHtml(state.discordBindCode)}</div>
+                <button type="button" onclick="copyBindCommand()" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-black px-3 py-2 rounded-xl text-xs">複製</button>
+              </div>
+            </div>`;
+        } else {
+          if (dcPillEl) {
+            dcPillEl.textContent = "未綁定";
+            dcPillEl.className = "text-[11px] font-black px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500";
+          }
+          dcStatusEl.innerHTML = `<span class="text-slate-500 font-bold">尚未綁定頻道：請先按「1️⃣ 邀請機器人進群」，再按「2️⃣ 產生 6 位數綁定碼」並到頻道輸入 <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200 text-indigo-600">/bind 綁定碼</code>。</span>`;
+        }
+      }
+
       document.getElementById("parent-all-tasks").innerHTML = state.tasks.map(t => `
         <button onclick="deleteTask('${t.id}')" class="bg-slate-100 hover:bg-rose-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-full">
           ${t.icon} ${escapeHtml(t.title)} (${t.coins}🪙) ✕
@@ -2487,7 +2651,7 @@
       const whEl = document.getElementById("webhook-input");
       if (whEl && document.activeElement !== whEl) whEl.value = state.discordWebhook || "";
     }
-
+    // ========== 第 2 段結束，第 3 段請直接接在下一行 ==========
     // ================= 小孩互動邏輯 =================
     window.switchKid = (k) => {
       if (!state.kids[k]) return;
@@ -2696,7 +2860,9 @@
       if (!task) return;
       if (!task.status) task.status = {};
       task.status[currentKid] = "pending"; playTone(523, 0.15);
-      speak(`好棒喔！已經通知爸爸媽媽來檢查${task.title}囉！`); await saveState();
+      speak(`好棒喔！已經通知爸爸媽媽來檢查${task.title}囉！`);
+      logDebug("INFO", `提交任務待審核：${state.kids[currentKid].name} -> ${task.title}`);
+      await saveState();
       sendDiscord(`🔔 **${state.kids[currentKid].name}** 完成了任務【${task.icon} ${task.title}】，快打開手機審核！`);
     };
 
@@ -2717,10 +2883,30 @@
       if (!state.redemptions) state.redemptions = [];
       state.redemptions.push({ id: "r" + Date.now(), kidId: currentKid, title: item.title, icon: item.icon });
       confetti({ particleCount: 60, spread: 50 }); speak(`兌換成功！已經告訴爸爸媽媽你要${item.title}囉！`);
+      logDebug("INFO", `兌換獎勵：${kid.name} -> ${item.title}`);
       await saveState(); sendDiscord(`🎁 **${kid.name}** 花了 ${item.coins} 金幣兌換了【${item.icon} ${item.title}】！`);
     };
 
-    // ================= 家長操作 =================
+    // ================= 剪貼簿共用工具 =================
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {}
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.cssText = "position:fixed;left:-9999px;top:-9999px;";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (_) {}
+      ta.remove();
+      return ok;
+    }
+
+    // ================= 家長操作（含 Discord Bot 綁定碼） =================
     window.verifyPin = () => {
       if (document.getElementById("pin-input").value === state.pin) {
         localStorage.setItem(PARENT_UNLOCK_KEY, "1");
@@ -2736,6 +2922,40 @@
       document.getElementById("pin-input").value = "";
       document.getElementById("parent-dashboard").classList.add("hidden");
       document.getElementById("parent-lock").classList.remove("hidden");
+    };
+
+    window.generateDiscordBindCode = async () => {
+      try {
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        state.discordBindCode = code;
+        state.discordBindExpire = Date.now() + 10 * 60 * 1000;
+        logDebug("INFO", "產生 Discord 6 位數綁定碼（10 分鐘有效）");
+        await saveState();
+        renderParentView();
+      } catch (e) {
+        alert("產生綁定碼失敗：\n" + e.message);
+      }
+    };
+
+    window.copyBindCommand = async () => {
+      if (!state.discordBindCode) return;
+      const cmd = `/bind ${state.discordBindCode}`;
+      const ok = await copyTextToClipboard(cmd);
+      alert(ok ? `已複製指令：${cmd}\n請到 Discord 通知頻道直接貼上送出！` : `請手動複製：${cmd}`);
+    };
+
+    window.unbindDiscordChannel = async () => {
+      if (!confirm("確定要解除目前的 Discord 頻道綁定嗎？\n解除後機器人將停止推播簽核卡片，可隨時重新產生綁定碼連線。")) return;
+      try {
+        delete state.discordChannelId;
+        delete state.discordBindCode;
+        delete state.discordBindExpire;
+        logDebug("INFO", "已手動解除 Discord 頻道綁定");
+        await saveState();
+        renderParentView();
+      } catch (e) {
+        alert("解除綁定失敗：\n" + e.message);
+      }
     };
 
     window.toggleKidEnabled = async (kidId, checked) => {
@@ -2958,6 +3178,7 @@
         provider.setCustomParameters({ prompt: "select_account" });
         await signInWithPopup(auth, provider);
       } catch (e) {
+        logDebug("ERR", "Google 登入失敗", e.message);
         errEl.textContent = "登入失敗：" + e.message;
         errEl.classList.remove("hidden");
       }
@@ -3063,6 +3284,7 @@
       if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
       hasLoadedFromCloud = false;
       familyDocRef = null;
+      currentAuthUser = null;
       state = JSON.parse(JSON.stringify(defaultData));
       currentKid = "sister";
       previewClothes = {};
@@ -3080,12 +3302,16 @@
       if (!isFirebaseReady || !familyDocRef) return;
       try {
         const snap = await getDocFromServer(familyDocRef);
+        lastCloudSyncAt = Date.now();
         if (snap.exists()) {
           state = snap.data();
           hasLoadedFromCloud = true;
           document.getElementById("setup-view").classList.add("hidden");
           renderAll(false);
-          if (manual) playTone(523, 0.08);
+          if (manual) {
+            playTone(523, 0.08);
+            logDebug("INFO", "手動強制雲端同步成功");
+          }
         } else {
           document.getElementById("kid-view").classList.add("hidden");
           document.getElementById("parent-view").classList.add("hidden");
@@ -3093,6 +3319,7 @@
           selectSetupCount(2);
         }
       } catch (e) {
+        logDebug("ERR", "雲端同步失敗", e?.message || String(e));
         console.warn("雲端同步重試中...", e);
       }
     };
@@ -3100,7 +3327,9 @@
     if (isFirebaseReady) {
       onAuthStateChanged(auth, (user) => {
         const authView = document.getElementById("auth-view");
+        currentAuthUser = user || null;
         if (user) {
+          logDebug("INFO", "Google 帳號已登入", `uid=${user.uid.slice(0, 4)}...${user.uid.slice(-4)}`);
           authView.classList.add("hidden");
           showRoleView();
           familyDocRef = doc(db, "families", user.uid);
@@ -3108,14 +3337,22 @@
 
           if (unsubSnapshot) unsubSnapshot();
           window.forceSync(false);
-          unsubSnapshot = onSnapshot(familyDocRef, (snap) => {
-            if (snap.metadata.fromCache && !hasLoadedFromCloud) return;
-            if (snap.exists()) {
-              state = snap.data();
-              hasLoadedFromCloud = true;
-              renderAll(true);
+          unsubSnapshot = onSnapshot(
+            familyDocRef,
+            (snap) => {
+              lastSnapshotAt = Date.now();
+              if (snap.metadata.fromCache && !hasLoadedFromCloud) return;
+              if (snap.exists()) {
+                state = snap.data();
+                hasLoadedFromCloud = true;
+                renderAll(true);
+                if (typeof window._refreshDebugLogView === "function") window._refreshDebugLogView();
+              }
+            },
+            (err) => {
+              logDebug("ERR", "Firestore onSnapshot 監聽錯誤", err?.message || String(err));
             }
-          });
+          );
         } else {
           if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
           familyDocRef = null;
@@ -3140,31 +3377,303 @@
     window.addEventListener("focus", () => window.forceSync(false));
     window.addEventListener("online", () => window.forceSync(false));
 
+    // ================= ?calib=1 雙分頁工具箱（配件校準 ＋ 系統除錯診斷） =================
     if (new URLSearchParams(location.search).get("calib") === "1") {
+      const maskId = (val) => {
+        const s = String(val || "");
+        if (!s) return "（無）";
+        if (s.length <= 8) return s.slice(0, 2) + "***" + s.slice(-2);
+        return `${s.slice(0, 4)}...${s.slice(-4)}`;
+      };
+      const fmtTime = (ms) => ms ? new Date(ms).toLocaleTimeString("zh-TW", { hour12: false }) : "尚未";
+      const countPending = () => {
+        let taskPending = 0;
+        (state.tasks || []).forEach(t => {
+          Object.values(t.status || {}).forEach(st => { if (st === "pending") taskPending++; });
+        });
+        return { taskPending, redemptions: (state.redemptions || []).length };
+      };
+
       const box = document.createElement("div");
-      box.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:999;background:#fff;padding:10px;border-radius:12px;font-size:12px;box-shadow:0 2px 12px #0004;width:245px";
+      box.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:999;background:#fff;padding:10px;border-radius:14px;font-size:12px;box-shadow:0 4px 18px rgba(0,0,0,0.28);width:290px;max-width:calc(100vw - 16px);border:2px solid #F59E0B;font-family:-apple-system,BlinkMacSystemFont,'Noto Sans TC',sans-serif;";
       box.innerHTML = `
-        <div style="font-weight:900;margin-bottom:4px;">🔧 配件校準器</div>
-        <select id="c-slot" style="width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:2px 4px;margin-bottom:6px;">
-          <option value="hat">hat（帽子／頭盔）</option>
-          <option value="face">face（眼鏡／臉飾）</option>
-          <option value="outfit">outfit（衣服）</option>
-          <option value="hand">hand（手持物）</option>
-        </select>
-        ${["left","top","width","height","rotate"].map(k => `
-          <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px;">
-            <span style="width:44px;">${k}</span>
-            <input type="range" id="c-${k}" min="${k==="rotate"?-45:0}" max="${k==="rotate"?45:140}" step="0.5" style="flex:1;">
-            <span id="v-${k}" style="width:34px;text-align:right;font-weight:700;"></span>
-          </div>`).join("")}
-        <div style="display:flex;align-items:center;gap:4px;margin-bottom:6px;">
-          <span style="width:52px;">headClip</span>
-          <input type="range" id="c-headClip" min="20" max="80" step="0.5" style="flex:1;">
-          <span id="v-headClip" style="width:34px;text-align:right;font-weight:700;"></span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
+          <div style="font-weight:900;color:#1E293B;">🛠️ 開發者工具箱 (?calib=1)</div>
+          <button id="tb-toggle" style="background:#F1F5F9;color:#475569;border:none;border-radius:6px;padding:2px 8px;font-weight:900;cursor:pointer;">收合</button>
         </div>
-        <button id="c-print" style="width:100%;background:#F59E0B;color:#fff;font-weight:900;padding:4px 10px;border-radius:8px;">輸出數值</button>`;
+
+        <div id="tb-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px;">
+            <button id="tb-tab-debug" style="background:#4F46E5;color:#fff;font-weight:900;padding:5px;border-radius:8px;border:none;cursor:pointer;">🩺 系統除錯</button>
+            <button id="tb-tab-calib" style="background:#F1F5F9;color:#475569;font-weight:900;padding:5px;border-radius:8px;border:none;cursor:pointer;">🔧 配件校準</button>
+          </div>
+
+          <!-- 分頁 A：系統除錯與診斷 -->
+          <div id="tb-pane-debug">
+            <div id="dbg-status" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:11px;line-height:1.5;color:#334155;"></div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px;">
+              <button id="dbg-health" style="background:#0EA5E9;color:#fff;font-weight:900;padding:5px 6px;border-radius:8px;border:none;cursor:pointer;font-size:11px;">🔌 連線健檢</button>
+              <button id="dbg-sync" style="background:#10B981;color:#fff;font-weight:900;padding:5px 6px;border-radius:8px;border:none;cursor:pointer;font-size:11px;">🔄 強制重抓雲端</button>
+              <button id="dbg-test-dc" style="background:#6366F1;color:#fff;font-weight:900;padding:5px 6px;border-radius:8px;border:none;cursor:pointer;font-size:11px;">🧪 測試 DC 推播</button>
+              <button id="dbg-clean-dc" style="background:#F43F5E;color:#fff;font-weight:900;padding:5px 6px;border-radius:8px;border:none;cursor:pointer;font-size:11px;">🧹 清除測試任務</button>
+              <button id="dbg-scan-img" style="background:#F59E0B;color:#fff;font-weight:900;padding:5px 6px;border-radius:8px;border:none;cursor:pointer;font-size:11px;">🖼️ 掃描 WebP 破圖</button>
+              <button id="dbg-clear-log" style="background:#E2E8F0;color:#475569;font-weight:900;padding:5px 6px;border-radius:8px;border:none;cursor:pointer;font-size:11px;">🗑️ 清空日誌</button>
+            </div>
+
+            <button id="dbg-copy-report" style="width:100%;background:#1E293B;color:#FACC15;font-weight:900;padding:7px 8px;border-radius:8px;border:none;cursor:pointer;font-size:12px;margin-bottom:6px;">📋 複製診斷報告給 Gemini（含架構）</button>
+
+            <div style="font-size:10px;font-weight:800;color:#64748B;margin-bottom:2px;">即時除錯日誌（最新在最下）：</div>
+            <div id="dbg-logs" style="background:#0F172A;color:#E2E8F0;border-radius:8px;padding:6px;height:135px;overflow-y:auto;font-family:monospace;font-size:10px;line-height:1.4;white-space:pre-wrap;word-break:break-all;"></div>
+          </div>
+
+          <!-- 分頁 B：配件校準器（原功能完整保留） -->
+          <div id="tb-pane-calib" style="display:none;">
+            <select id="c-slot" style="width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:3px 4px;margin-bottom:6px;">
+              <option value="hat">hat（帽子／頭盔）</option>
+              <option value="face">face（眼鏡／臉飾）</option>
+              <option value="outfit">outfit（衣服）</option>
+              <option value="hand">hand（手持物）</option>
+            </select>
+            ${["left","top","width","height","rotate"].map(k => `
+              <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px;">
+                <span style="width:44px;">${k}</span>
+                <input type="range" id="c-${k}" min="${k==="rotate"?-45:0}" max="${k==="rotate"?45:140}" step="0.5" style="flex:1;">
+                <span id="v-${k}" style="width:34px;text-align:right;font-weight:700;"></span>
+              </div>`).join("")}
+            <div style="display:flex;align-items:center;gap:4px;margin-bottom:6px;">
+              <span style="width:52px;">headClip</span>
+              <input type="range" id="c-headClip" min="20" max="80" step="0.5" style="flex:1;">
+              <span id="v-headClip" style="width:34px;text-align:right;font-weight:700;"></span>
+            </div>
+            <button id="c-print" style="width:100%;background:#F59E0B;color:#fff;font-weight:900;padding:5px 10px;border-radius:8px;border:none;cursor:pointer;">輸出數值</button>
+          </div>
+        </div>`;
       document.body.appendChild(box);
 
+      // 收合／展開與分頁切換
+      let collapsed = false;
+      box.querySelector("#tb-toggle").onclick = () => {
+        collapsed = !collapsed;
+        box.querySelector("#tb-body").style.display = collapsed ? "none" : "block";
+        box.querySelector("#tb-toggle").textContent = collapsed ? "展開" : "收合";
+      };
+
+      const switchToolboxTab = (tab) => {
+        const isDbg = tab === "debug";
+        box.querySelector("#tb-pane-debug").style.display = isDbg ? "block" : "none";
+        box.querySelector("#tb-pane-calib").style.display = isDbg ? "none" : "block";
+        box.querySelector("#tb-tab-debug").style.background = isDbg ? "#4F46E5" : "#F1F5F9";
+        box.querySelector("#tb-tab-debug").style.color = isDbg ? "#fff" : "#475569";
+        box.querySelector("#tb-tab-calib").style.background = !isDbg ? "#F59E0B" : "#F1F5F9";
+        box.querySelector("#tb-tab-calib").style.color = !isDbg ? "#fff" : "#475569";
+        if (!isDbg) syncSlidersFromCurrent();
+        else refreshDebugView();
+      };
+      box.querySelector("#tb-tab-debug").onclick = () => switchToolboxTab("debug");
+      box.querySelector("#tb-tab-calib").onclick = () => switchToolboxTab("calib");
+
+      // 更新除錯狀態與日誌區
+      const refreshDebugView = () => {
+        const stEl = box.querySelector("#dbg-status");
+        const logEl = box.querySelector("#dbg-logs");
+        const { taskPending, redemptions } = countPending();
+        const bindExpValid = state.discordBindCode && state.discordBindExpire && Date.now() < state.discordBindExpire;
+        const dcLine = state.discordChannelId
+          ? `<span style="color:#059669;font-weight:900;">已綁定 (${maskId(state.discordChannelId)})</span>`
+          : bindExpValid
+            ? `<span style="color:#D97706;font-weight:900;">等待 /bind（綁定碼有效中）</span>`
+            : `<span style="color:#E11D48;font-weight:900;">未綁定</span>`;
+        if (stEl) {
+          stEl.innerHTML = `
+            <div>🔑 登入：<b>${currentAuthUser ? maskId(currentAuthUser.uid) : (isFirebaseReady ? "未登入" : "本機模式")}</b> | 同步：<b>${hasLoadedFromCloud ? "✅" : "⏳"}</b></div>
+            <div>🤖 DC 頻道：${dcLine}</div>
+            <div>🔔 待審任務：<b>${taskPending}</b> | 待發獎勵：<b>${redemptions}</b></div>
+            <div>🕒 讀/推播：${fmtTime(lastCloudSyncAt)} / ${fmtTime(lastSnapshotAt)}</div>`;
+        }
+        if (logEl) {
+          if (debugLogs.length === 0) {
+            logEl.textContent = "目前尚無日誌，可點上方按鈕執行健檢。";
+          } else {
+            logEl.innerHTML = debugLogs.map(l => {
+              const color = l.level === "ERR" ? "#FDA4AF" : (l.level === "WARN" ? "#FDE047" : "#86EFAC");
+              return `<div style="color:${color}">[${l.ts}][${l.level}] ${escapeHtml(l.text)}</div>`;
+            }).join("");
+            logEl.scrollTop = logEl.scrollHeight;
+          }
+        }
+      };
+      window._refreshDebugLogView = refreshDebugView;
+
+      // 按鈕 1：連線與綁定健檢
+      box.querySelector("#dbg-health").onclick = async () => {
+        logDebug("INFO", "開始執行連線與綁定健檢...");
+        logDebug("INFO", `瀏覽器網路：${navigator.onLine ? "在線" : "離線"} | FirebaseConfig：${isFirebaseReady ? "就緒" : "缺少"}`);
+        if (!isFirebaseReady) {
+          logDebug("WARN", "未載入 config.js，無法連線雲端與 Discord Bot");
+          return;
+        }
+        if (!currentAuthUser || !familyDocRef) {
+          logDebug("ERR", "尚未登入 Google 帳號，請先完成登入");
+          return;
+        }
+        try {
+          const t0 = performance.now();
+          const snap = await getDocFromServer(familyDocRef);
+          const ms = Math.round(performance.now() - t0);
+          if (!snap.exists()) {
+            logDebug("WARN", `Firestore 讀取成功 (${ms}ms)，但 families 文件尚未建立`);
+          } else {
+            const d = snap.data();
+            logDebug("INFO", `Firestore 伺服器直連成功 (${ms}ms)`);
+            if (d.discordChannelId) {
+              logDebug("INFO", `雲端已記錄 discordChannelId=${maskId(d.discordChannelId)}（請到 DC 輸入 /pending 驗 Bot）`);
+            } else if (d.discordBindCode && d.discordBindExpire > Date.now()) {
+              logDebug("WARN", "雲端有未過期綁定碼，但尚未在 DC 輸入 /bind");
+            } else {
+              logDebug("WARN", "雲端尚未綁定 discordChannelId，請到家長後台產生綁定碼");
+            }
+          }
+        } catch (e) {
+          logDebug("ERR", "Firestore 直連失敗", e?.message || String(e));
+        }
+        refreshDebugView();
+      };
+
+      // 按鈕 2：強制重抓雲端
+      box.querySelector("#dbg-sync").onclick = async () => {
+        await window.forceSync(true);
+        refreshDebugView();
+      };
+
+      // 按鈕 3：測試 DC 推播卡片
+      box.querySelector("#dbg-test-dc").onclick = async () => {
+        if (!isFirebaseReady || !hasLoadedFromCloud) {
+          return alert("請先登入 Google 帳號並完成雲端載入再測試！");
+        }
+        if (!state.discordChannelId) {
+          logDebug("WARN", "尚未綁定 discordChannelId，仍將寫入測試任務（可測前端同步）");
+        }
+        const TEST_ID = "_debug_test_task";
+        const allIds = getOrderedKidIds();
+        const status = {};
+        allIds.forEach(id => { status[id] = (id === currentKid ? "pending" : "todo"); });
+        state.tasks = (state.tasks || []).filter(t => t.id !== TEST_ID);
+        state.tasks.push({
+          id: TEST_ID,
+          icon: "🧪",
+          title: "除錯測試推播（請點退回或清除）",
+          coins: 0,
+          target: currentKid,
+          status
+        });
+        try {
+          await saveState();
+          logDebug("INFO", `已寫入測試 pending 任務（對象：${state.kids[currentKid]?.name}），請看 Discord 頻道是否於 3 秒內跳出簽核卡片！`);
+        } catch (e) {
+          logDebug("ERR", "寫入測試任務失敗", e?.message || String(e));
+        }
+        refreshDebugView();
+      };
+
+      // 按鈕 4：清除測試任務
+      box.querySelector("#dbg-clean-dc").onclick = async () => {
+        const before = (state.tasks || []).length;
+        state.tasks = (state.tasks || []).filter(t => t.id !== "_debug_test_task");
+        if (state.tasks.length === before) {
+          logDebug("INFO", "目前沒有殘留的除錯測試任務");
+          return;
+        }
+        await saveState();
+        logDebug("INFO", "已清除除錯測試任務並同步至雲端");
+        refreshDebugView();
+      };
+
+      // 按鈕 5：掃描 WebP 破圖
+      box.querySelector("#dbg-scan-img").onclick = async () => {
+        const prefix = isBunnyKid(currentKid) ? "bunny" : "tiger";
+        const roomPrefix = isBunnyKid(currentKid) ? "sister" : "brother";
+        const urls = new Set([
+          `./pets/${prefix}_1.webp`, `./pets/${prefix}_2.webp`,
+          `./pets/${prefix}_3.webp`, `./pets/${prefix}_4.webp`,
+          `./pets/${prefix}_sleep.webp`,
+          `./rooms/${roomPrefix}_room_1.webp`, `./rooms/${roomPrefix}_room_2.webp`,
+          `./rooms/${roomPrefix}_room_3.webp`, `./rooms/${roomPrefix}_room_4.webp`
+        ]);
+        getClothesCatalog(currentKid).forEach(c => { if (c.ready3d) urls.add(`./clothes/${c.id}.webp`); });
+        getFurnitureCatalog(currentKid).forEach(f => {
+          if (FURNITURE_3D_IMAGES[f.svg]) urls.add(FURNITURE_3D_IMAGES[f.svg]);
+          if (FURNITURE_INTERACT_IMAGES[f.svg]) urls.add(FURNITURE_INTERACT_IMAGES[f.svg]);
+        });
+        Object.values(QUILT_3D_IMAGES).forEach(u => urls.add(u));
+
+        const list = [...urls];
+        logDebug("INFO", `開始掃描 ${list.length} 張 WebP 資源（${prefix}）...`);
+        const broken = [];
+        await Promise.all(list.map(src => new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve();
+          img.onerror = () => { broken.push(src); resolve(); };
+          img.src = src;
+        })));
+        if (broken.length === 0) {
+          logDebug("INFO", `WebP 掃描完成：全部 ${list.length} 張正常 ✅`);
+        } else {
+          logDebug("ERR", `發現 ${broken.length} 張破圖`, broken.slice(0, 8).join(", ") + (broken.length > 8 ? ` ...等共${broken.length}張` : ""));
+        }
+        refreshDebugView();
+      };
+
+      // 按鈕 6：清空日誌
+      box.querySelector("#dbg-clear-log").onclick = () => {
+        debugLogs.length = 0;
+        refreshDebugView();
+      };
+
+      // 按鈕 7：一鍵複製完整診斷報告給 Gemini
+      box.querySelector("#dbg-copy-report").onclick = async () => {
+        const { taskPending, redemptions } = countPending();
+        const kidsSummary = getOrderedKidIds().map(id => {
+          const k = state.kids[id];
+          return `${id}(${k.name}/${k.petType}/Lv.${k.level}/房Lv.${k.houseLevel}/金幣${k.coins}/啟用:${k.enabled !== false})`;
+        }).join(", ");
+        const report = [
+          "請幫我排查《萌寵家事大冒險》遇到的問題，以下為系統架構與即時診斷報告：",
+          "",
+          "=== 1. 系統架構與運作流程 ===",
+          SYSTEM_ARCH_SUMMARY,
+          "",
+          "=== 2. 裝置與連線狀態 ===",
+          `- 產生時間：${new Date().toLocaleString("zh-TW")}`,
+          `- 頁面 URL：${location.pathname}${location.search}`,
+          `- 網路狀態：${navigator.onLine ? "Online" : "Offline"} | 螢幕：${window.innerWidth}x${window.innerHeight}`,
+          `- 裝置 UA：${navigator.userAgent}`,
+          `- FirebaseConfig：${isFirebaseReady ? `已載入 (projectId=${firebaseConfig.projectId})` : "未載入"}`,
+          `- Google 登入 UID：${currentAuthUser ? maskId(currentAuthUser.uid) : "未登入"}`,
+          `- 雲端狀態：hasLoadedFromCloud=${hasLoadedFromCloud} | lastCloudSync=${fmtTime(lastCloudSyncAt)} | lastSnapshot=${fmtTime(lastSnapshotAt)}`,
+          `- 最近寫入錯誤：${lastSaveError || "無"}`,
+          "",
+          "=== 3. Discord 綁定與資料摘要 ===",
+          `- discordChannelId：${state.discordChannelId ? maskId(state.discordChannelId) : "未綁定"}`,
+          `- 綁定碼狀態：${state.discordBindCode ? (Date.now() < (state.discordBindExpire || 0) ? "有效中" : "已過期") : "無"}`,
+          `- 舊版 Webhook：${state.discordWebhook ? "已設定" : "未設定"}`,
+          `- 待審核任務數：${taskPending} | 待發放獎勵數：${redemptions} | 任務總數：${(state.tasks || []).length}`,
+          `- 寶貝清單：${kidsSummary}`,
+          "",
+          "=== 4. 最近前端錯誤與除錯日誌 ===",
+          debugLogs.length ? debugLogs.map(l => `[${l.ts}][${l.level}] ${l.text}`).join("\n") : "（無日誌紀錄）",
+          "",
+          "=== 5. 我目前遇到的問題描述 ===",
+          "（請在這裡補充：例如點了哪個按鈕沒反應、DC 沒收到卡片、或是貼上 Synology NAS Container Manager 的日誌）"
+        ].join("\n");
+
+        const ok = await copyTextToClipboard(report);
+        logDebug("INFO", ok ? "已複製完整診斷報告到剪貼簿" : "自動複製失敗，請改由 Console 複製");
+        if (!ok) console.log(report);
+        alert(ok ? "✅ 已複製完整診斷報告（含架構說明＋錯誤日誌）！\n直接貼給 Gemini 即可快速排查。" : "瀏覽器限制無法自動複製，已輸出至開發者工具 Console。");
+      };
+
+      // 配件校準器原邏輯
       const cur = () => {
         const kid = state.kids[currentKid];
         const petType = getKidPetType(currentKid);
@@ -3206,7 +3715,7 @@
       };
 
       box.querySelector("#c-slot").addEventListener("change", syncSlidersFromCurrent);
-      box.addEventListener("input", apply);
+      box.querySelector("#tb-pane-calib").addEventListener("input", apply);
       box.querySelector("#c-print").onclick = () => {
         const { petType, stage, slot, t } = cur();
         const txt = `${petType} 階段${stage} (${slot}): ${JSON.stringify(t[slot])}, headClip: ${t.headClip}`;
@@ -3214,7 +3723,7 @@
         alert(txt);
       };
 
-      syncSlidersFromCurrent();
+      refreshDebugView();
     }
   </script>
 </body>
