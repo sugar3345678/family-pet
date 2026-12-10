@@ -3094,23 +3094,34 @@
       fn();
     };
 
+    let lastAutoTalkAt = 0;
+    const AUTO_TALK_COOLDOWN_MS = 60000; // 自動開口冷卻：至少間隔 60 秒才再自動說話
+
     setInterval(() => {
       if (document.getElementById("kid-view").classList.contains("hidden")) return;
       if (isDraggingPet || draggingFurniture || activeInteraction || decorateMode || currentStunt) return;
       const kid = state.kids[currentKid];
+      const now = Date.now();
+      const canAutoTalk = (now - lastAutoTalkAt) >= AUTO_TALK_COOLDOWN_MS;
       const roll = Math.random();
-      if (kid && kid.hunger < 45 && roll > 0.65) {
-        window.triggerHungryDrool();
-      } else if (roll < 0.62) {
+
+      // 冷卻期間或大部分時間只安靜散步，不自動開口
+      if (!canAutoTalk || roll < 0.80) {
         movePetTo(Math.floor(Math.random() * 68) + 16, Math.floor(Math.random() * 15) + 70);
-      } else if (roll < 0.78) {
+        return;
+      }
+
+      lastAutoTalkAt = now;
+      if (kid && kid.hunger < 45) {
+        window.triggerHungryDrool();
+      } else if (roll < 0.88) {
         window.triggerPetBackflip();
-      } else if (roll < 0.90) {
+      } else if (roll < 0.95) {
         window.triggerRainbowFart();
       } else {
         window.triggerHungryDrool();
       }
-    }, 6200);
+    }, 10000);
 
     setInterval(() => {
       if (!hasLoadedFromCloud) return;
