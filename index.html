@@ -2656,7 +2656,7 @@
     let stuntCycleIdx = 0;
     let surpriseBalloonTimer = null;
 
-    const MAX_DAILY_BALLOONS = 2; // 每位寶貝每天最多只能領 2 次驚喜氣球，避免不做家事狂刷氣球！
+    const MAX_DAILY_BALLOONS = 10; // 每位寶貝每天最多只能領 2 次驚喜氣球，避免不做家事狂刷氣球！
 
     function getKidTodayBalloonCount(kid) {
       if (!kid) return MAX_DAILY_BALLOONS;
@@ -2696,15 +2696,15 @@
         bf.style.top = `${Math.round(18 + Math.random() * 44)}%`;
       }, 2900);
 
-      // 偶爾飄過驚喜金幣氣球（嚴格限制：每位寶貝一天最多領 2 次，領滿當天不再出現）
+     // 每 5 分鐘飄過一次驚喜金幣氣球（嚴格限制：每位寶貝一天最多領 2 次，領滿當天不再出現）
       setInterval(() => {
         if (document.getElementById("kid-view")?.classList.contains("hidden")) return;
         if (decorateMode || !canKidGetBalloonToday(state.kids[currentKid])) return;
         const b = document.getElementById("surprise-balloon");
-        if (b && b.classList.contains("hidden") && Math.random() < 0.65) {
+        if (b && b.classList.contains("hidden")) {
           window.spawnSurpriseBalloon();
         }
-      }, 75000);
+      }, 5 * 60 * 1000);
     }
 
     window.spawnSurpriseBalloon = () => {
@@ -2756,7 +2756,7 @@
       if (!activeInteraction && !currentStunt) {
         triggerPetJellyBounce("anim-jelly-land");
         const msg = used >= MAX_DAILY_BALLOONS
-          ? "啵！撿到 3 金幣！今天的 2 顆驚喜氣球都領完囉，快去做任務賺更多金幣吧！💪"
+          ? `啵！撿到 3 金幣！今天的 ${MAX_DAILY_BALLOONS} 顆驚喜氣球都領完囉，快去做任務賺更多金幣吧！💪`
           : `啵！撿到 3 金幣啦！（今天驚喜氣球 ${used}/${MAX_DAILY_BALLOONS}）🎈🪙`;
         speak(msg, true);
       }
