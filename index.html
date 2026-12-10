@@ -129,40 +129,28 @@
     </div>
   </div>
 
-  <!-- ================= 新家庭首次設定精靈 ================= -->
+  <!-- ================= 新家庭首次設定精靈（1~4 隻，兔／虎任選） ================= -->
   <div id="setup-view" class="hidden fixed inset-0 z-50 bg-amber-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-amber-200 max-w-md w-full space-y-5">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-amber-200 max-w-md w-full max-h-[90vh] overflow-y-auto space-y-5">
       <div class="text-center">
         <div class="text-5xl mb-2">🏡✨</div>
         <h1 class="text-2xl font-black text-slate-800">歡迎加入萌寵家事！</h1>
-        <p class="text-xs font-bold text-slate-400 mt-1">先幫家裡的小寶貝挑選寵物並取個名字吧</p>
+        <p class="text-xs font-bold text-slate-400 mt-1">最多可養 4 隻寵物，兔子或老虎都能自由重複搭配</p>
       </div>
 
       <div>
-        <div class="text-xs font-black text-slate-500 mb-2">1. 選擇要養幾隻寵物：</div>
-        <div class="grid grid-cols-3 gap-2">
-          <button type="button" onclick="selectSetupMode('both')" id="setup-mode-both" class="py-2.5 px-2 rounded-2xl font-black text-xs border-2 bg-amber-400 border-amber-500 text-amber-950 transition">
-            🐰🐯<br/>兩隻都要
-          </button>
-          <button type="button" onclick="selectSetupMode('sister')" id="setup-mode-sister" class="py-2.5 px-2 rounded-2xl font-black text-xs border-2 bg-white border-slate-200 text-slate-500 transition">
-            🐰<br/>只養甜心兔
-          </button>
-          <button type="button" onclick="selectSetupMode('brother')" id="setup-mode-brother" class="py-2.5 px-2 rounded-2xl font-black text-xs border-2 bg-white border-slate-200 text-slate-500 transition">
-            🐯<br/>只養元氣虎
-          </button>
+        <div class="text-xs font-black text-slate-500 mb-2">1. 選擇要養幾隻寵物（1～4 隻）：</div>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" onclick="selectSetupCount(1)" id="setup-cnt-1" class="py-2.5 rounded-2xl font-black text-sm border-2 transition">1 隻</button>
+          <button type="button" onclick="selectSetupCount(2)" id="setup-cnt-2" class="py-2.5 rounded-2xl font-black text-sm border-2 transition">2 隻</button>
+          <button type="button" onclick="selectSetupCount(3)" id="setup-cnt-3" class="py-2.5 rounded-2xl font-black text-sm border-2 transition">3 隻</button>
+          <button type="button" onclick="selectSetupCount(4)" id="setup-cnt-4" class="py-2.5 rounded-2xl font-black text-sm border-2 transition">4 隻</button>
         </div>
       </div>
 
       <div class="space-y-3">
-        <div class="text-xs font-black text-slate-500">2. 填寫寶貝的名字：</div>
-        <div id="setup-row-sister" class="flex items-center gap-2 bg-pink-50 p-3 rounded-2xl border border-pink-100">
-          <span class="text-2xl">🐰</span>
-          <input id="setup-name-sister" type="text" placeholder="甜心兔的小主人名字" class="flex-1 bg-white border-2 border-pink-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-pink-400" />
-        </div>
-        <div id="setup-row-brother" class="flex items-center gap-2 bg-orange-50 p-3 rounded-2xl border border-orange-100">
-          <span class="text-2xl">🐯</span>
-          <input id="setup-name-brother" type="text" placeholder="元氣虎的小主人名字" class="flex-1 bg-white border-2 border-orange-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-orange-400" />
-        </div>
+        <div class="text-xs font-black text-slate-500">2. 設定每位寶貝的名字與寵物：</div>
+        <div id="setup-kids-list" class="space-y-3"></div>
       </div>
 
       <button onclick="finishFamilySetup()" class="w-full bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black py-3.5 rounded-2xl shadow-md text-base transition">
@@ -173,16 +161,9 @@
 
   <!-- ================= 小孩端介面 (iPad mini) ================= -->
   <div id="kid-view" class="hidden max-w-4xl mx-auto p-3 sm:p-4">
-    <div class="flex items-center justify-between gap-2 mb-3">
-      <div class="flex gap-2">
-        <button onclick="switchKid('sister')" id="btn-kid-sister" class="flex items-center gap-1.5 px-4 py-2 rounded-2xl font-black text-base sm:text-lg shadow-sm border-2 transition-all">
-          <span class="text-2xl">🐰</span> 甜心兔寶
-        </button>
-        <button onclick="switchKid('brother')" id="btn-kid-brother" class="flex items-center gap-1.5 px-4 py-2 rounded-2xl font-black text-base sm:text-lg shadow-sm border-2 transition-all">
-          <span class="text-2xl">🐯</span> 元氣虎寶
-        </button>
-      </div>
-      <div class="flex items-center gap-2">
+    <div class="flex items-start sm:items-center justify-between gap-2 mb-3">
+      <div id="kid-switcher" class="flex flex-wrap gap-2"></div>
+      <div class="flex items-center gap-2 flex-shrink-0">
         <div onclick="forceSync(true)" class="bg-amber-400 text-amber-950 font-black px-4 py-2 rounded-2xl shadow-sm text-lg flex items-center gap-1 cursor-pointer active:scale-95 transition">
           🪙 <span id="kid-coins">0</span>
         </div>
@@ -223,7 +204,7 @@
         </div>
 
         <div id="decorate-banner" class="hidden absolute top-11 left-1/2 -translate-x-1/2 z-40 bg-amber-500 text-white px-3.5 py-0.5 rounded-full text-[11px] font-black shadow-lg whitespace-nowrap pointer-events-none">
-          ✨ 拖曳家具自由佈置，放開自動存檔！
+          ✨ 拖曳家具自由佈置、點 ＋/－ 調大小，放開自動存檔！
         </div>
 
         <!-- 互動倒數提示條 -->
@@ -406,71 +387,10 @@
         <div id="parent-pending-list" class="space-y-3"></div>
       </div>
 
+      <!-- 動態產生 1~4 位寶貝的金幣、等級與房子卡片 -->
       <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
         <h2 class="font-black text-base mb-3">🪙 修改金幣、等級與房子大小</h2>
-        <div class="space-y-3">
-          <div id="parent-card-sister" class="bg-pink-50/70 p-3 rounded-2xl border border-pink-100 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div class="font-black text-sm text-slate-700 flex items-center gap-1.5"><span class="text-xl">🐰</span> <span id="parent-label-sister">甜心兔寶</span></div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="adjustCoins('sister', -10)" class="bg-white border border-slate-200 text-slate-600 font-black px-2 py-1 rounded-xl text-xs active:scale-95">-10</button>
-                <input id="edit-coins-sister" type="number" inputmode="numeric" class="w-16 text-center font-black text-sm border-2 border-amber-300 rounded-xl py-1 bg-white" />
-                <button onclick="adjustCoins('sister', 10)" class="bg-white border border-slate-200 text-slate-600 font-black px-2 py-1 rounded-xl text-xs active:scale-95">+10</button>
-                <button onclick="setExactCoins('sister')" class="bg-amber-500 text-white font-black px-2.5 py-1 rounded-xl text-xs active:scale-95">存金幣</button>
-              </div>
-            </div>
-            <div class="flex items-center justify-between pt-1.5 border-t border-pink-100 text-xs">
-              <div class="flex items-center gap-1.5">
-                <span class="font-bold text-slate-500">Lv.</span>
-                <input id="edit-lv-sister" type="number" min="1" inputmode="numeric" class="w-12 text-center font-black border border-indigo-200 rounded-lg py-1 bg-white" />
-                <span class="font-bold text-slate-500 ml-1">EXP</span>
-                <input id="edit-exp-sister" type="number" min="0" inputmode="numeric" class="w-16 text-center font-black border border-indigo-200 rounded-lg py-1 bg-white" />
-                <span id="max-exp-sister" class="text-slate-400 font-bold">/100</span>
-              </div>
-              <button onclick="saveKidLevelExp('sister')" class="bg-indigo-500 text-white font-black px-2.5 py-1 rounded-xl text-xs active:scale-95">存等級</button>
-            </div>
-            <div class="flex items-center justify-between pt-1.5 border-t border-pink-100 text-xs">
-              <span class="font-bold text-slate-600">🏠 房子大小：</span>
-              <select id="edit-house-sister" onchange="setHouseLevel('sister', this.value)" class="border border-violet-300 rounded-lg px-2 py-1 font-bold bg-white text-slate-700">
-                <option value="1">Lv.1 溫馨粉嫩屋 (1倍)</option>
-                <option value="2">Lv.2 陽光花園屋 (1.35倍)</option>
-                <option value="3">Lv.3 夢幻公主城堡 (1.75倍)</option>
-                <option value="4">Lv.4 星空雲端宮殿 (2.1倍)</option>
-              </select>
-            </div>
-          </div>
-
-          <div id="parent-card-brother" class="bg-orange-50/70 p-3 rounded-2xl border border-orange-100 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div class="font-black text-sm text-slate-700 flex items-center gap-1.5"><span class="text-xl">🐯</span> <span id="parent-label-brother">元氣虎寶</span></div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="adjustCoins('brother', -10)" class="bg-white border border-slate-200 text-slate-600 font-black px-2 py-1 rounded-xl text-xs active:scale-95">-10</button>
-                <input id="edit-coins-brother" type="number" inputmode="numeric" class="w-16 text-center font-black text-sm border-2 border-amber-300 rounded-xl py-1 bg-white" />
-                <button onclick="adjustCoins('brother', 10)" class="bg-white border border-slate-200 text-slate-600 font-black px-2 py-1 rounded-xl text-xs active:scale-95">+10</button>
-                <button onclick="setExactCoins('brother')" class="bg-amber-500 text-white font-black px-2.5 py-1 rounded-xl text-xs active:scale-95">存金幣</button>
-              </div>
-            </div>
-            <div class="flex items-center justify-between pt-1.5 border-t border-orange-100 text-xs">
-              <div class="flex items-center gap-1.5">
-                <span class="font-bold text-slate-500">Lv.</span>
-                <input id="edit-lv-brother" type="number" min="1" inputmode="numeric" class="w-12 text-center font-black border border-indigo-200 rounded-lg py-1 bg-white" />
-                <span class="font-bold text-slate-500 ml-1">EXP</span>
-                <input id="edit-exp-brother" type="number" min="0" inputmode="numeric" class="w-16 text-center font-black border border-indigo-200 rounded-lg py-1 bg-white" />
-                <span id="max-exp-brother" class="text-slate-400 font-bold">/100</span>
-              </div>
-              <button onclick="saveKidLevelExp('brother')" class="bg-indigo-500 text-white font-black px-2.5 py-1 rounded-xl text-xs active:scale-95">存等級</button>
-            </div>
-            <div class="flex items-center justify-between pt-1.5 border-t border-orange-100 text-xs">
-              <span class="font-bold text-slate-600">🏠 房子大小：</span>
-              <select id="edit-house-brother" onchange="setHouseLevel('brother', this.value)" class="border border-violet-300 rounded-lg px-2 py-1 font-bold bg-white text-slate-700">
-                <option value="1">Lv.1 溫馨晴空屋 (1倍)</option>
-                <option value="2">Lv.2 陽光森林樹屋 (1.35倍)</option>
-                <option value="3">Lv.3 豪華冒險大廳 (1.75倍)</option>
-                <option value="4">Lv.4 宇宙星空宮殿 (2.1倍)</option>
-              </select>
-            </div>
-          </div>
-        </div>
+        <div id="parent-kid-cards" class="space-y-3"></div>
       </div>
 
       <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
@@ -486,11 +406,7 @@
           </div>
           <div class="grid grid-cols-2 gap-2">
             <input id="new-task-coins" type="number" value="15" min="5" step="5" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold" placeholder="獎勵金幣" />
-            <select id="new-task-target" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold bg-slate-50">
-              <option value="both">🐰🐯 兩個寶貝都要做</option>
-              <option value="sister">🐰 只給甜心兔寶</option>
-              <option value="brother">🐯 只給元氣虎寶</option>
-            </select>
+            <select id="new-task-target" class="border-2 border-slate-200 rounded-xl px-3 py-2 text-sm font-bold bg-slate-50"></select>
           </div>
           <button onclick="addNewTask()" class="w-full bg-emerald-500 text-white font-black py-2.5 rounded-xl shadow-sm">發佈任務</button>
         </div>
@@ -500,26 +416,11 @@
         </div>
       </div>
 
+      <!-- 動態管理 1~4 位寶貝（新增／改名／啟用開關／刪除） -->
       <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
-        <h2 class="font-black text-base">👨‍👩‍👧 家庭成員設定（單寶家庭可關閉另一隻）</h2>
-        <div class="space-y-2 text-sm">
-          <div class="flex items-center justify-between gap-2 bg-pink-50/70 p-2.5 rounded-2xl border border-pink-100">
-            <label class="flex items-center gap-2 font-black text-slate-700 cursor-pointer">
-              <input id="toggle-kid-sister" type="checkbox" onchange="toggleKidEnabled('sister', this.checked)" class="w-4 h-4 accent-pink-500" />
-              🐰 兔子
-            </label>
-            <input id="name-kid-sister" type="text" placeholder="小孩名字" class="flex-1 max-w-[140px] border border-pink-200 rounded-xl px-2.5 py-1 text-xs font-bold bg-white" />
-            <button onclick="saveKidName('sister')" class="bg-pink-500 text-white font-black px-3 py-1 rounded-xl text-xs">改名</button>
-          </div>
-          <div class="flex items-center justify-between gap-2 bg-orange-50/70 p-2.5 rounded-2xl border border-orange-100">
-            <label class="flex items-center gap-2 font-black text-slate-700 cursor-pointer">
-              <input id="toggle-kid-brother" type="checkbox" onchange="toggleKidEnabled('brother', this.checked)" class="w-4 h-4 accent-orange-500" />
-              🐯 老虎
-            </label>
-            <input id="name-kid-brother" type="text" placeholder="小孩名字" class="flex-1 max-w-[140px] border border-orange-200 rounded-xl px-2.5 py-1 text-xs font-bold bg-white" />
-            <button onclick="saveKidName('brother')" class="bg-orange-500 text-white font-black px-3 py-1 rounded-xl text-xs">改名</button>
-          </div>
-        </div>
+        <h2 class="font-black text-base">👨‍👩‍👧‍👦 家庭成員管理（最多 4 隻，兔／虎可重複）</h2>
+        <div id="parent-kids-manager" class="space-y-2 text-sm"></div>
+        <div id="parent-add-kid-box"></div>
       </div>
 
       <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
@@ -560,6 +461,7 @@
 
     const PARENT_UNLOCK_KEY = "family_pet_parent_unlocked_v1";
     const HUNGER_DECAY_PER_MS = 35 / (8 * 60 * 60 * 1000);
+    const MAX_KIDS = 4;
     const isFirebaseReady = Boolean(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId);
     let db = null, auth = null, familyDocRef = null, unsubSnapshot = null;
 
@@ -653,6 +555,34 @@
       dino_egg:   "./furniture_interact/dino_egg.webp",
       skateboard: "./furniture_interact/skateboard.webp"
     };
+
+    // ================= 多寶貝（1~4 位）共用工具函式 =================
+    function getOrderedKidIds() {
+      const keys = Object.keys(state?.kids || {});
+      if (Array.isArray(state?.kidOrder) && state.kidOrder.length) {
+        const valid = state.kidOrder.filter(id => state.kids[id]);
+        const missing = keys.filter(id => !valid.includes(id));
+        return [...valid, ...missing];
+      }
+      const preset = ["sister", "brother", "kid3", "kid4"].filter(id => keys.includes(id));
+      const rest = keys.filter(id => !preset.includes(id));
+      return [...preset, ...rest];
+    }
+
+    function getEnabledKidIds() {
+      return getOrderedKidIds().filter(id => state.kids[id]?.enabled !== false);
+    }
+
+    function getKidPetType(kidId) {
+      const kid = state?.kids?.[kidId];
+      if (kid?.petType === "bunny" || kid?.petType === "tiger") return kid.petType;
+      return kidId === "brother" ? "tiger" : "bunny";
+    }
+
+    function isBunnyKid(kidId) {
+      return getKidPetType(kidId) === "bunny";
+    }
+
     function getPetStageNum(level) {
       if (level >= 10) return 4;
       if (level >= 6)  return 3;
@@ -661,7 +591,7 @@
     }
 
     function getPet3DImgSrc(kidId, level, isSleeping) {
-      const prefix = kidId === "sister" ? "bunny" : "tiger";
+      const prefix = isBunnyKid(kidId) ? "bunny" : "tiger";
       if (isSleeping) return `./pets/${prefix}_sleep.webp`;
       return `./pets/${prefix}_${getPetStageNum(level)}.webp`;
     }
@@ -676,10 +606,11 @@
 
     function getHouseConfig(kidId, level) {
       const h = HOUSE_LEVELS.find(x => x.level === Number(level)) || HOUSE_LEVELS[0];
+      const isBunny = isBunnyKid(kidId);
       return {
         ...h,
-        name: kidId === "sister" ? h.sisterName : h.brotherName,
-        bgImg: `./rooms/${kidId}_room_${h.level}.webp`
+        name: isBunny ? h.sisterName : h.brotherName,
+        bgImg: `./rooms/${isBunny ? "sister" : "brother"}_room_${h.level}.webp`
       };
     }
 
@@ -855,9 +786,43 @@
       { id: "tf17", name: "交通紅綠燈",   icon: "🚦", cost: 25, x: 18, y: 24, w: 64,  h: 68,  svg: "traffic",   act: "play",      tag: "紅綠燈遊戲",  msg: "紅燈停，綠燈行！我是交通指揮小隊長！", end: "大家都好遵守交通規則喔！", fx: ["🔴","🟡","🟢"], ready3d: true },
       { id: "tf18", name: "極限滑板架",   icon: "🛹", cost: 30, x: 80, y: 24, w: 74,  h: 64,  svg: "skateboard",act: "rock",      tag: "玩滑板",      msg: "咻！踩上極限滑板表演空中特技！", end: "完美落地！太帥了吧！", fx: ["🛹","💨","⚡"], ready3d: true }
     ];
+    // ========== 第 1 段結束，第 2 段請直接接在下一行 ==========
+    const getClothesCatalog = (kidId) => (isBunnyKid(kidId) ? BUNNY_CLOTHES : TIGER_CLOTHES).filter(c => c.ready3d !== false);
+    const getFurnitureCatalog = (kidId) => (isBunnyKid(kidId) ? BUNNY_FURNITURE : TIGER_FURNITURE).filter(f => f.ready3d !== false);
 
-    const getClothesCatalog = (kidId) => (kidId === "sister" ? BUNNY_CLOTHES : TIGER_CLOTHES).filter(c => c.ready3d !== false);
-    const getFurnitureCatalog = (kidId) => (kidId === "sister" ? BUNNY_FURNITURE : TIGER_FURNITURE).filter(f => f.ready3d !== false);
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function createKidProfile(name, petType = "bunny", poopPos = null) {
+      const isBunny = petType !== "tiger";
+      return {
+        enabled: true,
+        name: (name || "").trim() || (isBunny ? "甜心兔寶" : "元氣虎寶"),
+        petName: isBunny ? "甜心兔" : "元氣虎",
+        petType: isBunny ? "bunny" : "tiger",
+        coins: 80,
+        level: 1,
+        exp: 0,
+        hunger: 85,
+        lastHungerUpdate: Date.now(),
+        houseLevel: 1,
+        hasPoop: true,
+        lastPoopDate: getTodayStr(),
+        poopPos: poopPos || randomPoopPos(),
+        ownedClothes: [],
+        equipped: { hat: null, face: null, outfit: null, hand: null },
+        ownedFurniture: [],
+        placedFurniture: [],
+        furniturePositions: {},
+        furnitureScale: {}
+      };
+    }
 
     function getFurniturePos(kid, f) {
       const saved = kid.furniturePositions && kid.furniturePositions[f.id];
@@ -871,9 +836,10 @@
       pin: "1234",
       discordWebhook: "",
       lastTaskResetDate: getTodayStr(),
+      kidOrder: ["sister", "brother"],
       kids: {
-        sister: { enabled: true, name: "甜心兔寶", petName: "甜心兔", petType: "bunny", coins: 80, level: 1, exp: 0, hunger: 85, lastHungerUpdate: Date.now(), houseLevel: 1, hasPoop: true, lastPoopDate: getTodayStr(), poopPos: { x: 28, y: 82 }, ownedClothes: [], equipped: { hat: null, face: null, outfit: null, hand: null }, ownedFurniture: [], placedFurniture: [], furniturePositions: {} },
-        brother: { enabled: true, name: "元氣虎寶", petName: "元氣虎", petType: "tiger", coins: 80, level: 1, exp: 0, hunger: 80, lastHungerUpdate: Date.now(), houseLevel: 1, hasPoop: true, lastPoopDate: getTodayStr(), poopPos: { x: 72, y: 82 }, ownedClothes: [], equipped: { hat: null, face: null, outfit: null, hand: null }, ownedFurniture: [], placedFurniture: [], furniturePositions: {} }
+        sister: createKidProfile("甜心兔寶", "bunny", { x: 28, y: 82 }),
+        brother: createKidProfile("元氣虎寶", "tiger", { x: 72, y: 82 })
       },
       tasks: [
         { id: "t1", icon: "🧸", title: "把玩具收好", coins: 15, target: "both", status: { sister: "todo", brother: "todo" } },
@@ -898,7 +864,7 @@
     let wardrobeMode = "buy";
     let wardrobeSlot = "hat";
     let previewClothes = {};
-    let lastCoins = { sister: 80, brother: 80 };
+    let lastCoins = {};
     let petX = 50, petY = 78, walkTimer = null;
     let lastRoomBgKey = "";
 
@@ -909,28 +875,52 @@
 
     function getCurrentRoomScale() {
       const kid = state.kids[currentKid];
-      return getHouseConfig(currentKid, kid.houseLevel).scale;
+      return getHouseConfig(currentKid, kid?.houseLevel || 1).scale;
     }
 
     function normalizeStateAndCheckDailyPoop() {
       let needSync = false;
       const today = getTodayStr();
       const now = Date.now();
-      if (!state.kids.sister.name) state.kids.sister.name = "甜心兔寶";
-      if (!state.kids.sister.petType) state.kids.sister.petType = "bunny";
-      if (!state.kids.brother.name) state.kids.brother.name = "元氣虎寶";
-      if (!state.kids.brother.petType) state.kids.brother.petType = "tiger";
-      ["sister", "brother"].forEach(k => {
+
+      if (!state.kids || Object.keys(state.kids).length === 0) {
+        state.kids = {
+          sister: createKidProfile("甜心兔寶", "bunny", { x: 28, y: 82 }),
+          brother: createKidProfile("元氣虎寶", "tiger", { x: 72, y: 82 })
+        };
+        state.kidOrder = ["sister", "brother"];
+        needSync = true;
+      }
+
+      const kidIds = getOrderedKidIds();
+      if (!Array.isArray(state.kidOrder) || state.kidOrder.join(",") !== kidIds.join(",")) {
+        state.kidOrder = kidIds;
+        needSync = true;
+      }
+
+      kidIds.forEach(k => {
         const kid = state.kids[k];
+        if (!kid.petType || (kid.petType !== "bunny" && kid.petType !== "tiger")) {
+          kid.petType = k === "brother" ? "tiger" : "bunny";
+          needSync = true;
+        }
+        if (!kid.name) {
+          kid.name = kid.petType === "bunny" ? "甜心兔寶" : "元氣虎寶";
+          needSync = true;
+        }
+        if (!kid.petName) kid.petName = kid.petType === "bunny" ? "甜心兔" : "元氣虎";
         if (typeof kid.enabled !== "boolean") kid.enabled = true;
+        if (typeof kid.coins !== "number" || isNaN(kid.coins)) kid.coins = 0;
         if (!kid.level || kid.level < 1) kid.level = 1;
         if (typeof kid.exp !== "number" || kid.exp < 0) kid.exp = 0;
+        if (typeof kid.hunger !== "number" || isNaN(kid.hunger)) kid.hunger = 80;
         if (!kid.houseLevel) kid.houseLevel = 1;
         if (!kid.ownedClothes) kid.ownedClothes = [];
         if (!kid.equipped) kid.equipped = { hat: null, face: null, outfit: null, hand: null };
         if (!kid.ownedFurniture) kid.ownedFurniture = [];
         if (!kid.placedFurniture) kid.placedFurniture = [];
         if (!kid.furniturePositions) kid.furniturePositions = {};
+        if (!kid.furnitureScale) kid.furnitureScale = {};
         if (!kid.poopPos) kid.poopPos = randomPoopPos();
 
         const validIds = new Set(getClothesCatalog(k).map(c => c.id));
@@ -961,15 +951,36 @@
           needSync = true;
         }
       });
-      // 👇 就是加在這裡（只重置已核准的 done，保留還沒審核的 pending）
-      if (state.lastTaskResetDate !== today) {
-        state.lastTaskResetDate = today;
-        (state.tasks || []).forEach(t => {
-          if (t.status.sister === "done") t.status.sister = "todo";
-          if (t.status.brother === "done") t.status.brother = "todo";
-        });
+
+      const enabledIds = getEnabledKidIds();
+      if (enabledIds.length === 0 && kidIds.length > 0) {
+        state.kids[kidIds[0]].enabled = true;
         needSync = true;
       }
+      const validEnabled = getEnabledKidIds();
+      if (!state.kids[currentKid] || state.kids[currentKid].enabled === false) {
+        currentKid = validEnabled[0] || kidIds[0];
+      }
+
+      // 每日自動重置任務（只重置已核准的 done，保留還沒審核的 pending，並補齊新寶貝的狀態）
+      const isNewDay = state.lastTaskResetDate !== today;
+      if (isNewDay) {
+        state.lastTaskResetDate = today;
+        needSync = true;
+      }
+      (state.tasks || []).forEach(t => {
+        if (!t.status) t.status = {};
+        kidIds.forEach(kidId => {
+          if (!t.status[kidId]) {
+            t.status[kidId] = "todo";
+            needSync = true;
+          } else if (isNewDay && t.status[kidId] === "done") {
+            t.status[kidId] = "todo";
+            needSync = true;
+          }
+        });
+      });
+
       return needSync;
     }
 
@@ -1177,10 +1188,9 @@
       return `<div class="relative w-full h-full">${floatIcons}</div>`;
     }
 
-    // ================= 10 秒全家具互動引擎（底部漸層羽化、不硬切） =================
+    // ================= 10 秒全家具互動引擎 =================
     function getInteractionPetLayout(f, pos, roomScale) {
       const s = roomScale || 0.8;
-      // 根據家具在房間左半或右半，自動決定寵物站到哪一側才不會超出畫面
       const side = (pos && pos.x > 50) ? -1 : 1;
 
       if (f.svg === "pink_bed" || f.svg === "race_bed") {
@@ -1260,7 +1270,6 @@
       if (f.act === "float" || f.act === "ufo") {
         return { pose: "pet-floating", flipX: 1, transform: f.act === "ufo" ? `translate(0px, ${(60 * s).toFixed(1)}px) scale(0.84)` : `translate(0px, ${(-12 * s).toFixed(1)}px) scale(0.84)`, maskImage: "", sleeping: false, inFurniture: false, hideClothes: false };
       }
-      // 恐龍、熊熊、機器人、鋼琴、電視等擺飾：寵物自動站到側邊並面向家具，不擋住本體
       return {
         pose: "pet-playing",
         flipX: -side,
@@ -1271,7 +1280,6 @@
         hideClothes: false
       };
     }
-      
 
     function renderActiveInteractionOverlay() {
       const fgLayer = document.getElementById("room-fg-layer");
@@ -1409,7 +1417,7 @@
       }
     }
 
-    // ================= 佈置房間模式與家具拖曳系統 =================
+    // ================= 佈置房間模式與家具拖曳／縮放系統 =================
     function autoPanViewport(clientX) {
       const vp = document.getElementById("pet-room-viewport");
       if (!vp || vp.scrollWidth <= vp.clientWidth) return;
@@ -1438,7 +1446,7 @@
         mover.style.opacity = "0.35";
         mover.style.pointerEvents = "none";
         playTone(659, 0.12);
-        speak("現在可以自由拖動家具佈置房間喔！");
+        speak("現在可以自由拖動家具，也可以調整大小喔！");
       } else {
         btn.textContent = "📐 佈置房間";
         btn.className = "bg-white/95 hover:bg-amber-100 text-amber-900 border-2 border-amber-300 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow active:scale-95 transition";
@@ -1447,16 +1455,20 @@
         playTone(784, 0.12);
         speak("房間佈置完成囉！好漂亮！");
       }
+      // 立刻重新渲染家具以顯示／隱藏 － / 100% / ＋ 縮放鈕
+      renderKidRoomFurniture();
     };
-    
+
     window.resetFurniturePositions = async () => {
-      if (!confirm("要把目前房間的家具都恢復到原本的預設位置嗎？")) return;
+      if (!confirm("要把目前房間的家具位置與大小都恢復到原本的預設值嗎？")) return;
       state.kids[currentKid].furniturePositions = {};
+      state.kids[currentKid].furnitureScale = {};
       playTone(523, 0.12);
       await saveState();
       renderKidRoomFurniture();
-      speak("家具都回到預設位置囉！");
+      speak("家具都回到預設位置和大小囉！");
     };
+
     function isBedFurniture(f) {
       return f.svg === "pink_bed" || f.svg === "race_bed" || f.act === "sleep";
     }
@@ -1473,15 +1485,16 @@
 
       if (!kid.furnitureScale) kid.furnitureScale = {};
       const curr = kid.furnitureScale[fid] || 1;
-      // delta 為 0 代表一鍵還原 100%；縮放範圍限制在 0.6 倍 ~ 1.8 倍
       const next = delta === 0
         ? 1
         : Math.min(1.8, Math.max(0.6, Math.round((curr + delta) * 10) / 10));
 
       kid.furnitureScale[fid] = next;
+      playTone(delta >= 0 ? 600 : 480, 0.07);
       renderKidRoomFurniture();
       await saveState();
     };
+
     function setupFurnitureDrag() {
       const layer = document.getElementById("room-furniture-layer");
       const room = document.getElementById("pet-room");
@@ -1813,13 +1826,14 @@
 
     function getPetFallbackSVG(kidId, opts = {}) {
       const kid = state.kids[kidId];
-      const evo = getEvolutionInfo(kid.petType, kid.level);
+      const petType = getKidPetType(kidId);
+      const evo = getEvolutionInfo(petType, kid.level);
       const catalog = getClothesCatalog(kidId);
       const eq = opts.overrideEquipped || kid.equipped || {};
       const getItem = (slot) => catalog.find(c => c.id === eq[slot]);
       const hatItem = getItem("hat"), faceItem = getItem("face"), outfitItem = getItem("outfit"), handItem = getItem("hand");
       const isHungry = kid.hunger < 40;
-      const isBunny = kid.petType === "bunny";
+      const isBunny = petType === "bunny";
       const isSleeping = Boolean(opts.sleeping);
       const inFurniture = Boolean(opts.inFurniture);
 
@@ -1890,7 +1904,8 @@
 
     function getPetSVG(kidId, opts = {}) {
       const kid = state.kids[kidId];
-      const evo = getEvolutionInfo(kid.petType, kid.level);
+      const petType = getKidPetType(kidId);
+      const evo = getEvolutionInfo(petType, kid.level);
       const catalog = getClothesCatalog(kidId);
       const eq = opts.overrideEquipped || kid.equipped || {};
       const getItem = (slot) => catalog.find(c => c.id === eq[slot]);
@@ -1899,7 +1914,7 @@
       const inFurniture = Boolean(opts.inFurniture);
 
       const stage = getPetStageNum(kid.level);
-      const prefix = kidId === "sister" ? "bunny" : "tiger";
+      const prefix = isBunnyKid(kidId) ? "bunny" : "tiger";
       const imgSrc = getPet3DImgSrc(kidId, kid.level, isSleeping);
       const fallbackHtml = getPetFallbackSVG(kidId, opts);
       const safeFallback = encodeURIComponent(fallbackHtml).replace(/'/g, "%27");
@@ -1907,7 +1922,7 @@
       const imgOrigin = inFurniture ? "center center" : "center bottom";
       const hideClothes = opts.hideClothes !== undefined ? Boolean(opts.hideClothes) : isSleeping;
 
-      const headClip = CLOTHES_TUNE[kid.petType]?.[stage]?.headClip ?? 50;
+      const headClip = CLOTHES_TUNE[petType]?.[stage]?.headClip ?? 50;
 
       const canUseDressed = Boolean(!hideClothes && outfitItem && outfitItem.ready3d);
       const dressedKey = canUseDressed ? `${prefix}_${stage}_${outfitItem.id}` : "";
@@ -1933,7 +1948,7 @@
 
       const outfitFallbackHTML = (hideClothes || !outfitItem) ? "" : `
         <div data-outfit-fallback class="${showOutfitFallback ? "" : "hidden"}">
-          ${render3DClothesOverlayHTML(kid.petType, stage, outfitItem, null, null, null)}
+          ${render3DClothesOverlayHTML(petType, stage, outfitItem, null, null, null)}
           <img src="${imgSrc}" draggable="false"
                class="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
                style="clip-path: inset(0 0 ${100 - headClip}% 0);" />
@@ -1943,10 +1958,10 @@
       const frontHandItem = isBackItem(handItem) ? null : handItem;
 
       const backAccessoriesHTML = hideClothes ? "" :
-        render3DClothesOverlayHTML(kid.petType, stage, null, null, null, backItem);
+        render3DClothesOverlayHTML(petType, stage, null, null, null, backItem);
 
       const accessoriesHTML = hideClothes ? "" :
-        render3DClothesOverlayHTML(kid.petType, stage, null, faceItem, hatItem, frontHandItem);
+        render3DClothesOverlayHTML(petType, stage, null, faceItem, hatItem, frontHandItem);
 
       const fallbackSvgOverlay = hideClothes ? "" : `
         <svg viewBox="0 0 140 155" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" style="transform: scale(${imgScale}); transform-origin: ${imgOrigin};">
@@ -1996,6 +2011,7 @@
     function renderKidRoomFurniture() {
       if (draggingFurniture) return;
       const kid = state.kids[currentKid];
+      if (!kid) return;
       const scale = getCurrentRoomScale();
       const fCat = getFurnitureCatalog(currentKid);
       document.getElementById("room-furniture-layer").innerHTML = (kid.placedFurniture || []).map(fid => {
@@ -2009,7 +2025,6 @@
         const zoomScale = f.w >= 160 ? 1.25 : 1.5;
         const zCls = isFusedActive ? "z-[25]" : (decorateMode ? "z-20" : "z-10");
 
-        // 佈置模式下，非床鋪家具顯示縮放控制條
         const resizeCtrl = (decorateMode && !isBedFurniture(f)) ? `
           <div onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()"
                class="absolute -top-8 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-slate-900/80 text-white px-1.5 py-0.5 rounded-full text-xs font-bold shadow whitespace-nowrap z-30">
@@ -2042,35 +2057,43 @@
     }
 
     function renderKidView() {
-      if (state.kids[currentKid]?.enabled === false) {
-        currentKid = currentKid === "sister" ? "brother" : "sister";
+      const enabledIds = getEnabledKidIds();
+      if (!state.kids[currentKid] || state.kids[currentKid].enabled === false) {
+        currentKid = enabledIds[0] || getOrderedKidIds()[0];
       }
-
       const kid = state.kids[currentKid];
-      const evo = getEvolutionInfo(kid.petType, kid.level);
+      if (!kid) return;
+
+      const petType = getKidPetType(currentKid);
+      const isBunny = petType === "bunny";
+      const evo = getEvolutionInfo(petType, kid.level);
       const maxExp = getMaxExp(kid.level);
       const expPct = Math.min(100, Math.round((kid.exp / maxExp) * 100));
 
-      if (kid.coins > lastCoins[currentKid]) {
+      if (typeof lastCoins[currentKid] === "number" && kid.coins > lastCoins[currentKid]) {
         confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
         playTone(659, 0.2);
       }
       lastCoins[currentKid] = kid.coins;
 
-      ["sister", "brother"].forEach(k => {
-        const btn = document.getElementById(`btn-kid-${k}`);
-        const kData = state.kids[k];
-        if (kData.enabled === false) {
-          btn.classList.add("hidden");
-          return;
-        }
-        btn.classList.remove("hidden");
-        const icon = k === "sister" ? "🐰" : "🐯";
-        btn.innerHTML = `<span class="text-2xl">${icon}</span> ${kData.name}`;
-        btn.className = k === currentKid
-          ? "flex items-center gap-1.5 px-4 py-2 rounded-2xl font-black text-base sm:text-lg shadow border-2 bg-amber-400 border-amber-500 text-amber-950 scale-105 transition-all"
-          : "flex items-center gap-1.5 px-4 py-2 rounded-2xl font-black text-base sm:text-lg shadow-sm border-2 bg-white border-slate-200 text-slate-400 transition-all";
-      });
+      // 動態產生 1~4 位寶貝切換列
+      const switcherEl = document.getElementById("kid-switcher");
+      if (switcherEl) {
+        const compact = enabledIds.length >= 3;
+        switcherEl.innerHTML = enabledIds.map(k => {
+          const kData = state.kids[k];
+          const icon = isBunnyKid(k) ? "🐰" : "🐯";
+          const active = k === currentKid;
+          const padCls = compact ? "px-3 py-1.5 text-sm sm:text-base" : "px-4 py-2 text-base sm:text-lg";
+          const stateCls = active
+            ? "shadow border-2 bg-amber-400 border-amber-500 text-amber-950 scale-105"
+            : "shadow-sm border-2 bg-white border-slate-200 text-slate-400";
+          return `
+            <button onclick="switchKid('${k}')" class="flex items-center gap-1.5 ${padCls} rounded-2xl font-black ${stateCls} transition-all">
+              <span class="${compact ? "text-xl" : "text-2xl"}">${icon}</span> ${escapeHtml(kData.name)}
+            </button>`;
+        }).join("");
+      }
 
       ["tasks", "wardrobe", "furniture", "shop"].forEach(t => {
         document.getElementById(`kid-${t}-section`).classList.toggle("hidden", currentTab !== t);
@@ -2092,7 +2115,7 @@
       document.getElementById("btn-scroll-left").classList.toggle("hidden", !canScroll);
       document.getElementById("btn-scroll-right").classList.toggle("hidden", !canScroll);
 
-      const bgKey = `${currentKid}_${house.level}`;
+      const bgKey = `${currentKid}_${petType}_${house.level}`;
       if (lastRoomBgKey !== bgKey) {
         lastRoomBgKey = bgKey;
         const bgImg = document.getElementById("room-bg-img");
@@ -2168,8 +2191,8 @@
 
       const grid = document.getElementById("kid-task-grid");
       grid.innerHTML = "";
-      state.tasks.filter(t => t.target === "both" || t.target === currentKid).forEach(t => {
-        const st = t.status[currentKid] || "todo";
+      state.tasks.filter(t => t.target === "both" || t.target === "all" || t.target === currentKid).forEach(t => {
+        const st = (t.status && t.status[currentKid]) || "todo";
         let btnHtml = st === "todo"
           ? `<button onclick="event.stopPropagation(); submitTask('${t.id}')" class="w-full bg-emerald-500 active:scale-95 text-white font-black py-3 rounded-2xl text-base shadow-sm mt-3">✅ 我做完了！</button>`
           : st === "pending"
@@ -2177,20 +2200,20 @@
             : `<button disabled class="w-full bg-slate-100 text-slate-400 font-black py-3 rounded-2xl text-sm mt-3">🎉 完成囉！</button>`;
 
         grid.innerHTML += `
-          <div onclick="speak('${t.title}，完成可以得到 ${t.coins} 個金幣喔！')" class="bg-white rounded-3xl p-4 shadow-sm border-2 ${st === "done" ? "border-slate-100 opacity-70" : "border-amber-100"} flex flex-col items-center text-center cursor-pointer">
+          <div onclick="speak('${escapeHtml(t.title)}，完成可以得到 ${t.coins} 個金幣喔！')" class="bg-white rounded-3xl p-4 shadow-sm border-2 ${st === "done" ? "border-slate-100 opacity-70" : "border-amber-100"} flex flex-col items-center text-center cursor-pointer">
             <div class="w-full flex justify-between items-center mb-1">
               <span class="bg-amber-100 text-amber-800 font-black text-xs px-2.5 py-1 rounded-full">+${t.coins} 🪙</span>
               <span class="text-lg">🔊</span>
             </div>
             <div class="text-5xl my-2">${t.icon}</div>
-            <div class="font-black text-base text-slate-800">${t.title}</div>
+            <div class="font-black text-base text-slate-800">${escapeHtml(t.title)}</div>
             ${btnHtml}
           </div>`;
       });
 
-      const allClothesForKid = currentKid === "sister" ? BUNNY_CLOTHES : TIGER_CLOTHES;
+      const allClothesForKid = isBunny ? BUNNY_CLOTHES : TIGER_CLOTHES;
       const readyClothesCount = allClothesForKid.filter(c => c.ready3d !== false).length;
-      const kidIcon = currentKid === "sister" ? "🐰" : "🐯";
+      const kidIcon = isBunny ? "🐰" : "🐯";
       document.getElementById("wardrobe-title").textContent = `${kidIcon} ${kid.name}的專屬衣櫃 (${readyClothesCount}款)`;
       document.getElementById("wmode-closet").className = wardrobeMode === "closet" ? "py-2 rounded-xl font-black text-sm border-2 bg-emerald-500 border-emerald-600 text-white" : "py-2 rounded-xl font-black text-sm border-2 bg-white border-slate-200 text-slate-500";
       document.getElementById("wmode-buy").className = wardrobeMode === "buy" ? "py-2 rounded-xl font-black text-sm border-2 bg-amber-400 border-amber-500 text-amber-950" : "py-2 rounded-xl font-black text-sm border-2 bg-white border-slate-200 text-slate-500";
@@ -2272,19 +2295,23 @@
     }
 
     function renderParentView() {
+      const allIds = getOrderedKidIds();
+      const enabledIds = getEnabledKidIds();
+
+      // 1. 待審核任務與兌換（動態 1~4 人）
       const pendingList = document.getElementById("parent-pending-list");
       pendingList.innerHTML = "";
       let count = 0;
       state.tasks.forEach(t => {
-        ["sister", "brother"].forEach(kidId => {
-          if (t.status[kidId] === "pending") {
+        allIds.forEach(kidId => {
+          if (state.kids[kidId] && t.status && t.status[kidId] === "pending") {
             count++;
             pendingList.innerHTML += `
               <div class="flex items-center justify-between bg-amber-50 p-3 rounded-2xl border border-amber-200">
                 <div class="flex items-center gap-3">
                   <span class="text-3xl">${t.icon}</span>
                   <div>
-                    <div class="font-black text-sm"><span class="text-amber-700">${state.kids[kidId].name}</span> 完成了【${t.title}】</div>
+                    <div class="font-black text-sm"><span class="text-amber-700">${escapeHtml(state.kids[kidId].name)}</span> 完成了【${escapeHtml(t.title)}】</div>
                     <div class="text-xs text-slate-500">獎勵 +${t.coins} 金幣 / +20 經驗</div>
                   </div>
                 </div>
@@ -2298,12 +2325,13 @@
       });
       (state.redemptions || []).forEach(r => {
         count++;
+        const kName = state.kids[r.kidId]?.name || "寶貝";
         pendingList.innerHTML += `
           <div class="flex items-center justify-between bg-sky-50 p-3 rounded-2xl border border-sky-200">
             <div class="flex items-center gap-3">
               <span class="text-3xl">${r.icon}</span>
               <div>
-                <div class="font-black text-sm"><span class="text-sky-700">${state.kids[r.kidId].name}</span> 兌換了【${r.title}】</div>
+                <div class="font-black text-sm"><span class="text-sky-700">${escapeHtml(kName)}</span> 兌換了【${escapeHtml(r.title)}】</div>
                 <div class="text-xs text-slate-500">實體獎勵待兌現</div>
               </div>
             </div>
@@ -2313,60 +2341,161 @@
       document.getElementById("pending-count").textContent = count;
       if (count === 0) pendingList.innerHTML = `<p class="text-center text-slate-400 text-sm py-3">目前沒有待審核項目 ☕</p>`;
 
-      ["sister", "brother"].forEach(k => {
-        const isEnabled = state.kids[k].enabled !== false;
-        const card = document.getElementById(`parent-card-${k}`);
-        if (card) card.classList.toggle("hidden", !isEnabled);
+      // 2. 金幣、等級與房子大小卡片（動態 1~4 位，結構未變時不重繪以避免打字失焦）
+      const cardsBox = document.getElementById("parent-kid-cards");
+      const cardsSig = enabledIds.map(k => `${k}:${getKidPetType(k)}`).join("|");
+      if (cardsBox && cardsBox.dataset.sig !== cardsSig) {
+        cardsBox.dataset.sig = cardsSig;
+        cardsBox.innerHTML = enabledIds.map(k => {
+          const isBunny = isBunnyKid(k);
+          const bgCls = isBunny ? "bg-pink-50/70 border-pink-100" : "bg-orange-50/70 border-orange-100";
+          const divCls = isBunny ? "border-pink-100" : "border-orange-100";
+          const icon = isBunny ? "🐰" : "🐯";
+          const houseOpts = HOUSE_LEVELS.map(h => {
+            const hName = isBunny ? h.sisterName : h.brotherName;
+            return `<option value="${h.level}">Lv.${h.level} ${hName} (${h.sizeLabel})</option>`;
+          }).join("");
+          return `
+            <div id="parent-card-${k}" class="${bgCls} p-3 rounded-2xl border space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-black text-sm text-slate-700 flex items-center gap-1.5 min-w-0">
+                  <span class="text-xl">${icon}</span>
+                  <span id="parent-label-${k}" class="truncate"></span>
+                </div>
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                  <button onclick="adjustCoins('${k}', -10)" class="bg-white border border-slate-200 text-slate-600 font-black px-2 py-1 rounded-xl text-xs active:scale-95">-10</button>
+                  <input id="edit-coins-${k}" type="number" inputmode="numeric" class="w-16 text-center font-black text-sm border-2 border-amber-300 rounded-xl py-1 bg-white" />
+                  <button onclick="adjustCoins('${k}', 10)" class="bg-white border border-slate-200 text-slate-600 font-black px-2 py-1 rounded-xl text-xs active:scale-95">+10</button>
+                  <button onclick="setExactCoins('${k}')" class="bg-amber-500 text-white font-black px-2.5 py-1 rounded-xl text-xs active:scale-95">存金幣</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-1.5 border-t ${divCls} text-xs">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-slate-500">Lv.</span>
+                  <input id="edit-lv-${k}" type="number" min="1" inputmode="numeric" class="w-12 text-center font-black border border-indigo-200 rounded-lg py-1 bg-white" />
+                  <span class="font-bold text-slate-500 ml-1">EXP</span>
+                  <input id="edit-exp-${k}" type="number" min="0" inputmode="numeric" class="w-16 text-center font-black border border-indigo-200 rounded-lg py-1 bg-white" />
+                  <span id="max-exp-${k}" class="text-slate-400 font-bold">/100</span>
+                </div>
+                <button onclick="saveKidLevelExp('${k}')" class="bg-indigo-500 text-white font-black px-2.5 py-1 rounded-xl text-xs active:scale-95">存等級</button>
+              </div>
+              <div class="flex items-center justify-between pt-1.5 border-t ${divCls} text-xs">
+                <span class="font-bold text-slate-600">🏠 房子大小：</span>
+                <select id="edit-house-${k}" onchange="setHouseLevel('${k}', this.value)" class="border border-violet-300 rounded-lg px-2 py-1 font-bold bg-white text-slate-700">
+                  ${houseOpts}
+                </select>
+              </div>
+            </div>`;
+        }).join("");
+      }
 
+      enabledIds.forEach(k => {
+        const kid = state.kids[k];
         const lbl = document.getElementById(`parent-label-${k}`);
-        if (lbl) lbl.textContent = state.kids[k].name;
+        if (lbl) lbl.textContent = kid.name;
         const cEl = document.getElementById(`edit-coins-${k}`);
-        if (cEl && document.activeElement !== cEl) cEl.value = state.kids[k].coins;
+        if (cEl && document.activeElement !== cEl) cEl.value = kid.coins;
         const lvEl = document.getElementById(`edit-lv-${k}`);
-        if (lvEl && document.activeElement !== lvEl) lvEl.value = state.kids[k].level;
+        if (lvEl && document.activeElement !== lvEl) lvEl.value = kid.level;
         const expEl = document.getElementById(`edit-exp-${k}`);
-        if (expEl && document.activeElement !== expEl) expEl.value = state.kids[k].exp;
+        if (expEl && document.activeElement !== expEl) expEl.value = kid.exp;
         const maxEl = document.getElementById(`max-exp-${k}`);
-        if (maxEl) maxEl.textContent = `/${getMaxExp(state.kids[k].level)}`;
+        if (maxEl) maxEl.textContent = `/${getMaxExp(kid.level)}`;
         const hEl = document.getElementById(`edit-house-${k}`);
-        if (hEl) hEl.value = String(state.kids[k].houseLevel || 1);
-        const tEl = document.getElementById(`toggle-kid-${k}`);
-        if (tEl) tEl.checked = isEnabled;
-        const nEl = document.getElementById(`name-kid-${k}`);
-        if (nEl && document.activeElement !== nEl) nEl.value = state.kids[k].name || "";
+        if (hEl) hEl.value = String(kid.houseLevel || 1);
       });
 
+      // 3. 發佈新任務的對象下拉選單（動態 1~4 位）
       const targetSelect = document.getElementById("new-task-target");
       if (targetSelect) {
-        const sOn = state.kids.sister.enabled !== false;
-        const bOn = state.kids.brother.enabled !== false;
         const prevVal = targetSelect.value;
-
-        let opts = [];
-        if (sOn && bOn) opts.push(`<option value="both">🐰🐯 ${state.kids.sister.name}、${state.kids.brother.name}都要做</option>`);
-        if (sOn) opts.push(`<option value="sister">🐰 只給${state.kids.sister.name}</option>`);
-        if (bOn) opts.push(`<option value="brother">🐯 只給${state.kids.brother.name}</option>`);
-
+        const opts = [];
+        if (enabledIds.length > 1) {
+          opts.push(`<option value="both">👨‍👩‍👧‍👦 全部寶貝都要做 (${enabledIds.length}位)</option>`);
+        }
+        enabledIds.forEach(k => {
+          const icon = isBunnyKid(k) ? "🐰" : "🐯";
+          opts.push(`<option value="${k}">${icon} 只給${escapeHtml(state.kids[k].name)}</option>`);
+        });
         targetSelect.innerHTML = opts.join("");
         if ([...targetSelect.options].some(o => o.value === prevVal)) {
           targetSelect.value = prevVal;
         }
       }
 
+      // 4. 家庭成員管理（現有家庭可新增到 4 位、開關、改名、刪除）
+      const mgrBox = document.getElementById("parent-kids-manager");
+      const mgrSig = allIds.map(k => `${k}:${getKidPetType(k)}:${allIds.length > 1 ? 1 : 0}`).join("|");
+      if (mgrBox && mgrBox.dataset.sig !== mgrSig) {
+        mgrBox.dataset.sig = mgrSig;
+        mgrBox.innerHTML = allIds.map(k => {
+          const isBunny = isBunnyKid(k);
+          const rowCls = isBunny ? "bg-pink-50/70 border-pink-100" : "bg-orange-50/70 border-orange-100";
+          const checkCls = isBunny ? "accent-pink-500" : "accent-orange-500";
+          const inputCls = isBunny ? "border-pink-200" : "border-orange-200";
+          const btnCls = isBunny ? "bg-pink-500" : "bg-orange-500";
+          const label = isBunny ? "🐰 兔子" : "🐯 老虎";
+          const delBtn = allIds.length > 1
+            ? `<button type="button" onclick="deleteKid('${k}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-black px-2 py-1 rounded-xl text-xs">刪</button>`
+            : "";
+          return `
+            <div class="flex items-center justify-between gap-1.5 ${rowCls} p-2.5 rounded-2xl border">
+              <label class="flex items-center gap-1.5 font-black text-slate-700 cursor-pointer flex-shrink-0 text-xs sm:text-sm">
+                <input id="toggle-kid-${k}" type="checkbox" onchange="toggleKidEnabled('${k}', this.checked)" class="w-4 h-4 ${checkCls}" />
+                ${label}
+              </label>
+              <input id="name-kid-${k}" type="text" placeholder="小孩名字" class="flex-1 min-w-0 max-w-[130px] border ${inputCls} rounded-xl px-2.5 py-1 text-xs font-bold bg-white" />
+              <div class="flex items-center gap-1 flex-shrink-0">
+                <button type="button" onclick="saveKidName('${k}')" class="${btnCls} text-white font-black px-2.5 py-1 rounded-xl text-xs">改名</button>
+                ${delBtn}
+              </div>
+            </div>`;
+        }).join("");
+      }
+
+      allIds.forEach(k => {
+        const kid = state.kids[k];
+        const tEl = document.getElementById(`toggle-kid-${k}`);
+        if (tEl) tEl.checked = kid.enabled !== false;
+        const nEl = document.getElementById(`name-kid-${k}`);
+        if (nEl && document.activeElement !== nEl) nEl.value = kid.name || "";
+      });
+
+      const addBox = document.getElementById("parent-add-kid-box");
+      const addSig = `${allIds.length < MAX_KIDS ? "open" : "full"}:${allIds.length}`;
+      if (addBox && addBox.dataset.sig !== addSig) {
+        addBox.dataset.sig = addSig;
+        addBox.innerHTML = allIds.length < MAX_KIDS ? `
+          <div class="p-3 bg-indigo-50/70 border border-indigo-200 rounded-2xl space-y-2">
+            <div class="text-xs font-black text-indigo-800">＋ 新增一位寶貝（目前 ${allIds.length}/${MAX_KIDS} 隻）</div>
+            <div class="flex gap-1.5">
+              <input id="add-kid-name" type="text" placeholder="輸入寶貝名字" class="flex-1 min-w-0 bg-white border border-indigo-200 rounded-xl px-2.5 py-1.5 text-xs font-bold" />
+              <select id="add-kid-pet" class="bg-white border border-indigo-200 rounded-xl px-2 py-1.5 text-xs font-bold">
+                <option value="bunny">🐰 甜心兔</option>
+                <option value="tiger">🐯 元氣虎</option>
+              </select>
+              <button type="button" onclick="addNewKid()" class="bg-indigo-600 text-white font-black px-3 py-1.5 rounded-xl text-xs flex-shrink-0 active:scale-95">新增</button>
+            </div>
+          </div>` : `
+          <div class="text-center text-xs font-bold text-slate-400 pt-1">已達上限（最多 ${MAX_KIDS} 隻寵物）</div>`;
+      }
+
       document.getElementById("parent-all-tasks").innerHTML = state.tasks.map(t => `
         <button onclick="deleteTask('${t.id}')" class="bg-slate-100 hover:bg-rose-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-full">
-          ${t.icon} ${t.title} (${t.coins}🪙) ✕
+          ${t.icon} ${escapeHtml(t.title)} (${t.coins}🪙) ✕
         </button>`).join("");
-      document.getElementById("webhook-input").value = state.discordWebhook || "";
+      const whEl = document.getElementById("webhook-input");
+      if (whEl && document.activeElement !== whEl) whEl.value = state.discordWebhook || "";
     }
 
     // ================= 小孩互動邏輯 =================
     window.switchKid = (k) => {
+      if (!state.kids[k]) return;
       stopInteraction(false);
       if (decorateMode) toggleDecorateMode();
       previewClothes = {};
       currentKid = k;
-      speak(`現在是${state.kids[k].name}的${getEvolutionInfo(state.kids[k].petType, state.kids[k].level).title}`);
+      speak(`現在是${state.kids[k].name}的${getEvolutionInfo(getKidPetType(k), state.kids[k].level).title}`);
       renderKidView();
     };
     window.setKidTab = (t) => {
@@ -2394,11 +2523,12 @@
 
     window.feedPetWith = async (foodId) => {
       const kid = state.kids[currentKid];
+      const petType = getKidPetType(currentKid);
       const food = FOOD_CATALOG.find(f => f.id === foodId);
       if (!food) return;
       if (kid.coins < food.cost) return speak("金幣不夠喔，快去做任務賺金幣吧！");
 
-      const oldStage = getEvolutionInfo(kid.petType, kid.level).stage;
+      const oldStage = getEvolutionInfo(petType, kid.level).stage;
       kid.coins -= food.cost;
       kid.hunger = Math.min(100, kid.hunger + food.hunger);
       kid.lastHungerUpdate = Date.now();
@@ -2423,7 +2553,7 @@
       setTimeout(() => fx.classList.add("hidden"), 1150);
 
       if (leveledUp) {
-        const newEvo = getEvolutionInfo(kid.petType, kid.level);
+        const newEvo = getEvolutionInfo(petType, kid.level);
         if (newEvo.stage > oldStage) {
           confetti({ particleCount: 150, spread: 90 });
           document.getElementById("pet-speech").textContent = `吃了${food.name}長大變身啦！✨`;
@@ -2461,7 +2591,8 @@
     window.cleanPoop = async () => {
       const kid = state.kids[currentKid];
       if (!kid.hasPoop) return;
-      const oldStage = getEvolutionInfo(kid.petType, kid.level).stage;
+      const petType = getKidPetType(currentKid);
+      const oldStage = getEvolutionInfo(petType, kid.level).stage;
       kid.hasPoop = false;
       kid.exp += 5;
       let leveledUp = false;
@@ -2473,7 +2604,7 @@
       playTone(740, 0.16);
       confetti({ particleCount: 55, spread: 60, origin: { y: 0.55 } });
       if (leveledUp) {
-        const newEvo = getEvolutionInfo(kid.petType, kid.level);
+        const newEvo = getEvolutionInfo(petType, kid.level);
         speak(newEvo.stage > oldStage ? `房間變香香了！而且進化成${newEvo.title}囉！` : `房間變香香了！升級到第 ${kid.level} 級囉！`);
       } else {
         document.getElementById("pet-speech").textContent = "房間變香香了！謝謝你幫我清大便！✨";
@@ -2563,18 +2694,21 @@
     window.submitTask = async (taskId) => {
       const task = state.tasks.find(t => t.id === taskId);
       if (!task) return;
+      if (!task.status) task.status = {};
       task.status[currentKid] = "pending"; playTone(523, 0.15);
       speak(`好棒喔！已經通知爸爸媽媽來檢查${task.title}囉！`); await saveState();
       sendDiscord(`🔔 **${state.kids[currentKid].name}** 完成了任務【${task.icon} ${task.title}】，快打開手機審核！`);
     };
+
     window.cancelTask = async (taskId) => {
       const task = state.tasks.find(t => t.id === taskId);
-      if (!task || task.status[currentKid] !== "pending") return;
+      if (!task || !task.status || task.status[currentKid] !== "pending") return;
       task.status[currentKid] = "todo";
       playTone(440, 0.12);
       speak(`已經收回${task.title}囉！`);
       await saveState();
     };
+
     window.buyReward = async (shopId) => {
       const item = state.shop.find(s => s.id === shopId);
       const kid = state.kids[currentKid];
@@ -2605,23 +2739,79 @@
     };
 
     window.toggleKidEnabled = async (kidId, checked) => {
-      const otherId = kidId === "sister" ? "brother" : "sister";
-      if (!checked && state.kids[otherId].enabled === false) {
-        alert("至少要保留一隻寵物喔！");
-        document.getElementById(`toggle-kid-${kidId}`).checked = true;
+      const enabledOthers = getEnabledKidIds().filter(id => id !== kidId);
+      if (!checked && enabledOthers.length === 0) {
+        alert("至少要保留一隻啟用中的寵物喔！");
+        const chk = document.getElementById(`toggle-kid-${kidId}`);
+        if (chk) chk.checked = true;
         return;
       }
       state.kids[kidId].enabled = checked;
+      if (!checked && currentKid === kidId) {
+        currentKid = enabledOthers[0];
+      }
       renderParentView();
       await saveState();
     };
 
     window.saveKidName = async (kidId) => {
-      const val = document.getElementById(`name-kid-${kidId}`).value.trim();
+      const val = document.getElementById(`name-kid-${kidId}`)?.value.trim();
       if (!val) return alert("請輸入名字！");
       state.kids[kidId].name = val;
       await saveState();
       alert(`已將名字修改為「${val}」！`);
+    };
+
+    window.addNewKid = async () => {
+      const allIds = getOrderedKidIds();
+      if (allIds.length >= MAX_KIDS) return alert(`最多只能設定 ${MAX_KIDS} 隻寵物喔！`);
+
+      const nameEl = document.getElementById("add-kid-name");
+      const petEl = document.getElementById("add-kid-pet");
+      const name = (nameEl?.value || "").trim();
+      const petType = petEl?.value === "tiger" ? "tiger" : "bunny";
+      if (!name) return alert("請先輸入寶貝名字！");
+
+      const newId = ["sister", "brother", "kid3", "kid4"].find(id => !state.kids[id]) || ("kid_" + Date.now());
+      state.kids[newId] = createKidProfile(name, petType);
+      state.kidOrder = [...allIds, newId];
+
+      (state.tasks || []).forEach(t => {
+        if (!t.status) t.status = {};
+        t.status[newId] = "todo";
+      });
+
+      if (nameEl) nameEl.value = "";
+      await saveState();
+      renderAll(false);
+      alert(`已新增「${name}」（${petType === "bunny" ? "🐰 甜心兔" : "🐯 元氣虎"}）！`);
+    };
+
+    window.deleteKid = async (kidId) => {
+      const allIds = getOrderedKidIds();
+      if (allIds.length <= 1) return alert("至少需要保留 1 隻寵物喔！");
+      const kid = state.kids[kidId];
+      if (!kid) return;
+      if (!confirm(`確定要刪除「${kid.name}」嗎？\n該寶貝的金幣、等級、服裝與房間擺設都會一併清除且無法復原！`)) return;
+
+      delete state.kids[kidId];
+      state.kidOrder = allIds.filter(id => id !== kidId);
+      (state.tasks || []).forEach(t => {
+        if (t.status) delete t.status[kidId];
+      });
+      state.tasks = (state.tasks || []).filter(t => t.target !== kidId);
+
+      const remainEnabled = getEnabledKidIds();
+      if (remainEnabled.length === 0 && state.kidOrder.length > 0) {
+        state.kids[state.kidOrder[0]].enabled = true;
+      }
+      if (currentKid === kidId) {
+        currentKid = getEnabledKidIds()[0] || state.kidOrder[0];
+      }
+      delete lastCoins[kidId];
+
+      await saveState();
+      renderAll(false);
     };
 
     window.adjustCoins = async (kidId, delta) => {
@@ -2659,7 +2849,9 @@
       } catch (e) { alert("切換失敗：\n" + e.message); }
     };
     window.approveTask = async (taskId, kidId, ok) => {
-      const task = state.tasks.find(t => t.id === taskId); if (!task) return;
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task || !state.kids[kidId]) return;
+      if (!task.status) task.status = {};
       if (ok) {
         task.status[kidId] = "done";
         state.kids[kidId].coins += Number(task.coins);
@@ -2676,44 +2868,64 @@
       const icon = document.getElementById("new-task-icon").value, title = document.getElementById("new-task-title").value.trim();
       const coins = Number(document.getElementById("new-task-coins").value) || 10, target = document.getElementById("new-task-target").value;
       if (!title) return alert("請輸入任務名稱");
-      state.tasks.push({ id: "t" + Date.now(), icon, title, coins, target, status: { sister: "todo", brother: "todo" } });
+      const status = {};
+      getOrderedKidIds().forEach(k => { status[k] = "todo"; });
+      state.tasks.push({ id: "t" + Date.now(), icon, title, coins, target, status });
       document.getElementById("new-task-title").value = ""; await saveState();
     };
     window.deleteTask = async (id) => { if (confirm("確定刪除此任務？")) { state.tasks = state.tasks.filter(t => t.id !== id); await saveState(); } };
-    window.resetDailyTasks = async () => { if (confirm("重置所有任務為未完成？")) { state.tasks.forEach(t => { t.status = { sister: "todo", brother: "todo" }; }); await saveState(); } };
+    window.resetDailyTasks = async () => {
+      if (!confirm("重置所有任務為未完成？")) return;
+      const allIds = getOrderedKidIds();
+      state.tasks.forEach(t => {
+        t.status = {};
+        allIds.forEach(k => { t.status[k] = "todo"; });
+      });
+      await saveState();
+    };
     window.decreaseHunger = async () => {
       try {
         const now = Date.now();
-        state.kids.sister.hunger = Math.max(0, state.kids.sister.hunger - 30);
-        state.kids.brother.hunger = Math.max(0, state.kids.brother.hunger - 30);
-        state.kids.sister.lastHungerUpdate = now;
-        state.kids.brother.lastHungerUpdate = now;
+        const enabledIds = getEnabledKidIds();
+        const lines = enabledIds.map(k => {
+          state.kids[k].hunger = Math.max(0, state.kids[k].hunger - 30);
+          state.kids[k].lastHungerUpdate = now;
+          return `${state.kids[k].name}：${state.kids[k].hunger}%`;
+        });
         await saveState();
-        alert(`已模擬經過半天！\n${state.kids.sister.name}的甜心兔飽食度：${state.kids.sister.hunger}%\n${state.kids.brother.name}的元氣虎飽食度：${state.kids.brother.hunger}%`);
+        alert(`已模擬經過半天！\n${lines.join("\n")}`);
       } catch (e) { alert("儲存失敗！請檢查 Firebase 規則：\n" + e.message); }
     };
     window.triggerPoopNow = async () => {
       try {
-        ["sister", "brother"].forEach(k => {
+        const enabledIds = getEnabledKidIds();
+        enabledIds.forEach(k => {
           state.kids[k].hasPoop = true;
           state.kids[k].lastPoopDate = getTodayStr();
           state.kids[k].poopPos = randomPoopPos();
         });
         await saveState();
-        alert("💩 甜心兔跟元氣虎都大便了！快叫寶貝去清理吧！");
+        alert(`💩 全部 ${enabledIds.length} 隻寵物都大便了！快叫寶貝去清理吧！`);
       } catch (e) { alert("觸發失敗：\n" + e.message); }
     };
     window.bonusCoins = async () => {
       try {
-        state.kids.sister.coins += 50; state.kids.brother.coins += 50;
-        await saveState(); alert(`已發送 50 金幣給${state.kids.sister.name}和${state.kids.brother.name}！`);
+        const enabledIds = getEnabledKidIds();
+        enabledIds.forEach(k => { state.kids[k].coins += 50; });
+        await saveState();
+        alert(`已發送 50 金幣給 ${enabledIds.map(k => state.kids[k].name).join("、")}！`);
       } catch (e) { alert("發送失敗：\n" + e.message); }
     };
     window.testLevelUp = async () => {
       try {
-        state.kids.sister.level++; state.kids.brother.level++;
+        const enabledIds = getEnabledKidIds();
+        const lines = enabledIds.map(k => {
+          state.kids[k].level++;
+          const evo = getEvolutionInfo(getKidPetType(k), state.kids[k].level);
+          return `${state.kids[k].name}：Lv.${state.kids[k].level} (${evo.title})`;
+        });
         await saveState();
-        alert(`已幫兩隻寵物升 1 級！\n${state.kids.sister.name}：Lv.${state.kids.sister.level} (${getEvolutionInfo("bunny", state.kids.sister.level).title})\n${state.kids.brother.name}：Lv.${state.kids.brother.level} (${getEvolutionInfo("tiger", state.kids.brother.level).title})`);
+        alert(`已幫全部啟用中的寵物升 1 級！\n${lines.join("\n")}`);
       } catch (e) { alert("升級失敗：\n" + e.message); }
     };
     window.saveSettings = async () => { state.discordWebhook = document.getElementById("webhook-input").value.trim(); await saveState(); alert("設定已儲存！"); };
@@ -2751,36 +2963,93 @@
       }
     };
 
-    let setupMode = "both";
+    // ================= 新家庭首次設定精靈（1~4 隻，兔／虎任選） =================
+    let setupCount = 2;
+    let setupDraft = [
+      { name: "", petType: "bunny" },
+      { name: "", petType: "tiger" },
+      { name: "", petType: "bunny" },
+      { name: "", petType: "tiger" }
+    ];
 
-    window.selectSetupMode = (mode) => {
-      setupMode = mode;
-      ["both", "sister", "brother"].forEach(m => {
-        const btn = document.getElementById(`setup-mode-${m}`);
-        btn.className = m === mode
-          ? "py-2.5 px-2 rounded-2xl font-black text-xs border-2 bg-amber-400 border-amber-500 text-amber-950 transition"
-          : "py-2.5 px-2 rounded-2xl font-black text-xs border-2 bg-white border-slate-200 text-slate-500 transition";
+    window.selectSetupCount = (cnt) => {
+      setupCount = Math.min(MAX_KIDS, Math.max(1, Number(cnt) || 1));
+      [1, 2, 3, 4].forEach(n => {
+        const btn = document.getElementById(`setup-cnt-${n}`);
+        if (!btn) return;
+        btn.className = n === setupCount
+          ? "py-2.5 rounded-2xl font-black text-sm border-2 bg-amber-400 border-amber-500 text-amber-950 transition"
+          : "py-2.5 rounded-2xl font-black text-sm border-2 bg-white border-slate-200 text-slate-500 transition";
       });
-      document.getElementById("setup-row-sister").classList.toggle("hidden", mode === "brother");
-      document.getElementById("setup-row-brother").classList.toggle("hidden", mode === "sister");
+      renderSetupKidsList();
     };
 
+    window.setSetupPet = (idx, petType) => {
+      setupDraft[idx].petType = petType === "tiger" ? "tiger" : "bunny";
+      renderSetupKidsList();
+    };
+
+    window.updateSetupName = (idx, val) => {
+      setupDraft[idx].name = val;
+    };
+
+    function renderSetupKidsList() {
+      const box = document.getElementById("setup-kids-list");
+      if (!box) return;
+      box.innerHTML = setupDraft.slice(0, setupCount).map((item, idx) => {
+        const isBunny = item.petType !== "tiger";
+        const cardCls = isBunny ? "bg-pink-50 border-pink-100" : "bg-orange-50 border-orange-100";
+        const inputCls = isBunny ? "border-pink-200 focus:border-pink-400" : "border-orange-200 focus:border-orange-400";
+        return `
+          <div class="${cardCls} p-3 rounded-2xl border space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-black text-slate-500 flex-shrink-0">第 ${idx + 1} 隻</span>
+              <input type="text" value="${escapeHtml(item.name)}" oninput="updateSetupName(${idx}, this.value)"
+                     placeholder="輸入第 ${idx + 1} 位小主人名字"
+                     class="flex-1 bg-white border-2 ${inputCls} rounded-xl px-3 py-1.5 text-sm font-bold focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="setSetupPet(${idx}, 'bunny')"
+                      class="py-1.5 rounded-xl text-xs font-black border-2 transition ${
+                        isBunny ? "bg-pink-400 border-pink-500 text-white" : "bg-white border-slate-200 text-slate-500"
+                      }">🐰 甜心兔</button>
+              <button type="button" onclick="setSetupPet(${idx}, 'tiger')"
+                      class="py-1.5 rounded-xl text-xs font-black border-2 transition ${
+                        !isBunny ? "bg-orange-400 border-orange-500 text-white" : "bg-white border-slate-200 text-slate-500"
+                      }">🐯 元氣虎</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
     window.finishFamilySetup = async () => {
-      const needSister = setupMode !== "brother";
-      const needBrother = setupMode !== "sister";
-      const sName = document.getElementById("setup-name-sister").value.trim();
-      const bName = document.getElementById("setup-name-brother").value.trim();
+      const activeDrafts = setupDraft.slice(0, setupCount);
+      for (let i = 0; i < activeDrafts.length; i++) {
+        if (!activeDrafts[i].name.trim()) {
+          return alert(`請填寫第 ${i + 1} 位小主人的名字喔！`);
+        }
+      }
 
-      if (needSister && !sName) return alert("請填寫甜心兔的小主人名字喔！");
-      if (needBrother && !bName) return alert("請填寫元氣虎的小主人名字喔！");
+      const slotIds = ["sister", "brother", "kid3", "kid4"];
+      const freshState = JSON.parse(JSON.stringify(defaultData));
+      freshState.kids = {};
+      freshState.kidOrder = [];
 
-      state = JSON.parse(JSON.stringify(defaultData));
-      state.kids.sister.enabled = needSister;
-      state.kids.brother.enabled = needBrother;
-      if (needSister) state.kids.sister.name = sName;
-      if (needBrother) state.kids.brother.name = bName;
+      activeDrafts.forEach((d, idx) => {
+        const id = slotIds[idx];
+        freshState.kids[id] = createKidProfile(d.name.trim(), d.petType);
+        freshState.kidOrder.push(id);
+      });
 
-      currentKid = needSister ? "sister" : "brother";
+      freshState.tasks.forEach(t => {
+        t.status = {};
+        freshState.kidOrder.forEach(id => { t.status[id] = "todo"; });
+      });
+
+      state = freshState;
+      currentKid = freshState.kidOrder[0];
+      lastCoins = {};
+      lastRoomBgKey = "";
 
       hasLoadedFromCloud = true;
       await saveState();
@@ -2797,6 +3066,7 @@
       state = JSON.parse(JSON.stringify(defaultData));
       currentKid = "sister";
       previewClothes = {};
+      lastCoins = {};
       lastRoomBgKey = "";
       stopInteraction(false);
       await signOut(auth);
@@ -2820,7 +3090,7 @@
           document.getElementById("kid-view").classList.add("hidden");
           document.getElementById("parent-view").classList.add("hidden");
           document.getElementById("setup-view").classList.remove("hidden");
-          selectSetupMode("both");
+          selectSetupCount(2);
         }
       } catch (e) {
         console.warn("雲端同步重試中...", e);
@@ -2897,18 +3167,19 @@
 
       const cur = () => {
         const kid = state.kids[currentKid];
+        const petType = getKidPetType(currentKid);
         const stage = getPetStageNum(kid.level);
-        CLOTHES_TUNE[kid.petType] ??= {};
-        CLOTHES_TUNE[kid.petType][stage] ??= {};
-        const catalog = getClothesCatalog(kid.petType === "bunny" ? "sister" : "brother");
+        CLOTHES_TUNE[petType] ??= {};
+        CLOTHES_TUNE[petType][stage] ??= {};
+        const catalog = getClothesCatalog(currentKid);
         const slot = box.querySelector("#c-slot").value;
         const eqItem = catalog.find(c => c.id === kid.equipped?.[slot]) || { id: "", slot };
-        return { t: CLOTHES_TUNE[kid.petType][stage], kid, stage, slot, eqItem };
+        return { t: CLOTHES_TUNE[petType][stage], kid, petType, stage, slot, eqItem };
       };
 
       const syncSlidersFromCurrent = () => {
-        const { t, kid, stage, slot, eqItem } = cur();
-        const layout = getClothesLayout(kid.petType, stage, slot, eqItem);
+        const { t, petType, stage, slot, eqItem } = cur();
+        const layout = getClothesLayout(petType, stage, slot, eqItem);
         ["left","top","width","height","rotate"].forEach(k => {
           const val = Number(layout[k] ?? CLOTHES_BASE[slot][k] ?? 0);
           box.querySelector(`#c-${k}`).value = val;
@@ -2937,8 +3208,8 @@
       box.querySelector("#c-slot").addEventListener("change", syncSlidersFromCurrent);
       box.addEventListener("input", apply);
       box.querySelector("#c-print").onclick = () => {
-        const { kid, stage, slot, t } = cur();
-        const txt = `${kid.petType} 階段${stage} (${slot}): ${JSON.stringify(t[slot])}, headClip: ${t.headClip}`;
+        const { petType, stage, slot, t } = cur();
+        const txt = `${petType} 階段${stage} (${slot}): ${JSON.stringify(t[slot])}, headClip: ${t.headClip}`;
         console.log(txt);
         alert(txt);
       };
