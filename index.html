@@ -1487,7 +1487,7 @@
       const curr = kid.furnitureScale[fid] || 1;
       const next = delta === 0
         ? 1
-        : Math.min(1.8, Math.max(0.6, Math.round((curr + delta) * 10) / 10));
+        : Math.min(3.6, Math.max(0.6, Math.round((curr + delta) * 10) / 10));
 
       kid.furnitureScale[fid] = next;
       playTone(delta >= 0 ? 600 : 480, 0.07);
