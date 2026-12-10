@@ -2654,6 +2654,22 @@
     let stuntCycleIdx = 0;
     let surpriseBalloonTimer = null;
 
+    const MAX_DAILY_BALLOONS = 2; // 每位寶貝每天最多只能領 2 次驚喜氣球，避免不做家事狂刷氣球！
+
+    function getKidTodayBalloonCount(kid) {
+      if (!kid) return MAX_DAILY_BALLOONS;
+      return kid.balloonDate === getTodayStr() ? (Number(kid.balloonCount) || 0) : 0;
+    }
+
+    function canKidGetBalloonToday(kid) {
+      return Boolean(hasLoadedFromCloud && kid && getKidTodayBalloonCount(kid) < MAX_DAILY_BALLOONS);
+    }
+
+    function hideSurpriseBalloon() {
+      clearInterval(surpriseBalloonTimer);
+      document.getElementById("surprise-balloon")?.classList.add("hidden");
+    }
+
     function initRoomAmbientLife() {
       const dustEl = document.getElementById("room-dust-layer");
       if (dustEl) {
@@ -2678,18 +2694,20 @@
         bf.style.top = `${Math.round(18 + Math.random() * 44)}%`;
       }, 2900);
 
-      // 定期飄過驚喜金幣氣球
+      // 偶爾飄過驚喜金幣氣球（嚴格限制：每位寶貝一天最多領 2 次，領滿當天不再出現）
       setInterval(() => {
         if (document.getElementById("kid-view")?.classList.contains("hidden")) return;
-        if (decorateMode) return;
+        if (decorateMode || !canKidGetBalloonToday(state.kids[currentKid])) return;
         const b = document.getElementById("surprise-balloon");
-        if (b && b.classList.contains("hidden")) {
+        if (b && b.classList.contains("hidden") && Math.random() < 0.65) {
           window.spawnSurpriseBalloon();
         }
-      }, 24000);
+      }, 75000);
     }
 
     window.spawnSurpriseBalloon = () => {
+      const kid = state.kids[currentKid];
+      if (!canKidGetBalloonToday(kid)) return;
       const b = document.getElementById("surprise-balloon");
       if (!b) return;
       clearInterval(surpriseBalloonTimer);
@@ -2700,11 +2718,14 @@
       SFX.hop();
 
       surpriseBalloonTimer = setInterval(() => {
+        if (!canKidGetBalloonToday(state.kids[currentKid])) {
+          hideSurpriseBalloon();
+          return;
+        }
         bx += 0.42;
         b.style.left = `${bx}%`;
         if (bx > 93) {
-          clearInterval(surpriseBalloonTimer);
-          b.classList.add("hidden");
+          hideSurpriseBalloon();
         }
       }, 50);
     };
@@ -2712,25 +2733,32 @@
     window.popSurpriseBalloon = async () => {
       const b = document.getElementById("surprise-balloon");
       if (!b || b.classList.contains("hidden")) return;
-      clearInterval(surpriseBalloonTimer);
       const bx = parseFloat(b.style.left) || 50;
       const by = parseFloat(b.style.top) || 30;
-      b.classList.add("hidden");
+      hideSurpriseBalloon();
+
+      const kid = state.kids[currentKid];
+      if (!canKidGetBalloonToday(kid)) return;
+
+      const today = getTodayStr();
+      const used = getKidTodayBalloonCount(kid) + 1;
+      kid.balloonDate = today;
+      kid.balloonCount = used;
+      kid.coins = Number(kid.coins || 0) + 3;
 
       SFX.pop();
       SFX.dress();
       spawnRoomPuff(bx, by, ["🪙", "🎉", "✨", "🍬"], 8, 68);
       confetti({ particleCount: 45, spread: 60, origin: { y: 0.45 } });
 
-      const kid = state.kids[currentKid];
-      if (kid) {
-        kid.coins = Number(kid.coins || 0) + 3;
-        if (!activeInteraction && !currentStunt) {
-          triggerPetJellyBounce("anim-jelly-land");
-          speak("啵！戳破驚喜氣球撿到 3 個金幣啦！好耶～！🎈🪙", true);
-        }
-        await saveState();
+      if (!activeInteraction && !currentStunt) {
+        triggerPetJellyBounce("anim-jelly-land");
+        const msg = used >= MAX_DAILY_BALLOONS
+          ? "啵！撿到 3 金幣！今天的 2 顆驚喜氣球都領完囉，快去做任務賺更多金幣吧！💪"
+          : `啵！撿到 3 金幣啦！（今天驚喜氣球 ${used}/${MAX_DAILY_BALLOONS}）🎈🪙`;
+        speak(msg, true);
       }
+      await saveState();
     };
 
     function findOverlappingFurniture() {
@@ -3057,13 +3085,7 @@
       const actions = [
         window.triggerPetBackflip,
         window.triggerRainbowFart,
-        window.triggerHungryDrool,
-        () => {
-          window.spawnSurpriseBalloon();
-          SFX.boing();
-          triggerPetJellyBounce("anim-dress-spin");
-          speak("哇！你看天上飄來一顆驚喜金幣氣球耶！快戳破它！🎈", true);
-        }
+        window.triggerHungryDrool
       ];
       const fn = actions[stuntCycleIdx % actions.length];
       stuntCycleIdx++;
@@ -4021,6 +4043,7 @@
     window.switchKid = (k) => {
       if (!state.kids[k]) return;
       stopInteraction(false);
+      hideSurpriseBalloon();
       if (decorateMode) toggleDecorateMode();
       previewClothes = {};
       currentKid = k;
