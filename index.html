@@ -804,7 +804,7 @@
     });
 
     const PARENT_UNLOCK_KEY = "family_pet_parent_unlocked_v1";
-    const HUNGER_DECAY_PER_MS = 35 / (8 * 60 * 60 * 1000);
+    const HUNGER_DECAY_PER_MS = 20 / (8 * 60 * 60 * 1000);
     const MAX_KIDS = 4;
     const isFirebaseReady = Boolean(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId);
     let db = null, auth = null, familyDocRef = null, unsubSnapshot = null, currentAuthUser = null;
@@ -961,16 +961,18 @@
       };
     }
 
-    // ================= 美食餐廳菜單 =================
+   
+   // ================= 美食餐廳菜單 =================
     const FOOD_CATALOG = [
-      { id: "candy",  name: "甜甜糖果",   icon: "🍬", cost: 5,  hunger: 10,  exp: 8 },
-      { id: "cookie", name: "香脆餅乾",   icon: "🍪", cost: 8,  hunger: 18,  exp: 12 },
-      { id: "feed",   name: "營養飼料",   icon: "🍖", cost: 10, hunger: 25,  exp: 15 },
-      { id: "bread",  name: "鬆軟麵包",   icon: "🍞", cost: 12, hunger: 32,  exp: 18 },
-      { id: "migao",  name: "古早味米糕", icon: "🍚", cost: 18, hunger: 50,  exp: 28 },
-      { id: "sushi",  name: "豪華壽司",   icon: "🍣", cost: 25, hunger: 70,  exp: 42 },
-      { id: "ramen",  name: "特濃拉麵",   icon: "🍜", cost: 30, hunger: 90,  exp: 52 },
-      { id: "feast",  name: "滿漢大餐",   icon: "🍱", cost: 35, hunger: 100, exp: 65 }
+      // 平價主食（省錢填飽肚子）
+      { id: "feed",   category: "budget", name: "營養飼料",   icon: "🍖", cost: 6,  hunger: 35,  exp: 6 },
+      { id: "bread",  category: "budget", name: "鬆軟麵包",   icon: "🍞", cost: 9,  hunger: 50,  exp: 8 },
+      { id: "migao",  category: "budget", name: "古早味米糕", icon: "🍚", cost: 12, hunger: 70,  exp: 10 },
+      // 點心與豪華大餐（主打高經驗值 EXP 快速升級進化）
+      { id: "candy",  category: "deluxe", name: "甜甜糖果",   icon: "🍬", cost: 4,  hunger: 15,  exp: 10 },
+      { id: "sushi",  category: "deluxe", name: "豪華壽司",   icon: "🍣", cost: 20, hunger: 80,  exp: 45 },
+      { id: "ramen",  category: "deluxe", name: "特濃拉麵",   icon: "🍜", cost: 25, hunger: 90,  exp: 60 },
+      { id: "feast",  category: "deluxe", name: "滿漢大餐",   icon: "🍱", cost: 30, hunger: 100, exp: 80 }
     ];
 
     function getTodayStr() {
@@ -3497,24 +3499,49 @@
 
     function renderFoodModal() {
       const kid = state.kids[currentKid];
+      const isFull = kid.hunger >= 100;
       document.getElementById("modal-coins").textContent = kid.coins;
-      document.getElementById("modal-hunger").textContent = `${kid.hunger}%`;
-      document.getElementById("food-menu-grid").innerHTML = FOOD_CATALOG.map(f => {
+      document.getElementById("modal-hunger").textContent = isFull ? "100%（已吃飽）" : `${kid.hunger}%`;
+
+      const renderCard = (f) => {
         const canAfford = kid.coins >= f.cost;
         const hungerLabel = f.hunger >= 100 ? "吃超飽" : `飽+${f.hunger}%`;
+        const isDeluxe = f.category === "deluxe";
+        const btnCls = isFull
+          ? "bg-emerald-100 text-emerald-700"
+          : canAfford
+            ? (isDeluxe ? "bg-indigo-500 active:scale-95 text-white shadow-sm" : "bg-orange-400 active:scale-95 text-white shadow-sm")
+            : "bg-slate-100 text-slate-400";
+
         return `
-          <div onclick="speak('${f.name}，需要 ${f.cost} 個金幣，可以增加 ${f.hunger} 飽食度和 ${f.exp} 經驗值')" class="bg-white rounded-2xl p-3 shadow-sm border-2 ${canAfford ? "border-amber-200" : "border-slate-100 opacity-75"} flex flex-col items-center text-center cursor-pointer">
+          <div onclick="speak('${f.name}，需要 ${f.cost} 個金幣，可以增加 ${f.hunger} 飽食度和 ${f.exp} 經驗值')" class="bg-white rounded-2xl p-3 shadow-sm border-2 ${canAfford ? (isDeluxe ? "border-indigo-200" : "border-amber-200") : "border-slate-100 opacity-75"} flex flex-col items-center text-center cursor-pointer">
             <div class="text-5xl my-1 leading-none">${f.icon}</div>
             <div class="font-black text-sm text-slate-800 mt-1">${f.name}</div>
             <div class="flex flex-wrap justify-center gap-1 mt-1">
               <span class="bg-emerald-50 text-emerald-700 font-bold text-[11px] px-2 py-0.5 rounded-full">🍗${hungerLabel}</span>
               <span class="bg-indigo-50 text-indigo-700 font-bold text-[11px] px-2 py-0.5 rounded-full">⭐+${f.exp}</span>
             </div>
-            <button onclick="event.stopPropagation(); feedPetWith('${f.id}')" ${canAfford ? "" : "disabled"} class="w-full mt-2.5 py-2 rounded-xl font-black text-xs sm:text-sm transition ${canAfford ? "bg-orange-400 active:scale-95 text-white shadow-sm" : "bg-slate-100 text-slate-400"}">
-              ${f.cost} 🪙 餵牠吃
+            <button onclick="event.stopPropagation(); feedPetWith('${f.id}')" ${(!isFull && !canAfford) ? "disabled" : ""} class="w-full mt-2.5 py-2 rounded-xl font-black text-xs sm:text-sm transition ${btnCls}">
+              ${isFull ? "已經吃飽囉" : `${f.cost} 🪙 餵牠吃`}
             </button>
           </div>`;
-      }).join("");
+      };
+
+      const budgetItems = FOOD_CATALOG.filter(f => f.category === "budget");
+      const deluxeItems = FOOD_CATALOG.filter(f => f.category === "deluxe");
+
+      document.getElementById("food-menu-grid").innerHTML = `
+        <div class="col-span-full flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-2xl px-3 py-1.5">
+          <span class="font-black text-xs sm:text-sm text-emerald-800">🍚 平價主食區（省錢填飽肚子）</span>
+          <span class="text-[11px] font-bold text-emerald-600">存錢買衣服家具首選</span>
+        </div>
+        ${budgetItems.map(renderCard).join("")}
+        <div class="col-span-full flex items-center justify-between bg-indigo-50 border border-indigo-200 rounded-2xl px-3 py-1.5 mt-1">
+          <span class="font-black text-xs sm:text-sm text-indigo-800">✨ 點心與豪華大餐（高經驗值衝等）</span>
+          <span class="text-[11px] font-bold text-indigo-600">快速升級進化</span>
+        </div>
+        ${deluxeItems.map(renderCard).join("")}
+      `;
     }
 
     function renderKidRoomFurniture() {
@@ -4078,7 +4105,29 @@
       const petType = getKidPetType(currentKid);
       const food = FOOD_CATALOG.find(f => f.id === foodId);
       if (!food) return;
+
+      // 吃飽防呆保護 1：已經 100% 滿就不扣錢，讓寵物拍拍肚子提醒
+      if (kid.hunger >= 100) {
+        closeFoodMenu();
+        SFX.boing();
+        triggerPetJellyBounce("anim-jelly-land");
+        spawnRoomPuff(petX, petY - 8, ["😋", "✨", "💖"], 4, 40);
+        speak("我已經吃超飽吃不下囉！", true);
+        return;
+      }
+
       if (kid.coins < food.cost) return speak("金幣不夠喔，快去做任務賺金幣吧！");
+
+      // 吃飽防呆保護 2：若吃這道菜會溢出 100% 太多（超過 30%），先跳確認避免誤點噴金幣
+      const overflow = (kid.hunger + food.hunger) - 100;
+      if (overflow >= 30) {
+        const ok = confirm(
+          `目前飽食度已經 ${kid.hunger}% 囉！\n` +
+          `吃【${food.name}】(+${food.hunger}%飽) 會多出 ${overflow}% 飽食度。\n\n` +
+          `確定要花 ${food.cost} 🪙 餵牠嗎？（經驗值 +${food.exp} 仍會完整獲得）`
+        );
+        if (!ok) return;
+      }
 
       const oldStage = getEvolutionInfo(petType, kid.level).stage;
       kid.coins -= food.cost;
