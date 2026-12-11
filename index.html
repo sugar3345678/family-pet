@@ -510,12 +510,12 @@
               <div class="text-5xl drop-shadow-lg leading-none">🎈</div>
             </div>
 
-            <!-- 每日大便互動圖層（附搞笑臭氣波紋） -->
+            <!-- 每日大便互動圖層 -->
             <div id="room-poop" onclick="event.stopPropagation(); cleanPoop()" class="hidden absolute z-30 cursor-pointer poop-anim flex flex-col items-center">
               <div class="relative w-full">
-                <span class="stink-wave absolute -top-5 -left-1 text-base pointer-events-none">🤢</span>
+                <span class="stink-wave absolute -top-5 -left-1 text-base pointer-events-none">💦</span>
                 <span class="stink-wave absolute -top-6 left-4 text-sm pointer-events-none" style="animation-delay:0.55s;">💨</span>
-                <span class="stink-wave absolute -top-5 right-0 text-xs pointer-events-none" style="animation-delay:1.1s;">🪰</span>
+                <span class="stink-wave absolute -top-5 right-0 text-xs pointer-events-none" style="animation-delay:1.1s;">🧹</span>
               </div>
               <div class="bg-amber-800 hover:bg-emerald-600 text-white text-[11px] font-black px-2 py-0.5 rounded-full shadow mb-0.5 whitespace-nowrap transition">點我清理 🧹</div>
               <div class="text-5xl drop-shadow-md leading-none">💩</div>
@@ -528,7 +528,7 @@
                 💭 🍣🍜🍰
               </div>
               <div id="pet-speech" class="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap bg-white/95 text-amber-900 font-bold text-xs px-3 py-1 rounded-full shadow border border-amber-200 pointer-events-none z-40 transition-transform duration-200">
-                把我拖到家具上玩，或連戳我肚肚試試看！✨
+                抱我去家具玩耍，或輕輕摸摸我的小肚肚吧！🌸✨
               </div>
               <div id="pet-flipper" class="transition-transform duration-300">
                 <div id="pet-pose-wrap" class="transition-transform duration-500">
@@ -540,7 +540,7 @@
             <!-- 家具前景覆蓋與特效層 (z-30) -->
             <div id="room-fg-layer" class="absolute inset-0 pointer-events-none z-30"></div>
 
-            <!-- 粒子爆發層 (愛心尾氣、彩虹屁、水花泡泡、金幣噴泉) -->
+            <!-- 粒子爆發層 (愛心尾氣、花瓣魔法、水花泡泡、金幣噴泉) -->
             <div id="room-particle-layer" class="absolute inset-0 pointer-events-none z-[37] overflow-hidden"></div>
           </div>
         </div>
@@ -647,6 +647,21 @@
           <span class="text-emerald-600">🍗 飽食度：<span id="modal-hunger">0%</span></span>
         </div>
         <div id="food-menu-grid" class="p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 overflow-y-auto"></div>
+      </div>
+    </div>
+
+    <!-- 購買確認＋直式減法教學彈窗 -->
+    <div id="buy-confirm-modal" onclick="resolveBuyConfirm(false)" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
+      <div onclick="event.stopPropagation()" class="bg-amber-50 w-full max-w-md max-h-[90vh] rounded-3xl shadow-2xl border-4 border-amber-300 flex flex-col overflow-hidden">
+        <div class="bg-gradient-to-r from-amber-400 to-orange-400 px-4 py-3 flex items-center justify-between text-white">
+          <div class="font-black text-lg">🧮 買東西算算看！</div>
+          <button type="button" onclick="resolveBuyConfirm(false)" class="bg-white/25 hover:bg-white/40 text-white font-black px-3 py-1 rounded-xl text-sm">✕</button>
+        </div>
+        <div id="buy-confirm-body" class="p-4 space-y-3 overflow-y-auto"></div>
+        <div class="p-3 bg-white border-t border-amber-100 grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="resolveBuyConfirm(false)" class="py-2.5 rounded-2xl font-black text-sm bg-slate-100 hover:bg-slate-200 text-slate-600 active:scale-95 transition">❌ 先不要買</button>
+          <button type="button" id="buy-confirm-ok-btn" onclick="resolveBuyConfirm(true)" class="py-2.5 rounded-2xl font-black text-sm bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm active:scale-95 transition">✅ 確定購買</button>
+        </div>
       </div>
     </div>
   </div>
@@ -961,8 +976,7 @@
       };
     }
 
-   
-   // ================= 美食餐廳菜單 =================
+    // ================= 美食餐廳菜單 =================
     const FOOD_CATALOG = [
       // 平價主食（省錢填飽肚子）
       { id: "feed",   category: "budget", name: "營養飼料",   icon: "🍖", cost: 6,  hunger: 35,  exp: 6 },
@@ -1135,7 +1149,7 @@
       { id: "tf17", name: "交通紅綠燈",   icon: "🚦", cost: 25, x: 18, y: 24, w: 64,  h: 68,  svg: "traffic",   act: "play",      tag: "紅綠燈遊戲",  msg: "紅燈停，綠燈行！我是交通指揮小隊長！", end: "大家都好遵守交通規則喔！", fx: ["🔴","🟡","🟢"], ready3d: true },
       { id: "tf18", name: "極限滑板架",   icon: "🛹", cost: 30, x: 80, y: 24, w: 74,  h: 64,  svg: "skateboard",act: "rock",      tag: "玩滑板",      msg: "咻！踩上極限滑板表演空中特技！", end: "完美落地！太帥了吧！", fx: ["🛹","💨","⚡"], ready3d: true }
     ];
-    // ========== 第 1 段結束，第 2 段請直接接在下一行 ==========
+
     const getClothesCatalog = (kidId) => (isBunnyKid(kidId) ? BUNNY_CLOTHES : TIGER_CLOTHES).filter(c => c.ready3d !== false);
     const getFurnitureCatalog = (kidId) => (isBunnyKid(kidId) ? BUNNY_FURNITURE : TIGER_FURNITURE).filter(f => f.ready3d !== false);
 
@@ -1386,29 +1400,93 @@
     }
 
     const SFX = {
-      boing: () => { playSlideTone(240, 620, 0.15, "sine", 0.19); playSlideTone(620, 460, 0.11, "sine", 0.12, 0.13); },
-      hop: () => playSlideTone(310, 520, 0.08, "sine", 0.08),
-      squish: () => { playSlideTone(220, 95, 0.11, "triangle", 0.21); playSlideTone(320, 540, 0.13, "sine", 0.13, 0.09); },
-      grab: () => playSlideTone(330, 760, 0.15, "sine", 0.16),
+      boing: () => { playSlideTone(300, 680, 0.14, "sine", 0.17); playSlideTone(680, 520, 0.11, "sine", 0.12, 0.12); },
+      hop: () => playSlideTone(380, 620, 0.075, "sine", 0.075),
+      squish: () => { playSlideTone(260, 130, 0.1, "triangle", 0.17); playSlideTone(380, 620, 0.12, "sine", 0.13, 0.08); },
+      grab: () => playSlideTone(380, 820, 0.14, "sine", 0.15),
       dress: () => { [523, 659, 784, 1046].forEach((f, i) => playSlideTone(f, f * 1.03, 0.13, "triangle", 0.14, i * 0.06)); },
-      dizzy: () => { [620, 530, 660, 490, 640, 470].forEach((f, i) => playSlideTone(f, f * 0.95, 0.13, "sine", 0.15, i * 0.11)); },
-      fart: () => { playSlideTone(175, 60, 0.34, "sawtooth", 0.18); playSlideTone(130, 50, 0.22, "square", 0.1, 0.08); },
-      splat: () => playSlideTone(190, 55, 0.22, "sawtooth", 0.21),
-      shock: () => playSlideTone(420, 1180, 0.18, "triangle", 0.21),
-      engine: () => { [110, 148, 125, 178].forEach((f, i) => playSlideTone(f, f * 1.2, 0.12, "sawtooth", 0.11, i * 0.09)); },
-      siren: () => { [660, 880, 660, 880].forEach((f, i) => playSlideTone(f, i % 2 ? 660 : 880, 0.22, "triangle", 0.14, i * 0.22)); },
-      slip: () => {
-        playSlideTone(920, 320, 0.24, "sine", 0.19);
-        playSlideTone(320, 980, 0.24, "sine", 0.19, 0.23);
-        playSlideTone(980, 360, 0.24, "sine", 0.17, 0.46);
+      sparkle: () => { [659, 784, 988, 1318].forEach((f, i) => playSlideTone(f, f * 1.06, 0.14, "sine", 0.13, i * 0.055)); },
+      bunnyChirp: () => {
+        playSlideTone(740, 1046, 0.055, "sine", 0.085, 0);
+        playSlideTone(988, 1318, 0.07, "sine", 0.075, 0.055);
       },
-      brake: () => playSlideTone(1150, 700, 0.3, "sawtooth", 0.11),
-      splash: () => { playSlideTone(280, 720, 0.14, "triangle", 0.17); playSlideTone(840, 420, 0.18, "sine", 0.13, 0.1); },
+      tigerChirp: () => {
+        playSlideTone(523, 784, 0.055, "triangle", 0.095, 0);
+        playSlideTone(659, 988, 0.07, "sine", 0.085, 0.055);
+      },
+      dizzy: () => { [660, 560, 700, 530, 680, 510].forEach((f, i) => playSlideTone(f, f * 0.96, 0.12, "sine", 0.13, i * 0.1)); },
+      fart: () => { [659, 784, 988, 1318].forEach((f, i) => playSlideTone(f, f * 1.06, 0.14, "sine", 0.13, i * 0.055)); },
+      splat: () => { playSlideTone(320, 140, 0.16, "triangle", 0.17); playSlideTone(420, 260, 0.1, "sine", 0.11, 0.1); },
+      shock: () => playSlideTone(480, 1120, 0.16, "sine", 0.17),
+      engine: () => { [130, 168, 145, 196].forEach((f, i) => playSlideTone(f, f * 1.18, 0.11, "triangle", 0.11, i * 0.09)); },
+      siren: () => { [660, 880, 660, 880].forEach((f, i) => playSlideTone(f, i % 2 ? 660 : 880, 0.22, "triangle", 0.13, i * 0.22)); },
+      slip: () => {
+        playSlideTone(920, 360, 0.22, "sine", 0.16);
+        playSlideTone(360, 980, 0.22, "sine", 0.16, 0.21);
+        playSlideTone(980, 400, 0.22, "sine", 0.14, 0.42);
+      },
+      brake: () => playSlideTone(980, 560, 0.24, "triangle", 0.11),
+      splash: () => { playSlideTone(320, 760, 0.14, "sine", 0.15); playSlideTone(860, 460, 0.16, "sine", 0.12, 0.1); },
       ufo: () => { [440, 554, 659, 880, 659, 554].forEach((f, i) => playSlideTone(f, f * 1.12, 0.18, "sine", 0.13, i * 0.14)); },
-      pop: () => playSlideTone(580, 1280, 0.08, "sine", 0.24)
+      pop: () => playSlideTone(580, 1280, 0.08, "sine", 0.22)
     };
 
+    let _cachedVoices = [];
+    function refreshSpeechVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const list = window.speechSynthesis.getVoices();
+      if (list && list.length) _cachedVoices = list;
+    }
+    if ("speechSynthesis" in window) {
+      refreshSpeechVoices();
+      if (typeof window.speechSynthesis.addEventListener === "function") {
+        window.speechSynthesis.addEventListener("voiceschanged", refreshSpeechVoices);
+      } else {
+        window.speechSynthesis.onvoiceschanged = refreshSpeechVoices;
+      }
+    }
+
+    function pickCuteZhVoice(petType = "bunny") {
+      if (!_cachedVoices.length) refreshSpeechVoices();
+      if (!_cachedVoices.length) return null;
+
+      const isTw = (v) => /zh[-_]?TW/i.test(v.lang || "") || /Taiwan|臺灣|台灣|國語/i.test(v.name || "");
+      const isZh = (v) => /^zh/i.test(v.lang || "") || /Chinese|中文|國語|普通話/i.test(v.name || "");
+      const isDeepMale = (v) => /YunJhe|Yunyang|Yunjian|Kangkang|Zhiwei|Danny|Male/i.test(v.name || "");
+
+      const scoreVoice = (v) => {
+        const name = v.name || "";
+        let s = 0;
+        if (isTw(v)) s += 100;
+        else if (isZh(v)) s += 40;
+        else return -999;
+
+        if (isDeepMale(v)) s -= 60;
+        if (/Natural|Online|Premium|Enhanced|Siri/i.test(name)) s += 25;
+        if (petType === "bunny") {
+          if (/HsiaoChen|曉臻/i.test(name)) s += 38;
+          else if (/Meijia|美佳/i.test(name)) s += 34;
+          else if (/HsiaoYu|曉雨/i.test(name)) s += 30;
+        } else {
+          if (/HsiaoYu|曉雨/i.test(name)) s += 38;
+          else if (/HsiaoChen|曉臻/i.test(name)) s += 34;
+          else if (/Meijia|美佳/i.test(name)) s += 32;
+        }
+        if (/Google.*國語|Hanhan|涵涵|Yating|雅婷/i.test(name)) s += 20;
+        return s;
+      };
+
+      let best = null, bestScore = -999;
+      for (const v of _cachedVoices) {
+        const sc = scoreVoice(v);
+        if (sc > bestScore) { bestScore = sc; best = v; }
+      }
+      return bestScore > 0 ? best : null;
+    }
+
     window.speak = (text, updateBubble = false) => {
+      const petType = getKidPetType(currentKid);
+      const isBunny = petType === "bunny";
       if (updateBubble && text) {
         const sp = document.getElementById("pet-speech");
         if (sp) {
@@ -1416,14 +1494,30 @@
           sp.style.transform = "translateX(-50%) scale(1.08)";
           setTimeout(() => { sp.style.transform = "translateX(-50%) scale(1)"; }, 180);
         }
+        if (isBunny) SFX.bunnyChirp();
+        else SFX.tigerChirp();
       }
       if (soundMuted || !("speechSynthesis" in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const clean = String(text || "").replace(/[^\u4e00-\u9fa5a-zA-Z0-9，。！？～]/g, "");
+        const clean = String(text || "")
+          .replace(/[、…—－]+/g, "，")
+          .replace(/[^\u4e00-\u9fa5a-zA-Z0-9，。！？～]/g, "")
+          .replace(/，{2,}/g, "，")
+          .replace(/^，|，$/g, "");
         if (!clean) return;
         const utter = new SpeechSynthesisUtterance(clean);
-        utter.lang = "zh-TW"; utter.rate = 1.02; utter.pitch = 1.18;
+        const cuteVoice = pickCuteZhVoice(petType);
+        if (cuteVoice) utter.voice = cuteVoice;
+        utter.lang = (cuteVoice && cuteVoice.lang) ? cuteVoice.lang : "zh-TW";
+        // 甜心兔：輕柔甜美高音娃娃音；元氣虎：清亮有朝氣的活潑小虎音
+        if (isBunny) {
+          utter.pitch = 1.46;
+          utter.rate = 1.02;
+        } else {
+          utter.pitch = 1.30;
+          utter.rate = 1.10;
+        }
         window.speechSynthesis.speak(utter);
       } catch (_) {}
     };
@@ -1513,8 +1607,8 @@
         }
       });
     }
-
-    // ================= 3D 去背圖片渲染 + 自動向量備援 =================
+    // ========== 第 1／2 段結束，第 2／2 段請直接接在下一行 ==========
+	// ================= 3D 去背圖片渲染 + 自動向量備援 =================
     function getFurnitureFallbackSVG(f, isActiveHere, pos) {
       if (f.svg === "pink_bed") {
         const idleFoldedQuilt = isActiveHere ? "" : `<path d="M126,52 H190 Q196,52 196,64 V88 H126 Z" fill="#F472B6" stroke="#DB2777" stroke-width="2.5"/>`;
@@ -1988,8 +2082,9 @@
 
     function scheduleFurnitureComedyShow(f, basePos, scale, customScale) {
       const startX = basePos.x, startY = basePos.y;
+      const isBunny = isBunnyKid(currentKid);
 
-      // -------- 劇場 1：敞篷跑車全房間飆車＋壓香蕉皮打滑＋彈射空翻落地 --------
+      // -------- 劇場 1：敞篷跑車全房間兜風／飆車＋壓香蕉皮打滑＋彈射空翻落地 --------
       if (f.svg === "pink_car" || f.svg === "blue_car") {
         const goLeftFirst = startX >= 45;
         const farX = goLeftFirst ? 20 : 80;
@@ -2005,16 +2100,21 @@
         SFX.engine();
         spawnRoomPuff(startX + (goLeftFirst ? 8 : -8), startY + 4, ["💨", "💖", "✨"], 5, 42);
 
-        // 1.3s：翹孤輪氮氣衝刺！
+        // 1.3s：加速出發！
         addShowTimer(() => {
-          activeInteraction.statusText = "🔥 翹孤輪氮氣加速衝刺！！";
+          activeInteraction.statusText = isBunny ? "🌸 粉紅小跑車開心兜風出發！" : "🔥 翹孤輪氮氣加速衝刺！！";
           activeInteraction.vehTilt = 9;
           activeInteraction.dynPos = { x: farX, y: Math.min(85, Math.max(72, startY + 2)) };
           renderActiveInteractionOverlay();
           applyActiveVehicleDOMSync("left 1.85s cubic-bezier(0.35, 0, 0.2, 1), top 1.85s ease-in-out");
           panCameraToPct(farX);
           SFX.engine();
-          speak("轟隆隆～！翹孤輪超速衝刺囉！衣服帽子抓緊啦～！💨", true);
+          speak(
+            isBunny
+              ? "叭叭～開著可愛小跑車出去兜風囉！耳朵跟蝴蝶結要抓穩喔～🌸💨"
+              : "轟隆隆～！油門催到底超速衝刺囉！帽子抓緊出發啦～！🔥💨",
+            true
+          );
           for (let i = 1; i <= 4; i++) {
             addShowTimer(() => {
               const px = startX + ((farX - startX) * i) / 5;
@@ -2023,10 +2123,10 @@
           }
         }, 1300);
 
-        // 3.5s：華麗甩尾掉頭 + 地板出現香蕉皮🍌！
+        // 3.5s：轉彎掉頭 + 地板出現香蕉皮🍌！
         addShowTimer(() => {
           SFX.brake();
-          activeInteraction.statusText = "🌈 華麗甩尾掉頭！（前方有香蕉皮🍌！）";
+          activeInteraction.statusText = "🌈 華麗轉彎掉頭！（前方有香蕉皮🍌！）";
           activeInteraction.vehFlipX = goLeftFirst ? -1 : 1;
           activeInteraction.vehTilt = 8;
           activeInteraction.dynPos = { x: midX, y: 80 };
@@ -2038,16 +2138,21 @@
           renderActiveInteractionOverlay();
           applyActiveVehicleDOMSync("left 1.55s cubic-bezier(0.4, 0, 0.6, 1), top 1.55s ease-in-out");
           panCameraToPct(midX);
-          speak("帥氣大甩尾～！咦？前面地上那是什麼黃黃的？！🍌", true);
+          speak(
+            isBunny
+              ? "優雅轉個彎～咦？前面地上怎麼有一塊黃黃的香蕉皮呀？🍌"
+              : "帥氣大甩尾～！咦？前面地上那是誰掉的香蕉皮？！🍌",
+            true
+          );
         }, 3500);
 
-        // 5.1s：壓到香蕉皮！720 度瘋狂旋轉打滑＋冒冷汗尖叫！
+        // 5.1s：壓到香蕉皮轉圈圈！
         addShowTimer(() => {
           bananaEl?.classList.add("hidden");
           SFX.slip();
           setPetFaceMood("sweat");
-          spawnRoomPuff(midX, 78, ["🍌", "😱", "💦", "💫"], 6, 62);
-          activeInteraction.statusText = "🍌 糟糕！壓到香蕉皮打滑轉圈圈啦！！";
+          spawnRoomPuff(midX, 78, ["🍌", "😲", "💦", "💫"], 6, 62);
+          activeInteraction.statusText = "🍌 哎呀！壓到香蕉皮轉圈圈啦！！";
           activeInteraction.engineOn = false;
           activeInteraction.vehSpin = true;
           activeInteraction.vehTilt = 0;
@@ -2055,27 +2160,41 @@
           renderActiveInteractionOverlay();
           applyActiveVehicleDOMSync("left 1.95s ease-out, top 1.95s ease-out");
           panCameraToPct(startX);
-          speak("哇啊啊啊～！壓到香蕉皮方向盤失控轉圈圈啦！！😱💦", true);
+          speak(
+            isBunny
+              ? "呀啊啊～壓到香蕉皮像咖啡杯一樣轉圈圈啦，好暈喔～！💫🌸"
+              : "哇啊啊～！壓到香蕉皮賽車大旋轉啦，抓穩方向盤！！🌀💦",
+            true
+          );
         }, 5100);
 
-        // 7.3s：緊急煞車車頭下沉！
+        // 7.3s：緊急煞車！
         addShowTimer(() => {
           SFX.brake();
           activeInteraction.vehSpin = false;
           activeInteraction.vehFlipX = 1;
           activeInteraction.vehTilt = -13;
-          activeInteraction.statusText = "🛑 緊急煞車！！慣性彈射預備——";
+          activeInteraction.statusText = "🛑 安全煞車！！跳車特技預備——";
           renderActiveInteractionOverlay();
           applyActiveVehicleDOMSync("left 0.3s ease-out");
-          spawnRoomPuff(startX - 8, startY + 6, ["💨", "⚡"], 4, 42);
-          speak("嘰————！！緊急煞車！！要飛出去啦～！🚀", true);
+          spawnRoomPuff(startX - 8, startY + 6, ["💨", "✨"], 4, 42);
+          speak(
+            isBunny
+              ? "啾——！安全煞車停好囉，準備跳車轉一圈～！🎀"
+              : "嘰——！！緊急煞車！超級英雄彈射預備——！🚀",
+            true
+          );
         }, 7300);
 
         // 8.4s：從敞篷座艙彈射後空翻完美落地！
         addShowTimer(() => {
           activeInteraction.vehTilt = 0;
           applyActiveVehicleDOMSync();
-          ejectPetBackflipLanding(startX > 50 ? startX - 24 : startX + 24, 78, "咚！空中轉體完美落地！飆車太刺激啦！🎉");
+          ejectPetBackflipLanding(
+            startX > 50 ? startX - 24 : startX + 24,
+            78,
+            isBunny ? "ㄉㄨㄞ～輕盈轉圈漂亮落地！開車兜風真開心！🌸💖" : "咚！空中空翻完美落地！飆車太刺激太好玩啦！🏆"
+          );
         }, 8400);
         return;
       }
@@ -2099,7 +2218,7 @@
         renderActiveInteractionOverlay();
         applyActiveVehicleDOMSync();
         SFX.siren();
-        speak("嗚伊嗚伊🚨！前方發現火警，消防英雄緊急出動！！", true);
+        speak("嗚伊嗚伊🚨！消防小隊長緊急出動，準備出發救援囉！！", true);
 
         // 1.3s：翹孤輪衝向失火點！
         addShowTimer(() => {
@@ -2121,7 +2240,7 @@
           activeInteraction.statusText = "💦 強力高壓水砲噴水滅火中！！";
           renderActiveInteractionOverlay();
           applyActiveVehicleDOMSync();
-          speak("瞄準火苗——強力水柱發射！！噗滋噗滋💦！", true);
+          speak("瞄準火苗——超級水柱發射！！嘩啦嘩啦💦！", true);
           for (let i = 1; i <= 5; i++) {
             addShowTimer(() => {
               SFX.splash();
@@ -2141,7 +2260,7 @@
           applyActiveVehicleDOMSync();
           confetti({ particleCount: 70, spread: 70, origin: { y: 0.55 } });
           SFX.dress();
-          speak("太棒啦！火全部撲滅囉！任務大成功！🏅", true);
+          speak("耶～！火全部撲滅囉！救援任務大成功！🏅", true);
         }, 7000);
 
         // 8.4s：消防車開回基地，英雄跳下車！
@@ -2155,27 +2274,37 @@
         return;
       }
 
-      // -------- 劇場 3：蓋被子／鑽帳篷睡覺＋吹鼻涕泡泡說夢話＋泡泡破掉嚇醒 --------
+      // -------- 劇場 3：蓋被子／鑽帳篷睡覺＋做甜甜美夢泡泡＋睡飽醒來 --------
       if (f.svg === "pink_bed" || f.svg === "race_bed" || f.svg === "tent") {
         setPetFaceMood("sleep");
         playMelody([[523, 0, 0.25], [440, 220, 0.25], [392, 440, 0.35]]);
 
         addShowTimer(() => {
-          activeInteraction.statusText = "😪 呼嚕嚕…吹鼻涕泡泡說夢話中…";
+          activeInteraction.statusText = isBunny ? "😴 軟綿綿做著甜甜美夢中…" : "😴 呼嚕嚕香甜充電做美夢中…";
           renderActiveInteractionOverlay();
           document.getElementById("pet-thought")?.classList.remove("hidden");
-          speak("呼嚕嚕…夢裡有十碗大拉麵跟草莓蛋糕…嘿嘿🤤", true);
+          speak(
+            isBunny
+              ? "呼嚕嚕～夢到在雲朵城堡吃甜甜的草莓蛋糕，好幸福喔～🍓☁️"
+              : "呼嚕嚕～夢到吃十碗特濃大拉麵，還跟恐龍一起去冒險～嘿嘿🦖🍜",
+            true
+          );
         }, 3800);
 
         addShowTimer(() => {
           document.getElementById("pet-thought")?.classList.add("hidden");
           SFX.pop();
-          setPetFaceMood("sweat");
-          spawnRoomPuff(startX, startY - 8, ["🫧", "💦", "😲"], 5, 45);
+          setPetFaceMood("blush");
+          spawnRoomPuff(startX, startY - 8, ["🫧", "✨", "🌟"], 5, 45);
           triggerPetJellyBounce("anim-jelly-land");
-          activeInteraction.statusText = "🫧 啵！鼻涕泡泡破掉嚇醒啦！";
+          activeInteraction.statusText = "🫧 啵！美夢泡泡破掉，睡飽起床囉！";
           renderActiveInteractionOverlay();
-          speak("啵！！咦？！誰戳破我的鼻涕泡泡！睡得好飽喔～✨", true);
+          speak(
+            isBunny
+              ? "啵！唔～揉揉眼睛睡得好飽喔！早安呀小主人～🌸✨"
+              : "啵！哇～電力百分之百充飽起床啦！準備出發探險囉！⚡✨",
+            true
+          );
         }, 8200);
         return;
       }
@@ -2190,13 +2319,24 @@
           addShowTimer(() => {
             SFX.hop();
             spawnRoomPuff(startX + (i % 2 ? 6 : -6), startY - 8, ["🫧", "✨", "💧"], 4, 48);
-            if (i === 2) speak("啦啦啦～頭頂小黃鴨洗澎澎好舒服喔！🫧🐤", true);
+            if (i === 2) {
+              speak(
+                isBunny
+                  ? "啦啦啦～頭上頂著小黃鴨洗泡泡浴，香香暖暖好舒服喔～🫧🐤"
+                  : "嘩啦啦～！跟小黃鴨一起玩泡泡大戰，洗澡超開心！🫧🐤",
+                true
+              );
+            }
           }, i * 1600);
         }
 
         addShowTimer(() => {
           SFX.splash();
-          ejectPetBackflipLanding(startX > 50 ? startX - 20 : startX + 20, 78, "嘩啦～！跳出浴缸甩乾水珠，香噴噴亮晶晶！✨");
+          ejectPetBackflipLanding(
+            startX > 50 ? startX - 20 : startX + 20,
+            78,
+            isBunny ? "嘩啦～跳出浴缸抖抖毛，全身香噴噴亮晶晶囉！🌸✨" : "嘩啦～！跳出浴缸甩乾水珠，神清氣爽超乾淨！🌟"
+          );
         }, 8300);
         return;
       }
@@ -2225,7 +2365,7 @@
           renderActiveInteractionOverlay();
           triggerPetJellyBounce("anim-backflip-ok");
           spawnRoomPuff(50, 68, ["⚡", "🌟", "🔥"], 6, 58);
-          speak("看我的招牌特技——空中 360 度滑板大空翻！！🛹⚡", true);
+          speak("看我的招牌特技——空中三百六十度滑板大空翻！！🛹⚡", true);
           activeInteraction.dynPos = { x: targetX, y: 78 };
           applyActiveVehicleDOMSync("left 1.6s ease-out, top 1.6s ease-out");
           panCameraToPct(targetX);
@@ -2244,25 +2384,25 @@
         return;
       }
 
-      // -------- 劇場 6：飛碟神秘光束半空綁架 & 火箭衝上雲霄 --------
+      // -------- 劇場 6：飛碟神秘光束漂浮 & 火箭衝上雲霄 --------
       if (f.act === "ufo" || f.svg === "rocket") {
         SFX.ufo();
         const mover = document.getElementById("pet-mover");
         if (f.act === "ufo") {
           addShowTimer(() => {
-            activeInteraction.statusText = "🛸 哇啊！被外星神秘光束吸到半空中啦！";
+            activeInteraction.statusText = "🛸 哇！被飛碟魔法光束吸到半空中啦！";
             renderActiveInteractionOverlay();
             setPetFaceMood("sweat");
             mover.style.transition = "top 2.2s ease-in-out, left 1.2s ease-in-out";
             petY = Math.max(28, startY + 18);
             mover.style.top = `${petY}%`;
-            spawnRoomPuff(startX, petY, ["🛸", "👽", "✨"], 5, 50);
-            speak("哇啊啊～身體飄起來了！外星人不要抓我走～👽🛸", true);
+            spawnRoomPuff(startX, petY, ["🛸", "🌟", "✨"], 5, 50);
+            speak("哇啊啊～身體輕飄飄飛起來了！外星朋友在跟我招手耶～🛸✨", true);
           }, 1200);
 
           addShowTimer(() => {
             triggerPetJellyBounce("anim-dress-spin");
-            speak("咦？無重力在空中轉圈圈其實超好玩的耶～！✨", true);
+            speak("嘿嘿！像太空人一樣無重力在空中轉圈圈，超好玩的～！🌟", true);
           }, 5000);
 
           addShowTimer(() => {
@@ -2287,14 +2427,14 @@
             activeInteraction.dynPos = { x: startX > 50 ? 32 : 68, y: 30 };
             renderActiveInteractionOverlay();
             applyActiveVehicleDOMSync("left 2.4s ease-in-out, top 2.4s cubic-bezier(0.3, 0, 0.2, 1)");
-            speak("三、二、一點火🔥！抓穩火箭飛向外太空囉～！🚀🌟", true);
+            speak("三、二、一點火🔥！抓穩火箭飛向閃亮亮的外太空囉～！🚀🌟", true);
           }, 1400);
 
           addShowTimer(() => {
             spawnRoomPuff(activeInteraction.dynPos.x, 30, ["🪐", "🌟", "✨"], 6, 55);
             activeInteraction.dynPos = { x: startX, y: startY };
             applyActiveVehicleDOMSync("left 2.4s ease-in-out, top 2.4s ease-in-out");
-            speak("跟外星星星打完招呼，準備降落回房間基地！🪐", true);
+            speak("跟外太空的小星星打完招呼，準備帥氣降落回基地囉！🪐", true);
           }, 5200);
 
           addShowTimer(() => {
@@ -2305,7 +2445,7 @@
         return;
       }
 
-      // -------- 劇場 7：沙發彈簧床狂跳 / 籃球大灌籃 / 樂器搖滾演奏 / 魔鏡走秀 --------
+      // -------- 劇場 7：沙發彈簧床跳跳 / 籃球大灌籃 / 樂器演奏 / 魔鏡走秀 --------
       activeInteraction.furnitureBop = true;
       renderKidRoomFurniture();
       applyActiveVehicleDOMSync();
@@ -2321,17 +2461,27 @@
         });
         addShowTimer(() => {
           triggerPetJellyBounce("anim-dress-spin");
-          speak("安可！安可！謝謝大家的熱烈掌聲～！🎵👏", true);
+          speak(
+            isBunny
+              ? "噹噹～小星星演奏完畢！謝謝小主人的拍拍手～🎵🌸"
+              : "安可！安可！這段搖滾節奏是不是超熱血呀～！🎵👏",
+            true
+          );
         }, 6800);
       } else if (f.svg === "pink_sofa" || f.svg === "blue_sofa" || f.svg === "pillows") {
         SFX.boing();
         addShowTimer(() => {
           SFX.boing();
-          activeInteraction.statusText = "🤸 把沙發當彈簧床高空翻滾跳！！";
+          activeInteraction.statusText = isBunny ? "🌸 在軟綿綿沙發上開心彈跳！" : "🤸 把沙發當彈簧床高空翻滾跳！！";
           renderActiveInteractionOverlay();
           triggerPetJellyBounce("anim-backflip-ok");
           spawnRoomPuff(startX, startY - 12, ["💖", "✨", "🎵"], 5, 50);
-          speak("嘿咻～！沙發軟QQ的當彈簧床跳超好玩！！🤸", true);
+          speak(
+            isBunny
+              ? "ㄉㄨㄞㄉㄨㄞ～軟綿綿的好像棉花糖喔，跳起來好開心～！🌸💖"
+              : "嘿咻～！沙發彈性一級棒，當彈簧床跳高高超好玩！！🤸⚡",
+            true
+          );
         }, 3200);
         addShowTimer(() => {
           SFX.squish();
@@ -2345,14 +2495,14 @@
           triggerPetJellyBounce("anim-backflip-ok");
           spawnRoomPuff(startX, startY - 14, ["🏀", "🔥", "💯"], 6, 56);
           confetti({ particleCount: 45, spread: 55, origin: { y: 0.5 } });
-          speak("起跳——空中大轉身轟炸籃框！！得分 💯！！🏀🔥", true);
+          speak("全力起跳——空中大轉身帥氣灌籃！！一百分得分！！🏀🔥", true);
         }, 3200);
       } else if (f.svg === "mirror") {
         addShowTimer(() => {
           SFX.dress();
           triggerPetJellyBounce("anim-dress-spin");
           spawnRoomPuff(startX, startY - 8, ["✨", "💎", "💖"], 6, 52);
-          speak("轉一圈看看～我今天這身打扮真是全宇宙最可愛！✨", true);
+          speak("轉個圈照照鏡子～今天這身打扮真是甜美又可愛！🎀✨", true);
         }, 2800);
         addShowTimer(() => {
           SFX.dress();
@@ -2361,9 +2511,9 @@
       } else if (f.svg === "dino_egg") {
         addShowTimer(() => {
           SFX.shock();
-          spawnRoomPuff(startX, startY - 8, ["🦖", "🥚", "💥"], 6, 52);
+          spawnRoomPuff(startX, startY - 8, ["🦖", "🥚", "✨"], 6, 52);
           triggerPetJellyBounce("anim-shock-jump");
-          speak("喀嚓！哇啊～小恐龍從蛋裡蹦出來跟我打招呼了！🦖", true);
+          speak("喀嚓！哇～可愛的小恐龍從蛋裡探出頭跟我擊掌耶！🦖🌟", true);
         }, 3500);
       } else {
         SFX.boing();
@@ -2656,7 +2806,7 @@
     let stuntCycleIdx = 0;
     let surpriseBalloonTimer = null;
 
-    const MAX_DAILY_BALLOONS = 10; // 每位寶貝每天最多只能領 2 次驚喜氣球，避免不做家事狂刷氣球！
+    const MAX_DAILY_BALLOONS = 10; // 每位寶貝每天最多只能領 10 次驚喜氣球
 
     function getKidTodayBalloonCount(kid) {
       if (!kid) return MAX_DAILY_BALLOONS;
@@ -2696,7 +2846,7 @@
         bf.style.top = `${Math.round(18 + Math.random() * 44)}%`;
       }, 2900);
 
-     // 每 5 分鐘飄過一次驚喜金幣氣球（嚴格限制：每位寶貝一天最多領 2 次，領滿當天不再出現）
+      // 每 5 分鐘飄過一次驚喜金幣氣球（嚴格限制：每位寶貝一天最多領 10 次，領滿當天不再出現）
       setInterval(() => {
         if (document.getElementById("kid-view")?.classList.contains("hidden")) return;
         if (decorateMode || !canKidGetBalloonToday(state.kids[currentKid])) return;
@@ -2755,9 +2905,14 @@
 
       if (!activeInteraction && !currentStunt) {
         triggerPetJellyBounce("anim-jelly-land");
+        const isBunny = isBunnyKid(currentKid);
         const msg = used >= MAX_DAILY_BALLOONS
-          ? `啵！撿到 3 金幣！今天的 ${MAX_DAILY_BALLOONS} 顆驚喜氣球都領完囉，快去做任務賺更多金幣吧！💪`
-          : `啵！撿到 3 金幣啦！（今天驚喜氣球 ${used}/${MAX_DAILY_BALLOONS}）🎈🪙`;
+          ? (isBunny
+              ? `啵！拿到 3 個亮晶晶金幣！今天的 ${MAX_DAILY_BALLOONS} 顆氣球都收集完囉，去做任務還有更多金幣喔～🌸`
+              : `啵！再得 3 金幣！今天 ${MAX_DAILY_BALLOONS} 顆氣球全數破關，快去挑戰家事任務賺大賞吧！💪`)
+          : (isBunny
+              ? `啵！好開心喔，撿到 3 個金幣囉！（今天驚喜氣球 ${used}/${MAX_DAILY_BALLOONS}）🎈💖`
+              : `啵！太讚啦，搶到 3 個金幣囉！（今天驚喜氣球 ${used}/${MAX_DAILY_BALLOONS}）🎈⚡`);
         speak(msg, true);
       }
       await saveState();
@@ -2810,12 +2965,18 @@
       clearTimeout(walkTimer);
       clearInterval(pawStepTimer);
       currentStunt = "stunt";
+      const isBunny = isBunnyKid(currentKid);
       SFX.shock();
       setPetFaceMood("sweat");
       setAvatarAnimPose("pet-idle");
       triggerPetJellyBounce("anim-shock-jump");
-      spawnRoomPuff(petX, petY - 10, ["😱", "🤢", "💦"], 5, 48);
-      speak("噫！！好臭好臭！差點踩到大便啦～快幫我清乾淨！🤢💩", true);
+      spawnRoomPuff(petX, petY - 10, ["😲", "💦", "🧹"], 5, 48);
+      speak(
+        isBunny
+          ? "呀～！差點踩到便便了，嚇了兔兔一跳～小主人快幫人家清乾淨嘛！💦"
+          : "哇啊！緊急閃避！差點踩到便便啦，小主人快幫我大掃除一下！💨",
+        true
+      );
 
       const escapeX = pPos.x < 50 ? Math.min(84, pPos.x + 34) : Math.max(16, pPos.x - 34);
       const mover = document.getElementById("pet-mover");
@@ -2872,7 +3033,12 @@
           setAvatarAnimPose("pet-dangling");
           setPetFaceMood("sweat");
           document.getElementById("pet-pose-wrap").style.transform = "scale(1.05)";
-          speak("哇啊啊～被夾到半空中晃來晃去了！好高喔～💦", true);
+          speak(
+            isBunnyKid(currentKid)
+              ? "呀～飛起來了！輕一點抱人家喔，要帶兔兔去哪裡玩呀？🌸"
+              : "喔喔喔！起飛啦！像超人一樣飛在半空中，超酷的～！🚀",
+            true
+          );
         }
         if (dragMoved) {
           autoPanViewport(e.clientX);
@@ -2887,7 +3053,9 @@
           if (hitFid) {
             const hitItem = getFurnitureCatalog(currentKid).find(x => x.id === hitFid);
             if (hitItem) {
-              document.getElementById("pet-speech").textContent = `放開手就可以玩【${hitItem.name}】囉！✨`;
+              document.getElementById("pet-speech").textContent = isBunnyKid(currentKid)
+                ? `放開手手，兔兔就可以玩【${hitItem.name}】囉！💖`
+                : `瞄準成功！放手就能馬上玩【${hitItem.name}】啦！⚡`;
             }
           }
         }
@@ -2920,8 +3088,13 @@
               setAvatarAnimPose("pet-idle");
               SFX.squish();
               triggerPetJellyBounce("anim-jelly-land");
-              spawnRoomPuff(petX, petY + 5, "💨", 2, 26);
-              speak("咚！像果凍布丁一樣Q彈安全落地～🍮", true);
+              spawnRoomPuff(petX, petY + 5, "✨", 2, 26);
+              speak(
+                isBunnyKid(currentKid)
+                  ? "ㄉㄨㄞ～像草莓布丁一樣軟綿綿安全落地囉！🍮🌸"
+                  : "咚！完美英雄落地！Q彈滿分，隨時準備出發！⚡🌟",
+                true
+              );
               checkAndReactToPoop();
             }, 350);
           } else {
@@ -3000,29 +3173,50 @@
 
       currentStunt = "stunt";
       setAvatarAnimPose("pet-idle");
+      const isBunny = isBunnyKid(currentKid);
       const willFail = backflipFailToggle;
       backflipFailToggle = !backflipFailToggle;
 
       SFX.boing();
       if (!willFail) {
-        speak("看我的超帥特技——空中 360 度後空翻！！🤸✨", true);
+        speak(
+          isBunny
+            ? "看兔兔的優雅體操——空中輕盈轉一圈～！🎀✨"
+            : "看我的必殺特技——空中三百六十度大空翻！！🤸🔥",
+          true
+        );
         triggerPetJellyBounce("anim-backflip-ok");
         setTimeout(() => {
           if (activeInteraction) return;
           SFX.squish();
-          spawnRoomPuff(petX, petY - 8, ["🌟", "👏", "✨"], 5, 48);
-          speak("嘿嘿！10分滿分完美落地！我厲害吧～😎", true);
+          spawnRoomPuff(petX, petY - 8, isBunny ? ["🌸", "👏", "✨"] : ["🌟", "👏", "🔥"], 5, 48);
+          speak(
+            isBunny
+              ? "耶～完美墊腳尖落地！快給人家拍拍手嘛～🌸👏"
+              : "嘿嘿！十分滿分帥氣落地！有沒有超厲害～！😎🌟",
+            true
+          );
         }, 800);
         setTimeout(() => { if (currentStunt === "stunt") currentStunt = null; }, 1120);
       } else {
-        speak("再翻一個更厲害的——咦？腳滑了一下？！", true);
+        speak(
+          isBunny
+            ? "再跳一個更漂亮的——呀！長耳朵勾到風了？！"
+            : "再來一招超級大翻滾——咦？！腳滑了一下？！",
+          true
+        );
         triggerPetJellyBounce("anim-backflip-fail");
         setTimeout(() => {
           if (activeInteraction) return;
           SFX.splat();
           setPetFaceMood("fall");
-          spawnRoomPuff(petX, petY + 2, ["💥", "💫", "💦"], 5, 46);
-          speak("啪！！好痛喔…剛、剛剛是地板太滑了啦！沒人看到吧😳", true);
+          spawnRoomPuff(petX, petY + 2, ["💫", "✨", "💦"], 5, 46);
+          speak(
+            isBunny
+              ? "噗通～跌坐到地上了…嗚嗚人家只是想坐下來休息一下啦～😳🌸"
+              : "咚！！哎呀跌個四腳朝天…哈哈沒事沒事，地板太滑了啦！😆💦",
+            true
+          );
         }, 700);
         setTimeout(() => {
           if (!activeInteraction) setPetFaceMood("normal");
@@ -3031,7 +3225,7 @@
       }
     };
 
-    window.triggerRainbowFart = () => {
+    window.triggerCuteMagic = () => {
       if (decorateMode || isDraggingPet) return;
       if (activeInteraction) stopInteraction(false);
       if (currentStunt) return;
@@ -3039,24 +3233,35 @@
       clearInterval(pawStepTimer);
 
       currentStunt = "stunt";
+      const isBunny = isBunnyKid(currentKid);
       setAvatarAnimPose("pet-idle");
-      SFX.fart();
+      SFX.sparkle();
       setPetFaceMood("blush");
 
-      const flipper = document.getElementById("pet-flipper");
-      const facingLeft = flipper?.style.transform.includes("-1");
-      spawnRoomPuff(facingLeft ? petX + 7 : petX - 7, petY + 3, ["💨", "🌸", "🌈", "💖"], 6, 50);
-      triggerPetJellyBounce("anim-jelly-land");
-      speak("噗～♪ 啊！！不、不是我放的屁！是草莓蛋糕的香味啦！！😳🌸", true);
+      spawnRoomPuff(
+        petX,
+        petY - 8,
+        isBunny ? ["🌸", "💖", "✨", "🍓", "🎀"] : ["⚡", "🌟", "🔥", "✨", "🏆"],
+        7,
+        54
+      );
+      triggerPetJellyBounce("anim-dress-spin");
+      speak(
+        isBunny
+          ? "啾啾～轉圈圈變出滿滿的粉紅愛心花瓣！兔兔最喜歡你囉～🌸💖"
+          : "嗷嗚～！元氣能量百分之百大爆發！今天也要一起開心大冒險喔！⚡🌟",
+        true
+      );
 
       setTimeout(() => {
         if (activeInteraction) return;
         currentStunt = null;
-        const shyX = petX > 50 ? Math.max(18, petX - 24) : Math.min(82, petX + 24);
-        movePetTo(shyX, petY, 1.35);
+        const nextX = petX > 50 ? Math.max(18, petX - 20) : Math.min(82, petX + 20);
+        movePetTo(nextX, petY, 1.25);
         setTimeout(() => { if (!activeInteraction && !currentStunt) setPetFaceMood("normal"); }, 1200);
-      }, 650);
+      }, 850);
     };
+    window.triggerRainbowFart = window.triggerCuteMagic;
 
     window.triggerHungryDrool = () => {
       if (decorateMode || isDraggingPet) return;
@@ -3066,12 +3271,18 @@
       clearInterval(pawStepTimer);
 
       currentStunt = "stunt";
+      const isBunny = isBunnyKid(currentKid);
       setAvatarAnimPose("pet-idle");
       setPetFaceMood("drool");
       document.getElementById("pet-thought")?.classList.remove("hidden");
-      playSlideTone(240, 140, 0.24, "triangle", 0.15);
-      playSlideTone(190, 118, 0.26, "triangle", 0.15, 0.26);
-      speak("咕嚕嚕～好想吃豪華壽司、特濃拉麵跟滿漢大餐喔…🤤", true);
+      playSlideTone(280, 180, 0.22, "sine", 0.13);
+      playSlideTone(240, 150, 0.24, "sine", 0.13, 0.24);
+      speak(
+        isBunny
+          ? "小肚肚咕嚕咕嚕叫了～人家好想吃甜甜糖果跟豪華壽司喔～🍓🍣"
+          : "咕嚕嚕～！肚子好餓喔，好想大口吃特濃拉麵跟滿漢大餐啊！🍜🍱",
+        true
+      );
 
       setTimeout(() => {
         document.getElementById("pet-thought")?.classList.add("hidden");
@@ -3086,7 +3297,7 @@
       if (decorateMode) return;
       const actions = [
         window.triggerPetBackflip,
-        window.triggerRainbowFart,
+        window.triggerCuteMagic,
         window.triggerHungryDrool
       ];
       const fn = actions[stuntCycleIdx % actions.length];
@@ -3117,7 +3328,7 @@
       } else if (roll < 0.88) {
         window.triggerPetBackflip();
       } else if (roll < 0.95) {
-        window.triggerRainbowFart();
+        window.triggerCuteMagic();
       } else {
         window.triggerHungryDrool();
       }
@@ -3685,7 +3896,11 @@
         cleanBtn.disabled = false;
         cleanBtn.textContent = "🧹 清大便 (免費)";
         cleanBtn.className = "bg-emerald-500 active:scale-95 text-white font-black py-2.5 rounded-2xl shadow-md text-xs sm:text-sm transition animate-pulse";
-        if (!activeInteraction && !decorateMode) document.getElementById("pet-speech").textContent = "哎呀！我大便了，快幫我清乾淨吧！💩";
+        if (!activeInteraction && !decorateMode) {
+          document.getElementById("pet-speech").textContent = isBunny
+            ? "嗚嗚～角落有便便，可以幫人家掃乾淨嗎？拜託拜託～🧹✨"
+            : "報告小主人！房間有便便出現啦，快拿掃把一起大掃除吧！🧹✨";
+        }
       } else {
         poopEl.classList.add("hidden");
         cleanBtn.disabled = true;
@@ -4076,7 +4291,7 @@
       const whEl = document.getElementById("webhook-input");
       if (whEl && document.activeElement !== whEl) whEl.value = state.discordWebhook || "";
     }
-    // ========== 第 2 段結束，第 3 段請直接接在下一行 ==========
+
     // ================= 小孩互動邏輯 =================
     window.switchKid = (k) => {
       if (!state.kids[k]) return;
@@ -4085,7 +4300,18 @@
       if (decorateMode) toggleDecorateMode();
       previewClothes = {};
       currentKid = k;
-      speak(`現在是${state.kids[k].name}的${getEvolutionInfo(getKidPetType(k), state.kids[k].level).title}`);
+      const isBunny = isBunnyKid(k);
+      const sp = document.getElementById("pet-speech");
+      if (sp && !state.kids[k].hasPoop) {
+        sp.textContent = isBunny
+          ? "抱我去家具玩耍，或摸摸我的小肚肚陪人家聊天嘛～🌸✨"
+          : "快帶我去玩酷炫家具，或點點我一起做特技大冒險吧！⚡🌟";
+      }
+      speak(
+        isBunny
+          ? `嗨～我是${state.kids[k].name}的${getEvolutionInfo(getKidPetType(k), state.kids[k].level).title}，一起玩嘛！`
+          : `嘿！我是${state.kids[k].name}的${getEvolutionInfo(getKidPetType(k), state.kids[k].level).title}，準備出發囉！`
+      );
       renderKidView();
     };
     window.setKidTab = (t) => {
@@ -4111,6 +4337,156 @@
       document.getElementById("food-modal").classList.add("hidden");
     };
 
+    // ================= 購買前直式減法教學確認視窗 =================
+    let _buyConfirmResolver = null;
+
+    function buildVerticalSubHTML(orig, cost) {
+      const rem = orig - cost;
+      const len = Math.max(String(orig).length, String(cost).length);
+      const placeNames = ["個位", "十位", "百位", "千位", "萬位"];
+      const placeShort = ["個", "十", "百", "千", "萬"];
+
+      const aDigits = String(orig).padStart(len, " ").split("").map(c => c === " " ? null : Number(c));
+      const bDigits = String(cost).padStart(len, " ").split("").map(c => c === " " ? null : Number(c));
+      const rDigits = String(rem).padStart(len, " ").split("").map(c => c === " " ? null : Number(c));
+
+      const work = aDigits.map(d => d === null ? 0 : d);
+      const borrowedFrom = Array(len).fill(false);
+      const borrowedTo = Array(len).fill(false);
+      const afterBorrowVal = Array(len).fill(null);
+      const steps = [];
+
+      for (let i = len - 1; i >= 0; i--) {
+        const pName = placeNames[len - 1 - i] || "";
+        const topNow = work[i];
+        const bot = bDigits[i] ?? 0;
+        if (aDigits[i] === null && bot === 0) continue;
+
+        if (topNow < bot) {
+          borrowedTo[i] = true;
+          let j = i - 1;
+          while (j >= 0 && work[j] === 0) {
+            borrowedFrom[j] = true;
+            work[j] = 9;
+            afterBorrowVal[j] = 9;
+            j--;
+          }
+          if (j >= 0) {
+            borrowedFrom[j] = true;
+            work[j] -= 1;
+            afterBorrowVal[j] = work[j];
+          }
+          const newTop = topNow + 10;
+          steps.push(`${pName}：${topNow} 不夠減 ${bot}，向旁邊借 1 變 ${newTop}，${newTop} − ${bot} ＝ ${newTop - bot}`);
+        } else if (bDigits[i] !== null || borrowedFrom[i]) {
+          const hint = borrowedFrom[i]
+            ? (aDigits[i] === 0 ? `借位後剩 ${topNow}，` : `被借走 1 剩 ${topNow}，`)
+            : "";
+          steps.push(`${pName}：${hint}${topNow} − ${bot} ＝ ${topNow - bot}`);
+        }
+      }
+
+      const hasBorrow = borrowedTo.some(Boolean);
+      const cols = len + 1;
+      const gridStyle = `display:grid; grid-template-columns: repeat(${cols}, 2.4rem); justify-content:center; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0;`;
+
+      const placeRow = `<div></div>` + Array.from({ length: len }, (_, i) =>
+        `<div class="text-center text-[11px] font-bold text-slate-400" style="font-family:inherit;">${placeShort[len - 1 - i] || ""}</div>`
+      ).join("");
+
+      const borrowRow = hasBorrow ? `
+        <div style="${gridStyle}" class="mb-0.5">
+          <div></div>
+          ${Array.from({ length: len }, (_, i) => {
+            if (borrowedTo[i]) return `<div class="text-center text-xs font-black text-orange-500">10</div>`;
+            if (afterBorrowVal[i] !== null) return `<div class="text-center text-xs font-black text-rose-500">${afterBorrowVal[i]}</div>`;
+            return `<div></div>`;
+          }).join("")}
+        </div>` : "";
+
+      const topRow = `<div></div>` + aDigits.map((d, i) => {
+        if (d === null) return `<div></div>`;
+        const cls = borrowedFrom[i] ? "line-through text-slate-300" : "text-slate-800";
+        return `<div class="text-center text-2xl font-black leading-tight ${cls}">${d}</div>`;
+      }).join("");
+
+      const botRow = `<div class="text-center text-2xl font-black text-rose-500 leading-tight">−</div>` + bDigits.map(d =>
+        `<div class="text-center text-2xl font-black text-rose-600 leading-tight">${d === null ? "" : d}</div>`
+      ).join("");
+
+      const ansRow = `<div></div>` + rDigits.map(d =>
+        `<div class="text-center text-2xl font-black text-emerald-600 leading-tight">${d === null ? "" : d}</div>`
+      ).join("");
+
+      const stepsHtml = steps.map((s, idx) =>
+        `<div class="text-xs font-bold text-slate-600"><span class="text-indigo-500 font-black">${idx + 1}.</span> ${s}</div>`
+      ).join("");
+
+      return `
+        <div class="bg-white rounded-2xl p-3 border-2 border-indigo-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-indigo-700">✏️ 直式減法小教室</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${hasBorrow ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-600"}">
+              ${hasBorrow ? "💡 需要借位喔！" : "✨ 不用借位"}
+            </span>
+          </div>
+          <div class="bg-slate-50 rounded-xl py-2.5 px-2">
+            <div style="${gridStyle}" class="mb-0.5">${placeRow}</div>
+            ${borrowRow}
+            <div style="${gridStyle}">${topRow}</div>
+            <div style="${gridStyle}" class="pb-1 border-b-2 border-slate-700">${botRow}</div>
+            <div style="${gridStyle}" class="pt-1">${ansRow}</div>
+          </div>
+          <div class="space-y-1 pt-0.5">${stepsHtml}</div>
+        </div>`;
+    }
+
+    function confirmPurchaseWithMath({ icon, name, cost, currentCoins, actionLabel = "確定購買", extraNote = "" }) {
+      return new Promise((resolve) => {
+        _buyConfirmResolver = resolve;
+        const rem = currentCoins - cost;
+        const noteHtml = extraNote
+          ? `<div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold rounded-2xl px-3 py-2">${escapeHtml(extraNote)}</div>`
+          : "";
+
+        document.getElementById("buy-confirm-body").innerHTML = `
+          <div class="flex items-center gap-3 bg-white rounded-2xl p-3 border border-amber-200">
+            <div class="text-4xl leading-none">${icon || "🛍️"}</div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-400">準備購買</div>
+              <div class="font-black text-base text-slate-800 truncate">${escapeHtml(name)}</div>
+            </div>
+          </div>
+          ${noteHtml}
+          <div class="bg-amber-100/80 rounded-2xl p-3 border border-amber-300 text-center space-y-1">
+            <div class="text-xs font-black text-amber-800">原本金幣 － 購買金額 ＝ 剩餘金幣</div>
+            <div class="text-lg font-black text-slate-800">
+              <span class="text-amber-700">${currentCoins}</span>
+              <span class="text-rose-500 mx-1">−</span>
+              <span class="text-rose-600">${cost}</span>
+              <span class="text-slate-500 mx-1">＝</span>
+              <span class="text-emerald-600">${rem} 🪙</span>
+            </div>
+          </div>
+          ${buildVerticalSubHTML(currentCoins, cost)}
+        `;
+
+        document.getElementById("buy-confirm-ok-btn").textContent = `✅ ${actionLabel}`;
+        document.getElementById("buy-confirm-modal").classList.remove("hidden");
+        playTone(587, 0.1);
+        speak(`買${name}要 ${cost} 個金幣，原本 ${currentCoins} 減 ${cost}，會剩下 ${rem} 個金幣，確定要買嗎？`);
+      });
+    }
+
+    window.resolveBuyConfirm = (ok) => {
+      document.getElementById("buy-confirm-modal").classList.add("hidden");
+      if (_buyConfirmResolver) {
+        const fn = _buyConfirmResolver;
+        _buyConfirmResolver = null;
+        fn(Boolean(ok));
+      }
+    };
+
     window.feedPetWith = async (foodId) => {
       const kid = state.kids[currentKid];
       const petType = getKidPetType(currentKid);
@@ -4118,27 +4494,37 @@
       if (!food) return;
 
       // 吃飽防呆保護 1：已經 100% 滿就不扣錢，讓寵物拍拍肚子提醒
+      const isBunny = petType === "bunny";
       if (kid.hunger >= 100) {
         closeFoodMenu();
         SFX.boing();
         triggerPetJellyBounce("anim-jelly-land");
         spawnRoomPuff(petX, petY - 8, ["😋", "✨", "💖"], 4, 40);
-        speak("我已經吃超飽吃不下囉！", true);
+        speak(
+          isBunny
+            ? "小肚肚已經圓滾滾吃超飽囉，等一下再吃嘛～🍓💖"
+            : "哇～肚子已經百分之百超飽啦！先帶我去運動玩耍吧！💪✨",
+          true
+        );
         return;
       }
 
       if (kid.coins < food.cost) return speak("金幣不夠喔，快去做任務賺金幣吧！");
 
-      // 吃飽防呆保護 2：若吃這道菜會溢出 100% 太多（超過 30%），先跳確認避免誤點噴金幣
+      // 吃飽防呆保護 2 + 減法確認視窗
       const overflow = (kid.hunger + food.hunger) - 100;
-      if (overflow >= 30) {
-        const ok = confirm(
-          `目前飽食度已經 ${kid.hunger}% 囉！\n` +
-          `吃【${food.name}】(+${food.hunger}%飽) 會多出 ${overflow}% 飽食度。\n\n` +
-          `確定要花 ${food.cost} 🪙 餵牠嗎？（經驗值 +${food.exp} 仍會完整獲得）`
-        );
-        if (!ok) return;
-      }
+      const overflowNote = overflow >= 30
+        ? `⚠️ 目前飽食度已經 ${kid.hunger}%，吃這道會多出 ${overflow}% 喔！（經驗值 +${food.exp} 仍會完整獲得）`
+        : "";
+      const ok = await confirmPurchaseWithMath({
+        icon: food.icon,
+        name: food.name,
+        cost: food.cost,
+        currentCoins: kid.coins,
+        actionLabel: "確定餵牠吃",
+        extraNote: overflowNote
+      });
+      if (!ok) return;
 
       const oldStage = getEvolutionInfo(petType, kid.level).stage;
       kid.coins -= food.cost;
@@ -4168,16 +4554,28 @@
         const newEvo = getEvolutionInfo(petType, kid.level);
         if (newEvo.stage > oldStage) {
           confetti({ particleCount: 150, spread: 90 });
-          document.getElementById("pet-speech").textContent = `吃了${food.name}長大變身啦！✨`;
-          speak(`吃了${food.name}好開心！進化成${newEvo.title}了！`);
+          speak(
+            isBunny
+              ? `哇～吃了${food.name}充滿魔法能量，長大變身成${newEvo.title}囉！🌸✨`
+              : `嗷嗚～！吃了${food.name}能量大爆發，進化成超帥的${newEvo.title}啦！🔥✨`,
+            true
+          );
         } else {
           confetti({ particleCount: 90, spread: 70 });
-          document.getElementById("pet-speech").textContent = `${food.name}超好吃！升到 Lv.${kid.level} 啦！`;
-          speak(`哇！吃了${food.name}升級到第 ${kid.level} 級了！`);
+          speak(
+            isBunny
+              ? `好幸福喔！${food.name}甜甜超好吃，升到第 ${kid.level} 級囉！💖`
+              : `太美味啦！吃了${food.name}元氣滿滿，衝上第 ${kid.level} 級囉！⚡`,
+            true
+          );
         }
       } else {
-        document.getElementById("pet-speech").textContent = `${food.name}好好吃喔！謝謝你！${food.icon}`;
-        speak(`${food.name}好好吃喔！謝謝你！`);
+        speak(
+          isBunny
+            ? `姆姆～${food.name}好好吃喔！謝謝小主人餵人家～${food.icon}💕`
+            : `啊姆啊姆！${food.name}超讚超好吃！謝謝小主人！${food.icon}🌟`,
+          true
+        );
       }
 
       playTone(660, 0.16);
@@ -4193,6 +4591,7 @@
       }
       if (currentStunt === "dizzy") return;
 
+      const isBunny = isBunnyKid(currentKid);
       pokeComboCount++;
       clearTimeout(pokeComboResetTimer);
       pokeComboResetTimer = setTimeout(() => { pokeComboCount = 0; }, 2200);
@@ -4205,8 +4604,13 @@
         SFX.dizzy();
         setAvatarAnimPose("pet-dizzy");
         setPetFaceMood("dizzy");
-        spawnRoomPuff(petX, petY - 12, ["🌀", "💫", "🐤"], 6, 52);
-        speak("救命啊～肚肚被戳到眼冒蚊香了～好多小鴨子在轉圈圈🌀", true);
+        spawnRoomPuff(petX, petY - 12, isBunny ? ["💫", "🌸", "⭐"] : ["🌀", "💫", "⚡"], 6, 52);
+        speak(
+          isBunny
+            ? "嗚哇～轉圈圈眼花撩亂了，好多小星星在頭上飛呀～💫🌸"
+            : "哇啊啊～被連擊到頭暈目眩啦！房間在轉圈圈囉～🌀💫",
+          true
+        );
 
         setTimeout(() => {
           if (currentStunt === "dizzy" && !activeInteraction) {
@@ -4214,7 +4618,12 @@
             setAvatarAnimPose("pet-idle");
             setPetFaceMood("normal");
             triggerPetJellyBounce("anim-jelly-land");
-            speak("呼～終於不暈了！你的手速也太快了吧！😆", true);
+            speak(
+              isBunny
+                ? "呼～終於不暈了！小主人摸摸的速度也太快了吧～💕"
+                : "嘿咻！原地滿血復活！小主人的閃電快手太強啦！😆⚡",
+              true
+            );
           }
         }, 3300);
         return;
@@ -4224,24 +4633,38 @@
         SFX.boing();
         triggerPetJellyBounce("anim-jelly-land");
         setPetFaceMood("blush");
-        spawnRoomPuff(petX, petY - 8, ["😳", "💢", "💗"], 3, 36);
-        speak("哎呀～不要一直狂戳人家肚肚啦！超癢的耶😳", true);
+        spawnRoomPuff(petX, petY - 8, isBunny ? ["😳", "🌸", "💗"] : ["😆", "⚡", "🌟"], 3, 36);
+        speak(
+          isBunny
+            ? "哎呀～小肚肚好癢喔，一直摸人家會害羞臉紅紅啦～😳🌸"
+            : "哇哈哈～搔癢攻擊太猛啦！再戳下去我要笑到翻過去囉！😆⚡",
+          true
+        );
         setTimeout(() => { if (!activeInteraction && !currentStunt) setPetFaceMood("normal"); }, 1100);
         return;
       }
 
       SFX.boing();
       triggerPetJellyBounce("anim-jelly-land");
-      spawnRoomPuff(petX, petY - 10, ["💖", "✨", "🎵"], 3, 38);
+      spawnRoomPuff(petX, petY - 10, isBunny ? ["💖", "🌸", "✨"] : ["⚡", "🌟", "🎵"], 3, 38);
       const kid = state.kids[currentKid];
+      const bunnyLines = [
+        "嘿嘿～輕輕摸摸好舒服喔，兔兔最喜歡陪你玩了！🌸💖",
+        "抱我去坐小跑車或家具，人家穿新衣服玩超可愛喔！🎀✨",
+        "點點右下角的「耍寶特技」，看兔兔轉圈圈撒花瓣魔法！🪄",
+        "今天一起乖乖做任務存金幣，買漂亮新衣服跟點心吧！🍓"
+      ];
+      const tigerLines = [
+        "哈哈！好癢喔！小主人今天也元氣滿滿耶，來擊掌！🐾⚡",
+        "快把我放到跑車、消防車或家具上，穿帥氣新衣直接出發！🏎️🔥",
+        "點右下角的「耍寶特技」，看本虎王表演超帥空中大空翻！🤸🌟",
+        "衝啊！一起完成家事任務賺金幣，升級超豪華大房間吧！🏆"
+      ];
       const msg = kid.hasPoop
-        ? "哎呀！房間有臭臭的大便💩，快幫我掃乾淨嘛！"
-        : [
-            "嘿嘿～好癢喔哈哈！連戳我5下我會頭暈喔！😆",
-            "把我拖到車子或家具上，我穿新衣服也能直接玩喔！✨",
-            "點右下角的「耍寶特技」看我表演後空翻！🤸",
-            "我想吃豪華壽司跟特濃拉麵！🍣🍜"
-          ][Math.floor(Math.random() * 4)];
+        ? (isBunny
+            ? "嗚嗚～角落有便便，可以幫人家掃乾淨嗎？拜託拜託～🧹✨"
+            : "報告小主人！房間有便便出現啦，快拿掃把一起大掃除吧！🧹✨")
+        : (isBunny ? bunnyLines : tigerLines)[Math.floor(Math.random() * 4)];
       speak(msg, true);
     };
 
@@ -4249,6 +4672,7 @@
       const kid = state.kids[currentKid];
       if (!kid.hasPoop) return;
       const petType = getKidPetType(currentKid);
+      const isBunny = petType === "bunny";
       const oldStage = getEvolutionInfo(petType, kid.level).stage;
       kid.hasPoop = false;
       kid.exp += 5;
@@ -4262,10 +4686,19 @@
       confetti({ particleCount: 55, spread: 60, origin: { y: 0.55 } });
       if (leveledUp) {
         const newEvo = getEvolutionInfo(petType, kid.level);
-        speak(newEvo.stage > oldStage ? `房間變香香了！而且進化成${newEvo.title}囉！` : `房間變香香了！升級到第 ${kid.level} 級囉！`);
+        speak(
+          newEvo.stage > oldStage
+            ? (isBunny ? `房間變香噴噴了，而且人家變身成${newEvo.title}囉！🌸✨` : `大掃除完成！而且我進化成超帥的${newEvo.title}囉！🔥✨`)
+            : (isBunny ? `房間變得好乾淨喔，還升到第 ${kid.level} 級囉！💖` : `大掃除大成功！元氣滿滿升到第 ${kid.level} 級囉！⚡`),
+          true
+        );
       } else {
-        document.getElementById("pet-speech").textContent = "房間變香香了！謝謝你幫我清大便！✨";
-        speak("房間變香香了！謝謝你幫我清理大便，你好棒喔！");
+        speak(
+          isBunny
+            ? "哇～房間變得香噴噴又亮晶晶！謝謝小主人，最愛你了～🌸💖"
+            : "耶！大掃除完成，房間超乾淨！小主人你太棒啦！🌟👍",
+          true
+        );
       }
       await saveState();
     };
@@ -4275,6 +4708,14 @@
       if (kid.houseLevel >= 4) return;
       const nextHouse = getHouseConfig(currentKid, kid.houseLevel + 1);
       if (kid.coins < nextHouse.cost) return speak(`升級成${nextHouse.name}需要 ${nextHouse.cost} 個金幣喔！房子會變超大的！`);
+      const ok = await confirmPurchaseWithMath({
+        icon: nextHouse.icon,
+        name: `升級${nextHouse.name}`,
+        cost: nextHouse.cost,
+        currentCoins: kid.coins,
+        actionLabel: "確定升級"
+      });
+      if (!ok) return;
       kid.coins -= nextHouse.cost;
       kid.houseLevel = nextHouse.level;
       confetti({ particleCount: 140, spread: 85 });
@@ -4308,10 +4749,23 @@
       const item = getClothesCatalog(currentKid).find(c => c.id === cid);
       if (!item || item.ready3d === false) return speak("這件衣服還在製作中喔！");
       if (kid.coins < item.cost) return speak("金幣還不夠喔！");
+      const ok = await confirmPurchaseWithMath({
+        icon: item.icon,
+        name: item.name,
+        cost: item.cost,
+        currentCoins: kid.coins,
+        actionLabel: "確定購買"
+      });
+      if (!ok) return;
       kid.coins -= item.cost; kid.ownedClothes.push(cid); kid.equipped[item.slot] = cid;
       delete previewClothes[item.slot];
       confetti({ particleCount: 55, spread: 55 }); SFX.dress();
-      speak(`買到${item.name}了！轉一圈～穿起來超可愛！✨`, true);
+      speak(
+        isBunnyKid(currentKid)
+          ? `哇～買到${item.name}了！轉一圈看看，是不是超甜美超可愛呀？🎀✨`
+          : `太帥啦！換上新買的${item.name}，威風凜凜超有精神！⚡🌟`,
+        true
+      );
       await saveState();
       setTimeout(() => {
         triggerPetJellyBounce("anim-dress-spin");
@@ -4347,6 +4801,14 @@
       const item = getFurnitureCatalog(currentKid).find(f => f.id === fid);
       if (!item || item.ready3d === false) return speak("這件家具還在製作中喔！");
       if (kid.coins < item.cost) return speak("金幣還不夠喔！");
+      const ok = await confirmPurchaseWithMath({
+        icon: item.icon,
+        name: item.name,
+        cost: item.cost,
+        currentCoins: kid.coins,
+        actionLabel: "確定購買"
+      });
+      if (!ok) return;
       kid.coins -= item.cost; kid.ownedFurniture.push(fid); kid.placedFurniture.push(fid);
       confetti({ particleCount: 50, spread: 50 }); playTone(659, 0.15);
       speak(`買到${item.name}了！可以自由拖動擺位，也能把寵物拖上去玩喔！`); await saveState();
@@ -4385,6 +4847,14 @@
       const item = state.shop.find(s => s.id === shopId);
       const kid = state.kids[currentKid];
       if (!item || kid.coins < item.coins) return;
+      const ok = await confirmPurchaseWithMath({
+        icon: item.icon,
+        name: item.title,
+        cost: item.coins,
+        currentCoins: kid.coins,
+        actionLabel: "確定兌換"
+      });
+      if (!ok) return;
       kid.coins -= item.coins;
       if (!state.redemptions) state.redemptions = [];
       state.redemptions.push({ id: "r" + Date.now(), kidId: currentKid, title: item.title, icon: item.icon });
