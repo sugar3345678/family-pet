@@ -1609,7 +1609,7 @@ import("./voices/manifest.js")
       const edgeTTSVoice = getEdgeTTSVoice(text, isBunny);
       if (edgeTTSVoice) {
         try {
-          const audio = new Audio(`./voices/${edgeTTSVoice}`);
+          const audio = new Audio(`./voices/edge_tts/${edgeTTSVoice}`);
           audio.volume = 0.95;
           currentVoiceAudio = audio;
           const p = audio.play();
