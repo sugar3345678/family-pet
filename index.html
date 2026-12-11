@@ -3274,13 +3274,12 @@
       }, 3300);
     };
 
-    window.playNextFunnyStunt = () => {
+   window.playNextFunnyStunt = () => {
       if (decorateMode) return;
-      const actions = [
-        window.triggerPetBackflip,
-        window.triggerCuteMagic,
-        window.triggerHungryDrool
-      ];
+      const kid = state.kids[currentKid];
+      const actions = (kid && kid.hunger < 60)
+        ? [window.triggerPetBackflip, window.triggerCuteMagic, window.triggerHungryDrool]
+        : [window.triggerPetBackflip, window.triggerCuteMagic];
       const fn = actions[stuntCycleIdx % actions.length];
       stuntCycleIdx++;
       fn();
@@ -3306,12 +3305,10 @@
       lastAutoTalkAt = now;
       if (kid && kid.hunger < 45) {
         window.triggerHungryDrool();
-      } else if (roll < 0.88) {
+      } else if (roll < 0.90) {
         window.triggerPetBackflip();
-      } else if (roll < 0.95) {
-        window.triggerCuteMagic();
       } else {
-        window.triggerHungryDrool();
+        window.triggerCuteMagic();
       }
     }, 10000);
 
