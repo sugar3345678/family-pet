@@ -636,11 +636,11 @@
     </div>
 
     <!-- 萌寵美食點餐單彈窗 -->
-    <div id="food-modal" onclick="closeFoodMenu()" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3">
+    <div id="food-modal" onclick="closeFoodMenu(true)" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3">
       <div onclick="event.stopPropagation()" class="bg-amber-50 w-full max-w-2xl max-h-[88vh] rounded-3xl shadow-2xl border-4 border-amber-300 flex flex-col overflow-hidden">
         <div class="bg-gradient-to-r from-orange-400 to-amber-400 px-4 py-3 flex items-center justify-between text-white">
           <div class="font-black text-lg">🍽️ 萌寵美食餐廳</div>
-          <button onclick="closeFoodMenu()" class="bg-white/25 hover:bg-white/40 text-white font-black px-3 py-1 rounded-xl text-sm">✕ 關閉</button>
+          <button onclick="closeFoodMenu(true)" class="bg-white/25 hover:bg-white/40 text-white font-black px-3 py-1 rounded-xl text-sm">✕ 關閉</button>
         </div>
         <div class="bg-white px-4 py-2 border-b border-amber-100 flex items-center justify-between text-sm font-black">
           <span class="text-amber-700">🪙 金幣：<span id="modal-coins">0</span></span>
@@ -783,6 +783,7 @@
     import { initializeFirestore, doc, setDoc, onSnapshot, getDocFromServer } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { firebaseConfig } from "./config.js";
+    import { VOICE_CLIPS } from "./voices/manifest.js";
 
     // ================= 系統架構摘要與除錯日誌攔截器 =================
     const DISCORD_BOT_INVITE_URL = "https://discord.com/oauth2/authorize?client_id=1580397701802102846&permissions=84992&integration_type=0&scope=bot+applications.commands";
@@ -1347,6 +1348,44 @@
       return needSync;
     }
 
+    // ================= Edge TTS 語音映射系統 =================
+    // 從 mapping.json 載入的 Edge TTS 語音映射
+    let EDGE_TTS_MAPPING = {};
+    
+    // 載入 mapping.json
+    async function loadEdgeTTSMapping() {
+      try {
+        const response = await fetch('./voices/edge_tts/mapping.json');
+        EDGE_TTS_MAPPING = await response.json();
+        console.log(`Edge TTS 映射已載入: ${Object.keys(EDGE_TTS_MAPPING).length} 個台詞`);
+      } catch (error) {
+        console.error('載入 Edge TTS 映射失敗:', error);
+        // 使用默認的按鈕語音映射
+        EDGE_TTS_MAPPING = {
+          "家事小任務！做完任務請爸爸媽媽檢查，就可以領金幣喔！": { girl: "edge_tts/tab_tasks_girl.mp3", boy: "edge_tts/tab_tasks_boy.mp3" },
+          "家事任務挑戰！完成任務給爸爸媽媽檢查，就能賺金幣囉！": { girl: "edge_tts/tab_tasks_girl.mp3", boy: "edge_tts/tab_tasks_boy.mp3" },
+          "衣櫃換裝！來幫兔兔挑選漂亮的衣服跟飾品吧！": { girl: "edge_tts/tab_wardrobe_girl.mp3", boy: "edge_tts/tab_wardrobe_boy.mp3" },
+          "衣櫃換裝！快幫我換上超帥氣的帽子跟裝備吧！": { girl: "edge_tts/tab_wardrobe_girl.mp3", boy: "edge_tts/tab_wardrobe_boy.mp3" },
+          "互動家具店！買喜歡的家具擺進房間，可以抱我上去玩喔！": { girl: "edge_tts/tab_furniture_girl.mp3", boy: "edge_tts/tab_furniture_boy.mp3" },
+          "酷炫家具店！買家具擺進房間，就能帶我上去玩囉！": { girl: "edge_tts/tab_furniture_girl.mp3", boy: "edge_tts/tab_furniture_boy.mp3" },
+          "獎勵商店！存夠金幣就可以跟爸爸媽媽換禮物喔！": { girl: "edge_tts/tab_shop_girl.mp3", boy: "edge_tts/tab_shop_boy.mp3" },
+          "獎勵商店！努力存金幣，就能跟爸爸媽媽兌換超棒獎勵喔！": { girl: "edge_tts/tab_shop_girl.mp3", boy: "edge_tts/tab_shop_boy.mp3" },
+        };
+      }
+    }
+    
+    // 页面加载时載入映射
+    loadEdgeTTSMapping();
+
+    // 檢查是否有對應的 Edge TTS 語音
+    function getEdgeTTSVoice(text, isBunny) {
+      if (!EDGE_TTS_MAPPING[text]) return null;
+      
+      const mapping = EDGE_TTS_MAPPING[text];
+      // 根据宠物类型选择女声或男声
+      return isBunny ? mapping.girl : mapping.boy;
+    }
+
     // ================= 單例卡通音效合成器與語音系統 =================
     let soundMuted = localStorage.getItem("family_pet_sound_muted") === "1";
     let sharedAudioCtx = null;
@@ -1357,12 +1396,29 @@
       return sharedAudioCtx;
     }
 
+    let currentVoiceAudio = null;
+    let animaleseTimers = [];
+
+    function stopCurrentCartoonVoice() {
+      if (currentVoiceAudio) {
+        try {
+          currentVoiceAudio.pause();
+          currentVoiceAudio.currentTime = 0;
+        } catch (_) {}
+        currentVoiceAudio = null;
+      }
+      if (animaleseTimers.length) {
+        animaleseTimers.forEach(id => clearTimeout(id));
+        animaleseTimers = [];
+      }
+    }
+
     window.toggleSoundMute = () => {
       soundMuted = !soundMuted;
       localStorage.setItem("family_pet_sound_muted", soundMuted ? "1" : "0");
       const btn = document.getElementById("btn-sound-toggle");
       if (btn) btn.textContent = soundMuted ? "🔇" : "🔊";
-      if (soundMuted && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (soundMuted) stopCurrentCartoonVoice();
       else playSlideTone(523, 784, 0.12, "sine", 0.16);
     };
     setTimeout(() => {
@@ -1431,60 +1487,105 @@
       pop: () => playSlideTone(580, 1280, 0.08, "sine", 0.22)
     };
 
-    let _cachedVoices = [];
-    function refreshSpeechVoices() {
-      if (!("speechSynthesis" in window)) return;
-      const list = window.speechSynthesis.getVoices();
-      if (list && list.length) _cachedVoices = list;
+    function normalizeVoiceKeyText(text) {
+      return String(text || "")
+        .replace(/（今天[^）]*）/g, "")
+        .replace(/[、…—－～~]+/g, "，")
+        .replace(/[^\u4e00-\u9fa5a-zA-Z0-9\u3105-\u3129，。！？]/g, "")
+        .replace(/，([。！？])/g, "$1")
+        .replace(/([。！？])，/g, "$1")
+        .replace(/，{2,}/g, "，")
+        .replace(/！{2,}/g, "！")
+        .replace(/？{2,}/g, "？")
+        .replace(/^[，。！？]+/, "");
     }
-    if ("speechSynthesis" in window) {
-      refreshSpeechVoices();
-      if (typeof window.speechSynthesis.addEventListener === "function") {
-        window.speechSynthesis.addEventListener("voiceschanged", refreshSpeechVoices);
-      } else {
-        window.speechSynthesis.onvoiceschanged = refreshSpeechVoices;
+
+    function fnv1aHex(str) {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 0x01000193) >>> 0;
       }
+      return h.toString(16).padStart(8, "0");
     }
 
-    function pickCuteZhVoice(petType = "bunny") {
-      if (!_cachedVoices.length) refreshSpeechVoices();
-      if (!_cachedVoices.length) return null;
+    function resolveVoiceClipKey(petType, primaryText, altText = null) {
+      const prefix = petType === "bunny" ? "b" : "t";
+      const candidates = [primaryText, altText].filter(Boolean);
+      for (const raw of candidates) {
+        const kt = normalizeVoiceKeyText(raw);
+        if (!kt) continue;
+        const key = `${prefix}_${fnv1aHex(kt)}`;
+        if (VOICE_CLIPS && VOICE_CLIPS.has(key)) return key;
+      }
+      return null;
+    }
 
-      const isTw = (v) => /zh[-_]?TW/i.test(v.lang || "") || /Taiwan|臺灣|台灣|國語/i.test(v.name || "");
-      const isZh = (v) => /^zh/i.test(v.lang || "") || /Chinese|中文|國語|普通話/i.test(v.name || "");
-      const isDeepMale = (v) => /YunJhe|Yunyang|Yunjian|Kangkang|Zhiwei|Danny|Male/i.test(v.name || "");
+    // 《動物森友會》／電子雞風超萌卡通音節合成器（遇到家長自訂新文字時播放，徹底告別 Google 翻譯腔）
+    function playAnimaleseSpeech(text, petType = "bunny") {
+      if (soundMuted) return;
+      const clean = normalizeVoiceKeyText(text);
+      if (!clean) return;
+      const isBunny = petType === "bunny";
+      const isQuestion = /[？?]\s*$/.test(text);
+      const isExclaim = /[！!]\s*$/.test(text);
+      const bunnyScale = [659, 740, 784, 880, 988, 1046];
+      const tigerScale = [494, 554, 587, 659, 740, 784];
+      const notes = isBunny ? bunnyScale : tigerScale;
 
-      const scoreVoice = (v) => {
-        const name = v.name || "";
-        let s = 0;
-        if (isTw(v)) s += 100;
-        else if (isZh(v)) s += 40;
-        else return -999;
-
-        if (isDeepMale(v)) s -= 60;
-        if (/Natural|Online|Premium|Enhanced|Siri/i.test(name)) s += 25;
-        if (petType === "bunny") {
-          if (/HsiaoChen|曉臻/i.test(name)) s += 38;
-          else if (/Meijia|美佳/i.test(name)) s += 34;
-          else if (/HsiaoYu|曉雨/i.test(name)) s += 30;
-        } else {
-          if (/HsiaoYu|曉雨/i.test(name)) s += 38;
-          else if (/HsiaoChen|曉臻/i.test(name)) s += 34;
-          else if (/Meijia|美佳/i.test(name)) s += 32;
+      const chars = Array.from(clean).slice(0, 16);
+      let delayMs = 0;
+      chars.forEach((ch, idx) => {
+        if (/[，。！？]/.test(ch)) {
+          delayMs += 75;
+          return;
         }
-        if (/Google.*國語|Hanhan|涵涵|Yating|雅婷/i.test(name)) s += 20;
-        return s;
-      };
+        const isLast = idx >= chars.length - 2;
+        const code = ch.charCodeAt(0);
+        let baseFreq = notes[code % notes.length];
+        let endFreq = baseFreq * (isBunny ? 1.12 : 1.08);
+        if (isLast && isQuestion) {
+          endFreq = baseFreq * 1.32;
+        } else if (isLast && isExclaim) {
+          baseFreq *= 1.08;
+          endFreq = baseFreq * 1.2;
+        }
+        const t = delayMs;
+        const tid = setTimeout(() => {
+          if (soundMuted) return;
+          try {
+            const ctx = getSharedAudioCtx();
+            const now = ctx.currentTime;
+            const dur = isBunny ? 0.068 : 0.064;
+            const osc = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
 
-      let best = null, bestScore = -999;
-      for (const v of _cachedVoices) {
-        const sc = scoreVoice(v);
-        if (sc > bestScore) { bestScore = sc; best = v; }
-      }
-      return bestScore > 0 ? best : null;
+            osc.type = isBunny ? "triangle" : "sawtooth";
+            osc.frequency.setValueAtTime(baseFreq, now);
+            osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+
+            filter.type = "bandpass";
+            filter.frequency.setValueAtTime(isBunny ? 1450 : 1150, now);
+            filter.Q.setValueAtTime(2.4, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(isBunny ? 0.22 : 0.18, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur);
+          } catch (_) {}
+        }, t);
+        animaleseTimers.push(tid);
+        delayMs += isBunny ? 78 : 72;
+      });
     }
 
-    window.speak = (text, updateBubble = false) => {
+    window.speak = (text, updateBubble = false, voiceAltText = null) => {
       const petType = getKidPetType(currentKid);
       const isBunny = petType === "bunny";
       if (updateBubble && text) {
@@ -1497,29 +1598,45 @@
         if (isBunny) SFX.bunnyChirp();
         else SFX.tigerChirp();
       }
-      if (soundMuted || !("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const clean = String(text || "")
-          .replace(/[、…—－]+/g, "，")
-          .replace(/[^\u4e00-\u9fa5a-zA-Z0-9，。！？～]/g, "")
-          .replace(/，{2,}/g, "，")
-          .replace(/^，|，$/g, "");
-        if (!clean) return;
-        const utter = new SpeechSynthesisUtterance(clean);
-        const cuteVoice = pickCuteZhVoice(petType);
-        if (cuteVoice) utter.voice = cuteVoice;
-        utter.lang = (cuteVoice && cuteVoice.lang) ? cuteVoice.lang : "zh-TW";
-        // 甜心兔：輕柔甜美高音娃娃音；元氣虎：清亮有朝氣的活潑小虎音
-        if (isBunny) {
-          utter.pitch = 1.46;
-          utter.rate = 1.02;
-        } else {
-          utter.pitch = 1.30;
-          utter.rate = 1.10;
-        }
-        window.speechSynthesis.speak(utter);
-      } catch (_) {}
+      if (soundMuted) return;
+      stopCurrentCartoonVoice();
+
+      // 優先使用 Edge TTS 語音（最高品質）
+      const edgeTTSVoice = getEdgeTTSVoice(text, isBunny);
+      if (edgeTTSVoice) {
+        try {
+          const audio = new Audio(`./voices/${edgeTTSVoice}`);
+          audio.volume = 0.95;
+          currentVoiceAudio = audio;
+          const p = audio.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => {
+              if (currentVoiceAudio === audio) playAnimaleseSpeech(text, petType);
+            });
+          }
+          return;
+        } catch (_) {}
+      }
+
+      // 其次使用預錄的語音片段
+      const clipKey = resolveVoiceClipKey(petType, text, voiceAltText);
+      if (clipKey) {
+        try {
+          const audio = new Audio(`./voices/${clipKey}.mp3`);
+          audio.volume = 0.95;
+          currentVoiceAudio = audio;
+          const p = audio.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => {
+              if (currentVoiceAudio === audio) playAnimaleseSpeech(text, petType);
+            });
+          }
+          return;
+        } catch (_) {}
+      }
+      
+      // 最後使用 Animaliese 合成器
+      playAnimaleseSpeech(text, petType);
     };
 
     // ================= 房間粒子與腳印特效產生器 =================
@@ -3743,7 +3860,7 @@
               <span class="bg-emerald-50 text-emerald-700 font-bold text-[11px] px-2 py-0.5 rounded-full">🍗${hungerLabel}</span>
               <span class="bg-indigo-50 text-indigo-700 font-bold text-[11px] px-2 py-0.5 rounded-full">⭐+${f.exp}</span>
             </div>
-            <button onclick="event.stopPropagation(); feedPetWith('${f.id}')" ${(!isFull && !canAfford) ? "disabled" : ""} class="w-full mt-2.5 py-2 rounded-xl font-black text-xs sm:text-sm transition ${btnCls}">
+            <button onclick="event.stopPropagation(); feedPetWith('${f.id}')" class="w-full mt-2.5 py-2 rounded-xl font-black text-xs sm:text-sm transition ${btnCls}">
               ${isFull ? "已經吃飽囉" : `${f.cost} 🪙 餵牠吃`}
             </button>
           </div>`;
@@ -3903,9 +4020,9 @@
         }
       } else {
         poopEl.classList.add("hidden");
-        cleanBtn.disabled = true;
+        cleanBtn.disabled = false;
         cleanBtn.textContent = "✨ 房間好乾淨";
-        cleanBtn.className = "bg-emerald-50 text-emerald-600 font-black py-2.5 rounded-2xl text-xs sm:text-sm";
+        cleanBtn.className = "bg-emerald-50 text-emerald-600 font-black py-2.5 rounded-2xl text-xs sm:text-sm active:scale-95 transition";
       }
 
       const upBtn = document.getElementById("btn-upgrade-house");
@@ -3913,10 +4030,10 @@
         upBtn.disabled = false; upBtn.textContent = `🏠 換大房 (${nextHouse.cost}🪙)`;
         upBtn.className = kid.coins >= nextHouse.cost
           ? "bg-violet-500 active:scale-95 text-white font-black py-2.5 rounded-2xl shadow-sm text-xs sm:text-sm transition"
-          : "bg-slate-200 text-slate-500 font-black py-2.5 rounded-2xl text-xs sm:text-sm";
+          : "bg-slate-200 text-slate-500 font-black py-2.5 rounded-2xl text-xs sm:text-sm active:scale-95 transition";
       } else {
-        upBtn.disabled = true; upBtn.textContent = "👑 超大皇宮滿級";
-        upBtn.className = "bg-amber-100 text-amber-700 font-black py-2.5 rounded-2xl text-xs sm:text-sm";
+        upBtn.disabled = false; upBtn.textContent = "👑 超大皇宮滿級";
+        upBtn.className = "bg-amber-100 text-amber-700 font-black py-2.5 rounded-2xl text-xs sm:text-sm active:scale-95 transition";
       }
 
       renderKidRoomFurniture();
@@ -4007,8 +4124,11 @@
               ? "border-violet-400 bg-violet-50/50"
               : "border-slate-100";
 
+          const ownedMsg = isBunny
+            ? "這件衣服已經在衣櫃裡囉，點下面的按鈕就可以穿上去喔！"
+            : "這件帥氣裝備已經擁有囉，點按鈕就能馬上穿脫！";
           const cardClick = owned
-            ? `speak('${c.name}，已經有了，點按鈕就可以穿脫')`
+            ? `speak('${ownedMsg}')`
             : `tryOnClothes('${c.id}')`;
 
           return `
@@ -4048,7 +4168,7 @@
           <div onclick="speak('${item.title}，需要 ${item.coins} 個金幣')" class="bg-white rounded-3xl p-4 shadow-sm border-2 border-sky-100 flex flex-col items-center text-center cursor-pointer">
             <div class="text-5xl my-2">${item.icon}</div>
             <div class="font-black text-base text-slate-800">${item.title}</div>
-            <button onclick="event.stopPropagation(); buyReward('${item.id}')" ${canAfford ? "" : "disabled"} class="w-full mt-3 py-2.5 rounded-2xl font-black text-sm ${canAfford ? "bg-sky-500 text-white active:scale-95" : "bg-slate-100 text-slate-400"}">
+            <button onclick="event.stopPropagation(); buyReward('${item.id}')" class="w-full mt-3 py-2.5 rounded-2xl font-black text-sm active:scale-95 transition ${canAfford ? "bg-sky-500 text-white" : "bg-slate-100 text-slate-400"}">
               ${item.coins} 🪙 兌換
             </button>
           </div>`;
@@ -4307,24 +4427,60 @@
           ? "抱我去家具玩耍，或摸摸我的小肚肚陪人家聊天嘛～🌸✨"
           : "快帶我去玩酷炫家具，或點點我一起做特技大冒險吧！⚡🌟";
       }
+      const evoTitle = getEvolutionInfo(getKidPetType(k), state.kids[k].level).title;
       speak(
         isBunny
-          ? `嗨～我是${state.kids[k].name}的${getEvolutionInfo(getKidPetType(k), state.kids[k].level).title}，一起玩嘛！`
-          : `嘿！我是${state.kids[k].name}的${getEvolutionInfo(getKidPetType(k), state.kids[k].level).title}，準備出發囉！`
+          ? `嗨～我是${evoTitle}，最喜歡陪你一起玩囉！`
+          : `嘿！我是${evoTitle}，準備好一起大冒險囉！`
       );
       renderKidView();
     };
     window.setKidTab = (t) => {
       if (t !== "wardrobe") previewClothes = {};
       currentTab = t;
+      playTone(523, 0.08);
+      const isBunny = isBunnyKid(currentKid);
+      const tabSpeech = {
+        tasks: isBunny
+          ? "家事小任務！做完任務請爸爸媽媽檢查，就可以領金幣喔！"
+          : "家事任務挑戰！完成任務給爸爸媽媽檢查，就能賺金幣囉！",
+        wardrobe: isBunny
+          ? "衣櫃換裝！來幫兔兔挑選漂亮的衣服跟飾品吧！"
+          : "衣櫃換裝！快幫我換上超帥氣的帽子跟裝備吧！",
+        furniture: isBunny
+          ? "互動家具店！買喜歡的家具擺進房間，可以抱我上去玩喔！"
+          : "酷炫家具店！買家具擺進房間，就能帶我上去玩囉！",
+        shop: isBunny
+          ? "獎勵商店！存夠金幣就可以跟爸爸媽媽換禮物喔！"
+          : "獎勵商店！努力存金幣，就能跟爸爸媽媽兌換超棒獎勵喔！"
+      };
+      if (tabSpeech[t]) speak(tabSpeech[t]);
       renderKidView();
     };
     window.setWardrobeMode = (m) => {
       if (m === "closet") previewClothes = {};
       wardrobeMode = m;
+      playTone(523, 0.08);
+      speak(
+        m === "closet"
+          ? "我的衣櫃，這裡是已經買好的衣服，點按鈕就可以穿上去喔！"
+          : "買新衣服，點一下卡片可以先試穿在身上看看喔！"
+      );
       renderKidView();
     };
-    window.setWardrobeSlot = (s) => { wardrobeSlot = s; renderKidView(); };
+    window.setWardrobeSlot = (s) => {
+      wardrobeSlot = s;
+      playTone(523, 0.08);
+      const isBunny = isBunnyKid(currentKid);
+      const slotSpeech = {
+        hat: "帽子跟頭飾！",
+        face: "眼鏡跟臉上的飾品！",
+        outfit: isBunny ? "漂亮的衣服跟洋裝！" : "帥氣的衣服跟戰袍！",
+        hand: "翅膀跟手上拿的寶物！"
+      };
+      if (slotSpeech[s]) speak(slotSpeech[s]);
+      renderKidView();
+    };
 
     window.openFoodMenu = () => {
       renderFoodModal();
@@ -4333,8 +4489,12 @@
       speak("想請寵物吃什麼好吃的呢？");
     };
 
-    window.closeFoodMenu = () => {
+    window.closeFoodMenu = (withVoice = false) => {
       document.getElementById("food-modal").classList.add("hidden");
+      if (withVoice) {
+        playTone(440, 0.08);
+        speak("先關掉餐廳菜單囉！");
+      }
     };
 
     // ================= 購買前直式減法教學確認視窗 =================
@@ -4474,12 +4634,20 @@
         document.getElementById("buy-confirm-ok-btn").textContent = `✅ ${actionLabel}`;
         document.getElementById("buy-confirm-modal").classList.remove("hidden");
         playTone(587, 0.1);
-        speak(`買${name}要 ${cost} 個金幣，原本 ${currentCoins} 減 ${cost}，會剩下 ${rem} 個金幣，確定要買嗎？`);
+        speak(
+          isBunnyKid(currentKid)
+            ? "算算看直式減法小教室！扣掉金幣之後會剩下多少呢？確定要買嗎？"
+            : "直式減法小教室時間！算算看扣掉金幣還剩多少，確定要買嗎？"
+        );
       });
     }
 
     window.resolveBuyConfirm = (ok) => {
       document.getElementById("buy-confirm-modal").classList.add("hidden");
+      if (!ok) {
+        playTone(440, 0.08);
+        speak("好喔，那我們先不要買，把金幣存起來！");
+      }
       if (_buyConfirmResolver) {
         const fn = _buyConfirmResolver;
         _buyConfirmResolver = null;
@@ -4566,7 +4734,10 @@
             isBunny
               ? `好幸福喔！${food.name}甜甜超好吃，升到第 ${kid.level} 級囉！💖`
               : `太美味啦！吃了${food.name}元氣滿滿，衝上第 ${kid.level} 級囉！⚡`,
-            true
+            true,
+            isBunny
+              ? `好幸福喔！${food.name}甜甜超好吃，又升級囉！💖`
+              : `太美味啦！吃了${food.name}元氣滿滿，又升級囉！⚡`
           );
         }
       } else {
@@ -4574,7 +4745,10 @@
           isBunny
             ? `姆姆～${food.name}好好吃喔！謝謝小主人餵人家～${food.icon}💕`
             : `啊姆啊姆！${food.name}超讚超好吃！謝謝小主人！${food.icon}🌟`,
-          true
+          true,
+          isBunny
+            ? `姆姆～${food.name}好好吃喔！謝謝小主人餵人家～💕`
+            : `啊姆啊姆！${food.name}超讚超好吃！謝謝小主人！🌟`
         );
       }
 
@@ -4670,9 +4844,18 @@
 
     window.cleanPoop = async () => {
       const kid = state.kids[currentKid];
-      if (!kid.hasPoop) return;
       const petType = getKidPetType(currentKid);
       const isBunny = petType === "bunny";
+      if (!kid.hasPoop) {
+        playTone(587, 0.08);
+        speak(
+          isBunny
+            ? "房間現在已經香噴噴超級乾淨囉！🌸"
+            : "房間現在已經亮晶晶超級乾淨囉！✨",
+          true
+        );
+        return;
+      }
       const oldStage = getEvolutionInfo(petType, kid.level).stage;
       kid.hasPoop = false;
       kid.exp += 5;
@@ -4690,7 +4873,8 @@
           newEvo.stage > oldStage
             ? (isBunny ? `房間變香噴噴了，而且人家變身成${newEvo.title}囉！🌸✨` : `大掃除完成！而且我進化成超帥的${newEvo.title}囉！🔥✨`)
             : (isBunny ? `房間變得好乾淨喔，還升到第 ${kid.level} 級囉！💖` : `大掃除大成功！元氣滿滿升到第 ${kid.level} 級囉！⚡`),
-          true
+          true,
+          isBunny ? "房間變得好乾淨喔，還升級囉！💖" : "大掃除大成功！元氣滿滿升級囉！⚡"
         );
       } else {
         speak(
@@ -4705,7 +4889,11 @@
 
     window.upgradeHouse = async () => {
       const kid = state.kids[currentKid];
-      if (kid.houseLevel >= 4) return;
+      if (kid.houseLevel >= 4) {
+        playTone(587, 0.08);
+        speak("已經是最大最豪華的皇宮囉，可以點左右箭頭滑動房間看看喔！");
+        return;
+      }
       const nextHouse = getHouseConfig(currentKid, kid.houseLevel + 1);
       if (kid.coins < nextHouse.cost) return speak(`升級成${nextHouse.name}需要 ${nextHouse.cost} 個金幣喔！房子會變超大的！`);
       const ok = await confirmPurchaseWithMath({
@@ -4730,6 +4918,7 @@
       if (previewClothes[item.slot] === cid) {
         delete previewClothes[item.slot];
         playTone(440, 0.08);
+        speak("先不試穿這件囉！");
       } else {
         previewClothes[item.slot] = cid;
         playTone(587, 0.1);
@@ -4741,6 +4930,7 @@
     window.clearPreviewClothes = () => {
       previewClothes = {};
       playTone(440, 0.08);
+      speak("取消試穿囉！");
       renderKidView();
     };
 
@@ -4777,10 +4967,21 @@
       const kid = state.kids[currentKid];
       const item = getClothesCatalog(currentKid).find(c => c.id === cid);
       if (!item) return;
+      const isBunny = isBunnyKid(currentKid);
       const puttingOn = kid.equipped[item.slot] !== cid;
       kid.equipped[item.slot] = puttingOn ? cid : null;
       delete previewClothes[item.slot];
-      if (puttingOn) SFX.dress(); else playTone(440, 0.1);
+      if (puttingOn) {
+        SFX.dress();
+        speak(
+          isBunny ? `換上${item.name}囉，好不好看呀？✨` : `換上${item.name}囉，是不是超帥氣！⚡`,
+          true,
+          isBunny ? "穿上去囉，超可愛的吧！" : "換上新裝備囉，超帥氣！"
+        );
+      } else {
+        playTone(440, 0.1);
+        speak(`把${item.name}脫下來囉！`, false, "把這件脫下來囉！");
+      }
       await saveState();
       if (puttingOn) {
         setTimeout(() => {
@@ -4793,7 +4994,9 @@
     window.clearAllClothes = async () => {
       previewClothes = {};
       state.kids[currentKid].equipped = { hat: null, face: null, outfit: null, hand: null };
-      playTone(440, 0.1); await saveState();
+      playTone(440, 0.1);
+      speak("把身上的衣服跟飾品全部脫下來囉！");
+      await saveState();
     };
 
     window.buyFurniture = async (fid) => {
@@ -4816,11 +5019,23 @@
 
     window.toggleFurniture = async (fid) => {
       const kid = state.kids[currentKid];
+      const item = getFurnitureCatalog(currentKid).find(f => f.id === fid);
       if (activeInteraction && activeInteraction.fid === fid) stopInteraction(false);
-      kid.placedFurniture = kid.placedFurniture.includes(fid)
+      const wasPlaced = kid.placedFurniture.includes(fid);
+      kid.placedFurniture = wasPlaced
         ? kid.placedFurniture.filter(id => id !== fid)
         : [...kid.placedFurniture, fid];
-      playTone(523, 0.1); await saveState();
+      playTone(523, 0.1);
+      if (item) {
+        speak(
+          wasPlaced
+            ? `把${item.name}先收起來囉！`
+            : `把${item.name}擺進房間囉！可以把我抱上去玩喔！`,
+          false,
+          wasPlaced ? "把家具先收起來囉！" : "把家具擺進房間囉！"
+        );
+      }
+      await saveState();
     };
 
     window.submitTask = async (taskId) => {
@@ -4828,7 +5043,13 @@
       if (!task) return;
       if (!task.status) task.status = {};
       task.status[currentKid] = "pending"; playTone(523, 0.15);
-      speak(`好棒喔！已經通知爸爸媽媽來檢查${task.title}囉！`);
+      speak(
+        `好棒喔！已經通知爸爸媽媽來檢查${task.title}囉！`,
+        false,
+        isBunnyKid(currentKid)
+          ? "好棒喔！已經通知爸爸媽媽來檢查你的任務囉！"
+          : "太棒啦！已經通知爸爸媽媽來檢查你的任務囉！"
+      );
       logDebug("INFO", `提交任務待審核：${state.kids[currentKid].name} -> ${task.title}`);
       await saveState();
       sendDiscord(`🔔 **${state.kids[currentKid].name}** 完成了任務【${task.icon} ${task.title}】，快打開手機審核！`);
@@ -4839,14 +5060,21 @@
       if (!task || !task.status || task.status[currentKid] !== "pending") return;
       task.status[currentKid] = "todo";
       playTone(440, 0.12);
-      speak(`已經收回${task.title}囉！`);
+      speak(
+        `已經收回${task.title}囉！`,
+        false,
+        isBunnyKid(currentKid)
+          ? "已經幫你先收回這項任務囉！"
+          : "沒問題！已經幫你收回這項任務囉！"
+      );
       await saveState();
     };
 
     window.buyReward = async (shopId) => {
       const item = state.shop.find(s => s.id === shopId);
       const kid = state.kids[currentKid];
-      if (!item || kid.coins < item.coins) return;
+      if (!item) return;
+      if (kid.coins < item.coins) return speak("金幣不夠喔，快去做任務賺金幣吧！");
       const ok = await confirmPurchaseWithMath({
         icon: item.icon,
         name: item.title,
@@ -4858,7 +5086,14 @@
       kid.coins -= item.coins;
       if (!state.redemptions) state.redemptions = [];
       state.redemptions.push({ id: "r" + Date.now(), kidId: currentKid, title: item.title, icon: item.icon });
-      confetti({ particleCount: 60, spread: 50 }); speak(`兌換成功！已經告訴爸爸媽媽你要${item.title}囉！`);
+      confetti({ particleCount: 60, spread: 50 });
+      speak(
+        `兌換成功！已經告訴爸爸媽媽你要${item.title}囉！`,
+        false,
+        isBunnyKid(currentKid)
+          ? "耶～兌換成功！已經告訴爸爸媽媽囉！"
+          : "太讚啦～兌換成功！快去跟爸爸媽媽領獎勵吧！"
+      );
       logDebug("INFO", `兌換獎勵：${kid.name} -> ${item.title}`);
       await saveState(); sendDiscord(`🎁 **${kid.name}** 花了 ${item.coins} 金幣兌換了【${item.icon} ${item.title}】！`);
     };
