@@ -783,7 +783,11 @@
     import { initializeFirestore, doc, setDoc, onSnapshot, getDocFromServer } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { firebaseConfig } from "./config.js";
-    import { VOICE_CLIPS } from "./voices/manifest.js";
+    
+let VOICE_CLIPS = null;
+import("./voices/manifest.js")
+  .then((m) => { VOICE_CLIPS = m.VOICE_CLIPS || null; })
+  .catch(() => { console.warn("未載入 voices/manifest.js，將使用 Edge TTS 與卡通合成音"); });
 
     // ================= 系統架構摘要與除錯日誌攔截器 =================
     const DISCORD_BOT_INVITE_URL = "https://discord.com/oauth2/authorize?client_id=1580397701802102846&permissions=84992&integration_type=0&scope=bot+applications.commands";
