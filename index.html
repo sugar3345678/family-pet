@@ -776,18 +776,12 @@
       </div>
     </div>
   </div>
-
   <!-- ================= 核心程式與 Firebase 同步 (沿用 config.js) ================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { initializeFirestore, doc, setDoc, onSnapshot, getDocFromServer } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { firebaseConfig } from "./config.js";
-    
-let VOICE_CLIPS = null;
-import("./voices/manifest.js")
-  .then((m) => { VOICE_CLIPS = m.VOICE_CLIPS || null; })
-  .catch(() => { console.warn("未載入 voices/manifest.js，將使用 Edge TTS 與卡通合成音"); });
 
     // ================= 系統架構摘要與除錯日誌攔截器 =================
     const DISCORD_BOT_INVITE_URL = "https://discord.com/oauth2/authorize?client_id=1580397701802102846&permissions=84992&integration_type=0&scope=bot+applications.commands";
@@ -1352,47 +1346,10 @@ import("./voices/manifest.js")
       return needSync;
     }
 
-    // ================= Edge TTS 語音映射系統 =================
-    // 從 mapping.json 載入的 Edge TTS 語音映射
-    let EDGE_TTS_MAPPING = {};
-    
-    // 載入 mapping.json
-    async function loadEdgeTTSMapping() {
-      try {
-        const response = await fetch('./voices/edge_tts/mapping.json');
-        EDGE_TTS_MAPPING = await response.json();
-        console.log(`Edge TTS 映射已載入: ${Object.keys(EDGE_TTS_MAPPING).length} 個台詞`);
-      } catch (error) {
-        console.error('載入 Edge TTS 映射失敗:', error);
-        // 使用默認的按鈕語音映射
-        EDGE_TTS_MAPPING = {
-          "家事小任務！做完任務請爸爸媽媽檢查，就可以領金幣喔！": { girl: "edge_tts/tab_tasks_girl.mp3", boy: "edge_tts/tab_tasks_boy.mp3" },
-          "家事任務挑戰！完成任務給爸爸媽媽檢查，就能賺金幣囉！": { girl: "edge_tts/tab_tasks_girl.mp3", boy: "edge_tts/tab_tasks_boy.mp3" },
-          "衣櫃換裝！來幫兔兔挑選漂亮的衣服跟飾品吧！": { girl: "edge_tts/tab_wardrobe_girl.mp3", boy: "edge_tts/tab_wardrobe_boy.mp3" },
-          "衣櫃換裝！快幫我換上超帥氣的帽子跟裝備吧！": { girl: "edge_tts/tab_wardrobe_girl.mp3", boy: "edge_tts/tab_wardrobe_boy.mp3" },
-          "互動家具店！買喜歡的家具擺進房間，可以抱我上去玩喔！": { girl: "edge_tts/tab_furniture_girl.mp3", boy: "edge_tts/tab_furniture_boy.mp3" },
-          "酷炫家具店！買家具擺進房間，就能帶我上去玩囉！": { girl: "edge_tts/tab_furniture_girl.mp3", boy: "edge_tts/tab_furniture_boy.mp3" },
-          "獎勵商店！存夠金幣就可以跟爸爸媽媽換禮物喔！": { girl: "edge_tts/tab_shop_girl.mp3", boy: "edge_tts/tab_shop_boy.mp3" },
-          "獎勵商店！努力存金幣，就能跟爸爸媽媽兌換超棒獎勵喔！": { girl: "edge_tts/tab_shop_girl.mp3", boy: "edge_tts/tab_shop_boy.mp3" },
-        };
-      }
-    }
-    
-    // 页面加载时載入映射
-    loadEdgeTTSMapping();
-
-    // 檢查是否有對應的 Edge TTS 語音
-    function getEdgeTTSVoice(text, isBunny) {
-      if (!EDGE_TTS_MAPPING[text]) return null;
-      
-      const mapping = EDGE_TTS_MAPPING[text];
-      // 根据宠物类型选择女声或男声
-      return isBunny ? mapping.girl : mapping.boy;
-    }
-
-    // ================= 單例卡通音效合成器與語音系統 =================
+    // ================= 單例卡通音效與純 Edge TTS (MP3) 語音系統 =================
     let soundMuted = localStorage.getItem("family_pet_sound_muted") === "1";
     let sharedAudioCtx = null;
+    let currentVoiceAudio = null;
 
     function getSharedAudioCtx() {
       if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1400,20 +1357,13 @@ import("./voices/manifest.js")
       return sharedAudioCtx;
     }
 
-    let currentVoiceAudio = null;
-    let animaleseTimers = [];
-
-    function stopCurrentCartoonVoice() {
+    function stopCurrentVoice() {
       if (currentVoiceAudio) {
         try {
           currentVoiceAudio.pause();
           currentVoiceAudio.currentTime = 0;
         } catch (_) {}
         currentVoiceAudio = null;
-      }
-      if (animaleseTimers.length) {
-        animaleseTimers.forEach(id => clearTimeout(id));
-        animaleseTimers = [];
       }
     }
 
@@ -1422,7 +1372,7 @@ import("./voices/manifest.js")
       localStorage.setItem("family_pet_sound_muted", soundMuted ? "1" : "0");
       const btn = document.getElementById("btn-sound-toggle");
       if (btn) btn.textContent = soundMuted ? "🔇" : "🔊";
-      if (soundMuted) stopCurrentCartoonVoice();
+      if (soundMuted) stopCurrentVoice();
       else playSlideTone(523, 784, 0.12, "sine", 0.16);
     };
     setTimeout(() => {
@@ -1513,80 +1463,18 @@ import("./voices/manifest.js")
       return h.toString(16).padStart(8, "0");
     }
 
-    function resolveVoiceClipKey(petType, primaryText, altText = null) {
-      const prefix = petType === "bunny" ? "b" : "t";
-      const candidates = [primaryText, altText].filter(Boolean);
-      for (const raw of candidates) {
-        const kt = normalizeVoiceKeyText(raw);
-        if (!kt) continue;
-        const key = `${prefix}_${fnv1aHex(kt)}`;
-        if (VOICE_CLIPS && VOICE_CLIPS.has(key)) return key;
+    function playEdgeTtsCandidates(keys, idx = 0) {
+      if (idx >= keys.length) return;
+      const audio = new Audio(`./voices/edge_tts/${keys[idx]}.mp3`);
+      audio.volume = 0.95;
+      currentVoiceAudio = audio;
+      audio.onerror = () => {
+        if (currentVoiceAudio === audio) playEdgeTtsCandidates(keys, idx + 1);
+      };
+      const p = audio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {});
       }
-      return null;
-    }
-
-    // 《動物森友會》／電子雞風超萌卡通音節合成器（遇到家長自訂新文字時播放，徹底告別 Google 翻譯腔）
-    function playAnimaleseSpeech(text, petType = "bunny") {
-      if (soundMuted) return;
-      const clean = normalizeVoiceKeyText(text);
-      if (!clean) return;
-      const isBunny = petType === "bunny";
-      const isQuestion = /[？?]\s*$/.test(text);
-      const isExclaim = /[！!]\s*$/.test(text);
-      const bunnyScale = [659, 740, 784, 880, 988, 1046];
-      const tigerScale = [494, 554, 587, 659, 740, 784];
-      const notes = isBunny ? bunnyScale : tigerScale;
-
-      const chars = Array.from(clean).slice(0, 16);
-      let delayMs = 0;
-      chars.forEach((ch, idx) => {
-        if (/[，。！？]/.test(ch)) {
-          delayMs += 75;
-          return;
-        }
-        const isLast = idx >= chars.length - 2;
-        const code = ch.charCodeAt(0);
-        let baseFreq = notes[code % notes.length];
-        let endFreq = baseFreq * (isBunny ? 1.12 : 1.08);
-        if (isLast && isQuestion) {
-          endFreq = baseFreq * 1.32;
-        } else if (isLast && isExclaim) {
-          baseFreq *= 1.08;
-          endFreq = baseFreq * 1.2;
-        }
-        const t = delayMs;
-        const tid = setTimeout(() => {
-          if (soundMuted) return;
-          try {
-            const ctx = getSharedAudioCtx();
-            const now = ctx.currentTime;
-            const dur = isBunny ? 0.068 : 0.064;
-            const osc = ctx.createOscillator();
-            const filter = ctx.createBiquadFilter();
-            const gain = ctx.createGain();
-
-            osc.type = isBunny ? "triangle" : "sawtooth";
-            osc.frequency.setValueAtTime(baseFreq, now);
-            osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
-
-            filter.type = "bandpass";
-            filter.frequency.setValueAtTime(isBunny ? 1450 : 1150, now);
-            filter.Q.setValueAtTime(2.4, now);
-
-            gain.gain.setValueAtTime(0.001, now);
-            gain.gain.linearRampToValueAtTime(isBunny ? 0.22 : 0.18, now + 0.012);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-            osc.connect(filter);
-            filter.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + dur);
-          } catch (_) {}
-        }, t);
-        animaleseTimers.push(tid);
-        delayMs += isBunny ? 78 : 72;
-      });
     }
 
     window.speak = (text, updateBubble = false, voiceAltText = null) => {
@@ -1603,44 +1491,17 @@ import("./voices/manifest.js")
         else SFX.tigerChirp();
       }
       if (soundMuted) return;
-      stopCurrentCartoonVoice();
+      stopCurrentVoice();
 
-      // 優先使用 Edge TTS 語音（最高品質）
-      const edgeTTSVoice = getEdgeTTSVoice(text, isBunny);
-      if (edgeTTSVoice) {
-        try {
-          const audio = new Audio(`./voices/edge_tts/${edgeTTSVoice}`);
-          audio.volume = 0.95;
-          currentVoiceAudio = audio;
-          const p = audio.play();
-          if (p && typeof p.catch === "function") {
-            p.catch(() => {
-              if (currentVoiceAudio === audio) playAnimaleseSpeech(text, petType);
-            });
-          }
-          return;
-        } catch (_) {}
+      const prefix = isBunny ? "b" : "t";
+      const keys = [];
+      for (const raw of [text, voiceAltText]) {
+        const kt = normalizeVoiceKeyText(raw);
+        if (!kt) continue;
+        const key = `${prefix}_${fnv1aHex(kt)}`;
+        if (!keys.includes(key)) keys.push(key);
       }
-
-      // 其次使用預錄的語音片段
-      const clipKey = resolveVoiceClipKey(petType, text, voiceAltText);
-      if (clipKey) {
-        try {
-          const audio = new Audio(`./voices/${clipKey}.mp3`);
-          audio.volume = 0.95;
-          currentVoiceAudio = audio;
-          const p = audio.play();
-          if (p && typeof p.catch === "function") {
-            p.catch(() => {
-              if (currentVoiceAudio === audio) playAnimaleseSpeech(text, petType);
-            });
-          }
-          return;
-        } catch (_) {}
-      }
-      
-      // 最後使用 Animaliese 合成器
-      playAnimaleseSpeech(text, petType);
+      if (keys.length) playEdgeTtsCandidates(keys, 0);
     };
 
     // ================= 房間粒子與腳印特效產生器 =================
@@ -1728,8 +1589,8 @@ import("./voices/manifest.js")
         }
       });
     }
-    // ========== 第 1／2 段結束，第 2／2 段請直接接在下一行 ==========
-	// ================= 3D 去背圖片渲染 + 自動向量備援 =================
+
+    // ================= 3D 去背圖片渲染 + 自動向量備援 =================
     function getFurnitureFallbackSVG(f, isActiveHere, pos) {
       if (f.svg === "pink_bed") {
         const idleFoldedQuilt = isActiveHere ? "" : `<path d="M126,52 H190 Q196,52 196,64 V88 H126 Z" fill="#F472B6" stroke="#DB2777" stroke-width="2.5"/>`;
@@ -2917,8 +2778,7 @@ import("./voices/manifest.js")
       layer.addEventListener("pointerup", finishFurnitureDrag);
       layer.addEventListener("pointercancel", finishFurnitureDrag);
     }
-
-    // ================= 寵物夾娃娃拖曳、連戳暴走彩蛋與搞笑小劇場系統 =================
+	  // ================= 寵物夾娃娃拖曳、連戳暴走彩蛋與搞笑小劇場系統 =================
     let pawStepTimer = null;
     let currentStunt = null; // null | 'stunt' | 'dizzy'
     let pokeComboCount = 0;
