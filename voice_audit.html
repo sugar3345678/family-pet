@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>萌寵家事大冒險 - 語音對照與缺檔匯出工具</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei UI", "Noto Sans TC", sans-serif;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-16">
+  <!-- 頂部導覽列 -->
+  <header class="bg-slate-900 text-white shadow sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🔊</span>
+        <div>
+          <h1 class="font-black text-base sm:text-lg leading-tight">萌寵語音對照與缺檔匯出工具</h1>
+          <p class="text-xs text-slate-400">自動讀取雲端資料庫任務 ➔ 對照現有 Edge TTS MP3 ➔ 一鍵複製／匯出給 Python 批次轉檔</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./index.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-2 rounded-xl border border-slate-700 transition">
+          🏠 回遊戲首頁
+        </a>
+        <div id="user-badge" class="hidden items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 text-xs">
+          <span id="user-email" class="text-emerald-400 font-bold"></span>
+          <button id="btn-logout" type="button" class="text-slate-400 hover:text-rose-400 font-bold ml-1">登出</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-6 space-y-5">
+    <!-- 錯誤／提示橫幅 -->
+    <div id="alert-box" class="hidden rounded-2xl p-4 text-sm font-bold border"></div>
+
+    <!-- 未登入畫面 -->
+    <section id="auth-section" class="bg-white rounded-3xl p-8 shadow-sm border border-slate-200 text-center max-w-lg mx-auto my-10 space-y-4">
+      <div class="text-5xl">🐰🐯</div>
+      <h2 class="font-black text-xl text-slate-800">請登入家庭 Google 帳號</h2>
+      <p class="text-sm text-slate-500 leading-relaxed">
+        登入後將以<strong>唯讀方式</strong>讀取您家庭存檔中的「所有家事任務」與「獎勵商店」清單（不會修改任何遊戲資料），並自動計算對應的 MP3 雜湊檔名與檢查缺檔。
+      </p>
+      <button id="btn-login" type="button" class="bg-amber-400 hover:bg-amber-500 active:scale-95 text-amber-950 font-black px-6 py-3 rounded-2xl shadow-sm text-base transition">
+        🔑 使用 Google 帳號登入
+      </button>
+      <p id="file-protocol-tip" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-3 text-left leading-relaxed">
+        ⚠️ 偵測到您目前以本機檔案（<code>file://</code>）直接開啟網頁，瀏覽器會阻擋 Firebase Google 登入與模組載入。<br/>
+        請開啟線上網址（例如 GitHub Pages 的 <code>voice_audit.html</code>），或在本機資料夾執行 <code>py -m http.server 8000</code> 後開啟 <code>http://localhost:8000/voice_audit.html</code>。
+      </p>
+    </section>
+
+    <!-- 登入後主工作區 -->
+    <section id="workspace-section" class="hidden space-y-5">
+      <!-- 1. 家庭資料與檢查來源設定 -->
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-black text-base text-slate-800">📦 雲端資料與比對設定</span>
+              <span id="family-summary" class="text-xs font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">載入中...</span>
+            </div>
+            <p id="check-source-desc" class="text-xs text-slate-500">目前比對來源：線上網站 <code>./voices/edge_tts/</code> 資料夾</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-reload-cloud" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs px-3.5 py-2 rounded-xl transition">
+              🔄 重新讀取雲端任務 &amp; 檢查線上 MP3
+            </button>
+            <label class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-black text-xs px-3.5 py-2 rounded-xl cursor-pointer transition">
+              📂 選擇本機 voices/edge_tts 資料夾比對
+              <input id="local-dir-input" type="file" webkitdirectory directory multiple class="hidden" />
+            </label>
+            <button id="btn-clear-local" type="button" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold px-3 py-2 rounded-xl border border-rose-200 transition">
+              ✕ 改回比對線上 MP3
+            </button>
+          </div>
+        </div>
+
+        <!-- 勾選要納入檢查的語音類型與寵物範圍 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center text-xs sm:text-sm">
+          <div class="lg:col-span-8 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span class="font-black text-slate-600">納入台詞範圍：</span>
+            <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
+              <input type="checkbox" id="chk-task-click" checked class="w-4 h-4 accent-emerald-600 rounded" />
+              <span>任務卡片點擊 <span class="text-slate-400 text-xs">(必備)</span></span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
+              <input type="checkbox" id="chk-task-submit" checked class="w-4 h-4 accent-emerald-600 rounded" />
+              <span>任務送審通知</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
+              <input type="checkbox" id="chk-task-cancel" checked class="w-4 h-4 accent-emerald-600 rounded" />
+              <span>任務收回提示</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
+              <input type="checkbox" id="chk-shop" checked class="w-4 h-4 accent-emerald-600 rounded" />
+              <span>獎勵商店點擊＋兌換</span>
+            </label>
+          </div>
+
+          <div class="lg:col-span-4 flex items-center lg:justify-end gap-2">
+            <span class="font-black text-slate-600 flex-shrink-0">角色音檔：</span>
+            <select id="pet-scope-select" class="border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-slate-50 focus:outline-none focus:border-amber-400">
+              <option value="both">🐰+🐯 雙寵皆檢查 (b_ 與 t_ 都備齊)</option>
+              <option value="assigned">🎯 僅檢查該任務目前指派的寵物</option>
+              <option value="bunny">🐰 只看甜心兔 (b_)</option>
+              <option value="tiger">🐯 只看元氣虎 (t_)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 統計卡片與一鍵匯出／複製操作列 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <button type="button" data-filter="all" class="filter-card text-left bg-white rounded-2xl p-4 shadow-sm border-2 border-slate-200 transition">
+          <div class="text-xs font-bold text-slate-400">應有語音總數</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="stat-total" class="text-3xl font-black text-slate-800">0</span>
+            <span class="text-xs font-bold text-slate-400">點此顯示全部</span>
+          </div>
+        </button>
+
+        <button type="button" data-filter="missing" class="filter-card text-left bg-rose-50/70 rounded-2xl p-4 shadow-sm border-2 border-rose-400 transition">
+          <div class="text-xs font-bold text-rose-600">❌ 尚未製作（缺少 MP3）</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="stat-missing" class="text-3xl font-black text-rose-600">0</span>
+            <span class="text-xs font-bold text-rose-500">點此只看缺檔</span>
+          </div>
+        </button>
+
+        <button type="button" data-filter="exists" class="filter-card text-left bg-emerald-50/60 rounded-2xl p-4 shadow-sm border-2 border-slate-200 transition">
+          <div class="text-xs font-bold text-emerald-700">✅ 已存在 MP3</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="stat-exists" class="text-3xl font-black text-emerald-600">0</span>
+            <span class="text-xs font-bold text-emerald-600">點此只看已有</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- 批次匯出給 edge_tts_gui.py 工具列 -->
+      <div class="bg-amber-50 border-2 border-amber-200 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <div class="font-black text-sm sm:text-base text-amber-950">🚀 批次匯出「尚未製作的語音」給 Python 工具</div>
+          <p class="text-xs text-amber-800">
+            推薦按「<strong>複製缺檔清單</strong>」，再到 <code>edge_tts_gui.py</code> 點「<strong>📋 從剪貼簿匯入</strong>」即可一鍵載入全部缺檔批次轉出！
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-copy-missing-tsv" type="button" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+            📋 複製缺檔清單 (直接貼入 PY)
+          </button>
+          <button id="btn-export-json" type="button" class="bg-slate-800 hover:bg-slate-900 active:scale-95 text-amber-300 font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+            💾 匯出缺檔 .json
+          </button>
+          <button id="btn-export-tsv" type="button" class="bg-white hover:bg-amber-100 active:scale-95 text-slate-800 border border-amber-300 font-black text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition">
+            📄 匯出缺檔 .txt (Tab 分隔)
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. 搜尋與對照清單表格 -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="font-black text-sm text-slate-700">📋 語音台詞與 MP3 檔名對照表</span>
+            <span id="table-showing-badge" class="text-xs font-bold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">0 筆</span>
+          </div>
+          <input id="search-input" type="text" placeholder="搜尋任務名稱、台詞或檔名 (如 bee3907c)..."
+                 class="w-full sm:w-72 border-2 border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 border-b border-slate-200 text-xs">
+                <th class="py-3 px-3 font-black w-12">#</th>
+                <th class="py-3 px-3 font-black w-28">狀態</th>
+                <th class="py-3 px-3 font-black w-28">角色／分類</th>
+                <th class="py-3 px-3 font-black">需要唸的文字（台詞內容）</th>
+                <th class="py-3 px-3 font-black w-44">需要產出的檔案名稱</th>
+                <th class="py-3 px-3 font-black w-36 text-right">單筆複製／試聽</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody" class="divide-y divide-slate-100">
+              <tr>
+                <td colspan="6" class="py-12 text-center text-slate-400 font-bold">讀取中...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部浮動通知 Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-lg"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeFirestore, doc, getDocFromServer, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { firebaseConfig } from "./config.js";
+
+    if (location.protocol === "file:") {
+      document.getElementById("file-protocol-tip").classList.remove("hidden");
+    }
+
+    // ================= 與 index.html & edge_tts_gui.py 100% 同步的雜湊公式 =================
+    function normalizeVoiceKeyText(text) {
+      return String(text || "")
+        .replace(/（今天[^）]*）/g, "")
+        .replace(/[、…—－～~]+/g, "，")
+        .replace(/[^\u4e00-\u9fa5a-zA-Z0-9\u3105-\u3129，。！？]/g, "")
+        .replace(/，([。！？])/g, "$1")
+        .replace(/([。！？])，/g, "$1")
+        .replace(/，{2,}/g, "，")
+        .replace(/！{2,}/g, "！")
+        .replace(/？{2,}/g, "？")
+        .replace(/^[，。！？]+/, "");
+    }
+
+    function fnv1aHex(str) {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 0x01000193) >>> 0;
+      }
+      return h.toString(16).padStart(8, "0");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // ================= UI 輔助工具 =================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function showAlert(msg, type = "error") {
+      const box = document.getElementById("alert-box");
+      if (!msg) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.className = type === "error"
+        ? "rounded-2xl p-4 text-sm font-bold border bg-rose-50 border-rose-200 text-rose-700"
+        : "rounded-2xl p-4 text-sm font-bold border bg-sky-50 border-sky-200 text-sky-800";
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {}
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.cssText = "position:fixed;left:-9999px;top:-9999px;";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (_) {}
+      ta.remove();
+      return ok;
+    }
+
+    function downloadTextFile(filename, content, mime = "text/plain;charset=utf-8") {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // ================= 狀態管理 =================
+    const app = initializeApp(firebaseConfig);
+    const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+    const auth = getAuth(app);
+
+    let familyState = null;
+    let allAuditItems = []; // [{ id, category, sourceTitle, pet, prefix, text, stem, filename, status: 'checking'|'exists'|'missing', localBlobUrl? }]
+    let currentFilter = "missing"; // 'all' | 'missing' | 'exists'
+    let localFilesMap = null; // Map<lowercase_filename, File> 當使用者選擇本機資料夾時啟用
+    let onlineCheckCache = new Map(); // Map<stem, boolean>
+    let previewAudio = null;
+    let checkRunId = 0;
+
+    function getKidPetType(kids, kidId) {
+      const k = kids?.[kidId];
+      if (k?.petType === "bunny" || k?.petType === "tiger") return k.petType;
+      return kidId === "brother" ? "tiger" : "bunny";
+    }
+
+    function resolveTargetPrefixes(taskTarget, kids, scopeMode) {
+      if (scopeMode === "bunny") return ["b"];
+      if (scopeMode === "tiger") return ["t"];
+      if (scopeMode === "both") return ["b", "t"];
+
+      // assigned 模式：依據任務實際指派對象對應的寵物類型決定
+      const kidIds = Object.keys(kids || {});
+      if (!taskTarget || taskTarget === "both" || taskTarget === "all" || kidIds.length === 0) {
+        const types = new Set(kidIds.map(id => getKidPetType(kids, id)));
+        const out = [];
+        if (types.size === 0 || types.has("bunny")) out.push("b");
+        if (types.size === 0 || types.has("tiger")) out.push("t");
+        return out;
+      }
+      const pType = getKidPetType(kids, taskTarget);
+      return [pType === "tiger" ? "t" : "b"];
+    }
+
+    // ================= 建立應有語音清單 =================
+    function rebuildAuditList() {
+      if (!familyState) return;
+
+      const incClick = document.getElementById("chk-task-click").checked;
+      const incSubmit = document.getElementById("chk-task-submit").checked;
+      const incCancel = document.getElementById("chk-task-cancel").checked;
+      const incShop = document.getElementById("chk-shop").checked;
+      const scopeMode = document.getElementById("pet-scope-select").value;
+
+      const tasks = Array.isArray(familyState.tasks) ? familyState.tasks : [];
+      const shop = Array.isArray(familyState.shop) ? familyState.shop : [];
+      const kids = familyState.kids || {};
+
+      const items = [];
+      const seenStems = new Set();
+
+      function pushPhrase(category, sourceTitle, text, prefixes) {
+        const kt = normalizeVoiceKeyText(text);
+        if (!kt) return;
+        const hash = fnv1aHex(kt);
+        for (const prefix of prefixes) {
+          const stem = `${prefix}_${hash}`;
+          if (seenStems.has(stem)) continue;
+          seenStems.add(stem);
+          items.push({
+            category,
+            sourceTitle,
+            pet: prefix === "b" ? "bunny" : "tiger",
+            prefix,
+            text,
+            stem,
+            filename: `${stem}.mp3`,
+            status: "checking",
+            localFile: null
+          });
+        }
+      }
+
+      for (const t of tasks) {
+        if (!t || !t.title || t.id === "_debug_test_task") continue;
+        const title = String(t.title).trim();
+        const coins = Number(t.coins) || 0;
+        const prefixes = resolveTargetPrefixes(t.target, kids, scopeMode);
+
+        if (incClick) {
+          pushPhrase("任務點擊", `${title} (+${coins}🪙)`, `${title}，完成可以得到 ${coins} 個金幣喔！`, prefixes);
+        }
+        if (incSubmit) {
+          pushPhrase("任務送審", title, `好棒喔！已經通知爸爸媽媽來檢查${title}囉！`, prefixes);
+        }
+        if (incCancel) {
+          pushPhrase("任務收回", title, `已經收回${title}囉！`, prefixes);
+        }
+      }
+
+      if (incShop) {
+        const shopPrefixes = resolveTargetPrefixes("both", kids, scopeMode);
+        for (const s of shop) {
+          if (!s || !s.title) continue;
+          const title = String(s.title).trim();
+          const coins = Number(s.coins) || 0;
+          pushPhrase("商店點擊", `${title} (${coins}🪙)`, `${title}，需要 ${coins} 個金幣`, shopPrefixes);
+          pushPhrase("商店兌換", title, `兌換成功！已經告訴爸爸媽媽你要${title}囉！`, shopPrefixes);
+        }
+      }
+
+      allAuditItems = items;
+      verifyItemsExistence();
+    }
+
+    // ================= 比對 MP3 是否存在（支援本機資料夾 或 線上 HEAD 探測） =================
+    async function checkOnlineMp3Exists(stem) {
+      if (onlineCheckCache.has(stem)) return onlineCheckCache.get(stem);
+      const url = `./voices/edge_tts/${stem}.mp3?t=${Date.now()}`;
+      try {
+        let res = await fetch(url, { method: "HEAD", cache: "no-store" });
+        if (res.status === 405) {
+          res = await fetch(url, { method: "GET", headers: { Range: "bytes=0-15" }, cache: "no-store" });
+        }
+        const ctype = (res.headers.get("content-type") || "").toLowerCase();
+        // 避免某些 SPA 主機把 404 回傳成 200 text/html
+        const ok = res.ok && !ctype.includes("text/html");
+        onlineCheckCache.set(stem, ok);
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function verifyItemsExistence() {
+      const myRun = ++checkRunId;
+
+      if (localFilesMap) {
+        for (const item of allAuditItems) {
+          const f = localFilesMap.get(item.filename.toLowerCase());
+          item.localFile = f || null;
+          item.status = (f && f.size > 0) ? "exists" : "missing";
+        }
+        updateStatsAndRender();
+        return;
+      }
+
+      // 先套用已快取結果
+      const toProbe = [];
+      for (const item of allAuditItems) {
+        if (onlineCheckCache.has(item.stem)) {
+          item.status = onlineCheckCache.get(item.stem) ? "exists" : "missing";
+        } else {
+          item.status = "checking";
+          toProbe.push(item);
+        }
+      }
+      updateStatsAndRender();
+
+      if (!toProbe.length) return;
+
+      // 8 路並行檢查線上 MP3
+      let cursor = 0;
+      const concurrency = 8;
+      async function worker() {
+        while (cursor < toProbe.length) {
+          if (myRun !== checkRunId) return;
+          const idx = cursor++;
+          const target = toProbe[idx];
+          const ok = await checkOnlineMp3Exists(target.stem);
+          if (myRun !== checkRunId) return;
+          target.status = ok ? "exists" : "missing";
+          if (idx % 6 === 0 || idx === toProbe.length - 1) {
+            updateStatsAndRender();
+          }
+        }
+      }
+      await Promise.all(Array.from({ length: Math.min(concurrency, toProbe.length) }, () => worker()));
+      if (myRun === checkRunId) {
+        // 若首次檢查有缺檔，自動預設切到「只看缺檔」；若完全 0 缺檔，顯示全部方便檢視
+        const missingCnt = allAuditItems.filter(i => i.status === "missing").length;
+        if (missingCnt === 0 && currentFilter === "missing") {
+          currentFilter = "all";
+        }
+        updateStatsAndRender();
+      }
+    }
+
+    // ================= 畫面渲染 =================
+    function getMissingItems() {
+      return allAuditItems.filter(i => i.status === "missing");
+    }
+
+    function updateStatsAndRender() {
+      const total = allAuditItems.length;
+      const missing = allAuditItems.filter(i => i.status === "missing").length;
+      const exists = allAuditItems.filter(i => i.status === "exists").length;
+
+      document.getElementById("stat-total").textContent = total;
+      document.getElementById("stat-missing").textContent = missing;
+      document.getElementById("stat-exists").textContent = exists;
+
+      document.querySelectorAll(".filter-card").forEach(btn => {
+        const f = btn.dataset.filter;
+        const active = f === currentFilter;
+        if (f === "missing") {
+          btn.className = `filter-card text-left bg-rose-50/70 rounded-2xl p-4 shadow-sm border-2 transition ${active ? "border-rose-500 ring-2 ring-rose-200" : "border-slate-200 opacity-80 hover:opacity-100"}`;
+        } else if (f === "exists") {
+          btn.className = `filter-card text-left bg-emerald-50/60 rounded-2xl p-4 shadow-sm border-2 transition ${active ? "border-emerald-500 ring-2 ring-emerald-200" : "border-slate-200 opacity-80 hover:opacity-100"}`;
+        } else {
+          btn.className = `filter-card text-left bg-white rounded-2xl p-4 shadow-sm border-2 transition ${active ? "border-slate-800 ring-2 ring-slate-200" : "border-slate-200 opacity-80 hover:opacity-100"}`;
+        }
+      });
+
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const filtered = allAuditItems.filter(item => {
+        if (currentFilter === "missing" && item.status !== "missing") return false;
+        if (currentFilter === "exists" && item.status !== "exists") return false;
+        if (!q) return true;
+        return (
+          item.text.toLowerCase().includes(q) ||
+          item.stem.toLowerCase().includes(q) ||
+          item.sourceTitle.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q)
+        );
+      });
+
+      document.getElementById("table-showing-badge").textContent = `顯示 ${filtered.length} 筆`;
+
+      const tbody = document.getElementById("audit-tbody");
+      if (filtered.length === 0) {
+        const emptyMsg = total === 0
+          ? "請至少勾選一項「納入台詞範圍」"
+          : (currentFilter === "missing" && missing === 0)
+            ? "🎉 太棒了！目前所有任務與商店台詞的 MP3 都已齊全，沒有任何缺檔！"
+            : "沒有符合目前篩選或搜尋條件的項目";
+        tbody.innerHTML = `<tr><td colspan="6" class="py-12 text-center text-slate-500 font-bold">${escapeHtml(emptyMsg)}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item, idx) => {
+        const statusBadge = item.status === "checking"
+          ? `<span class="inline-flex items-center gap-1 bg-slate-100 text-slate-500 font-black text-xs px-2.5 py-1 rounded-full">⏳ 檢查中</span>`
+          : item.status === "exists"
+            ? `<span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 font-black text-xs px-2.5 py-1 rounded-full">✅ 已存在</span>`
+            : `<span class="inline-flex items-center gap-1 bg-rose-100 text-rose-700 font-black text-xs px-2.5 py-1 rounded-full">❌ 尚未製作</span>`;
+
+        const petBadge = item.pet === "bunny"
+          ? `<span class="inline-block bg-pink-100 text-pink-800 font-black text-[11px] px-2 py-0.5 rounded-full">🐰 甜心兔</span>`
+          : `<span class="inline-block bg-orange-100 text-orange-800 font-black text-[11px] px-2 py-0.5 rounded-full">🐯 元氣虎</span>`;
+
+        const playBtn = item.status === "exists"
+          ? `<button type="button" data-action="play" data-stem="${escapeHtml(item.stem)}" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-black text-xs px-2.5 py-1.5 rounded-lg border border-emerald-200 transition" title="試聽 MP3">▶️</button>`
+          : "";
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition ${item.status === "missing" ? "bg-rose-50/20" : ""}">
+            <td class="py-3 px-3 text-slate-400 font-bold">${idx + 1}</td>
+            <td class="py-3 px-3">${statusBadge}</td>
+            <td class="py-3 px-3 space-y-1">
+              <div>${petBadge}</div>
+              <div class="text-[11px] font-bold text-slate-500">${escapeHtml(item.category)}</div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="font-bold text-slate-800 select-all">${escapeHtml(item.text)}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">來源：${escapeHtml(item.sourceTitle)}</div>
+            </td>
+            <td class="py-3 px-3">
+              <code class="mono font-black text-xs sm:text-sm bg-slate-100 text-indigo-700 px-2 py-1 rounded-lg select-all">${escapeHtml(item.stem)}</code>
+              <div class="text-[11px] text-slate-400 mono mt-0.5">${escapeHtml(item.filename)}</div>
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+              ${playBtn}
+              <button type="button" data-action="copy-text" data-stem="${escapeHtml(item.stem)}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-2.5 py-1.5 rounded-lg transition">複製台詞</button>
+              <button type="button" data-action="copy-stem" data-stem="${escapeHtml(item.stem)}" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs px-2.5 py-1.5 rounded-lg transition">複製檔名</button>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    // ================= 雲端讀取 =================
+    async function loadFamilyDataFromFirestore(user) {
+      showAlert("");
+      document.getElementById("family-summary").textContent = "雲端同步中...";
+      try {
+        const ref = doc(db, "families", user.uid);
+        let snap;
+        try {
+          snap = await getDocFromServer(ref);
+        } catch (_) {
+          snap = await getDoc(ref);
+        }
+        if (!snap.exists()) {
+          showAlert("找不到此帳號的家庭存檔（families/" + user.uid + "），請確認是否登入了正確的 Google 帳號。", "error");
+          document.getElementById("family-summary").textContent = "尚無家庭存檔";
+          familyState = { tasks: [], shop: [], kids: {} };
+        } else {
+          familyState = snap.data() || {};
+          const kids = Object.values(familyState.kids || {}).map(k => `${k.petType === "tiger" ? "🐯" : "🐰"}${k.name}`).join("、");
+          const taskCnt = (familyState.tasks || []).filter(t => t.id !== "_debug_test_task").length;
+          const shopCnt = (familyState.shop || []).length;
+          document.getElementById("family-summary").textContent = `${kids || "未設定寵物"} ｜ ${taskCnt} 項任務・${shopCnt} 項獎勵`;
+        }
+        onlineCheckCache.clear();
+        rebuildAuditList();
+      } catch (err) {
+        showAlert("讀取 Firestore 失敗：" + (err?.message || String(err)), "error");
+      }
+    }
+
+    // ================= 事件綁定 =================
+    document.getElementById("btn-login").addEventListener("click", async () => {
+      showAlert("");
+      try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        showAlert("Google 登入失敗：" + (err?.message || String(err)), "error");
+      }
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      const authSec = document.getElementById("auth-section");
+      const workSec = document.getElementById("workspace-section");
+      const badge = document.getElementById("user-badge");
+      if (user) {
+        authSec.classList.add("hidden");
+        workSec.classList.remove("hidden");
+        badge.classList.remove("hidden");
+        badge.classList.add("flex");
+        document.getElementById("user-email").textContent = user.email || user.displayName || user.uid.slice(0, 8);
+        loadFamilyDataFromFirestore(user);
+      } else {
+        workSec.classList.add("hidden");
+        authSec.classList.remove("hidden");
+        badge.classList.add("hidden");
+        badge.classList.remove("flex");
+        familyState = null;
+        allAuditItems = [];
+      }
+    });
+
+    document.getElementById("btn-reload-cloud").addEventListener("click", () => {
+      if (auth.currentUser) {
+        showToast("🔄 正在重新讀取雲端資料並檢查 MP3...");
+        loadFamilyDataFromFirestore(auth.currentUser);
+      }
+    });
+
+    // 本機資料夾比對
+    document.getElementById("local-dir-input").addEventListener("change", (ev) => {
+      const files = Array.from(ev.target.files || []);
+      if (!files.length) return;
+      const mp3Map = new Map();
+      for (const f of files) {
+        if (f.name.toLowerCase().endsWith(".mp3")) {
+          mp3Map.set(f.name.toLowerCase(), f);
+        }
+      }
+      localFilesMap = mp3Map;
+      document.getElementById("check-source-desc").innerHTML =
+        `目前比對來源：<strong class="text-indigo-700">💻 本機資料夾</strong>（共讀到 ${mp3Map.size} 個 MP3 檔案）`;
+      document.getElementById("btn-clear-local").classList.remove("hidden");
+      currentFilter = "missing";
+      verifyItemsExistence();
+      const miss = getMissingItems().length;
+      showToast(`📂 已比對本機資料夾：現有 ${mp3Map.size} 檔，尚缺 ${miss} 檔`);
+      ev.target.value = "";
+    });
+
+    document.getElementById("btn-clear-local").addEventListener("click", () => {
+      localFilesMap = null;
+      document.getElementById("check-source-desc").innerHTML =
+        `目前比對來源：線上網站 <code>./voices/edge_tts/</code> 資料夾`;
+      document.getElementById("btn-clear-local").classList.add("hidden");
+      verifyItemsExistence();
+    });
+
+    ["chk-task-click", "chk-task-submit", "chk-task-cancel", "chk-shop", "pet-scope-select"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => rebuildAuditList());
+    });
+
+    document.querySelectorAll(".filter-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.dataset.filter;
+        updateStatsAndRender();
+      });
+    });
+
+    document.getElementById("search-input").addEventListener("input", () => updateStatsAndRender());
+
+    // 表格單筆操作（複製／試聽）
+    document.getElementById("audit-tbody").addEventListener("click", async (ev) => {
+      const btn = ev.target.closest("button[data-action]");
+      if (!btn) return;
+      const stem = btn.dataset.stem;
+      const item = allAuditItems.find(i => i.stem === stem);
+      if (!item) return;
+
+      const action = btn.dataset.action;
+      if (action === "copy-text") {
+        await copyToClipboard(item.text);
+        showToast(`📋 已複製台詞：${item.text}`);
+      } else if (action === "copy-stem") {
+        await copyToClipboard(item.stem);
+        showToast(`📋 已複製檔名：${item.stem}`);
+      } else if (action === "play") {
+        if (previewAudio) {
+          try { previewAudio.pause(); } catch (_) {}
+        }
+        const src = item.localFile ? URL.createObjectURL(item.localFile) : `./voices/edge_tts/${item.filename}`;
+        previewAudio = new Audio(src);
+        previewAudio.onended = () => {
+          if (item.localFile) URL.revokeObjectURL(src);
+        };
+        previewAudio.play().catch(e => showToast("播放失敗：" + e.message));
+      }
+    });
+
+    // ================= 批次匯出／複製（與升級版 edge_tts_gui.py 無縫對接） =================
+    function buildTimestampStr() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+    }
+
+    document.getElementById("btn-copy-missing-tsv").addEventListener("click", async () => {
+      const missing = getMissingItems();
+      if (!missing.length) {
+        showToast("🎉 目前沒有任何缺少的 MP3 語音檔！");
+        return;
+      }
+      const tsv = missing.map(i => `${i.text}\t${i.stem}`).join("\n");
+      const ok = await copyToClipboard(tsv);
+      showToast(ok
+        ? `✅ 已複製 ${missing.length} 筆缺檔！請到 edge_tts_gui.py 點「📋 從剪貼簿匯入」`
+        : "⚠️ 瀏覽器無法寫入剪貼簿，請改點「匯出缺檔 .json」");
+    });
+
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      const missing = getMissingItems();
+      if (!missing.length) {
+        showToast("🎉 目前沒有任何缺少的 MP3 語音檔！");
+        return;
+      }
+      const payload = {
+        app: "family-pet-voice-audit",
+        exportedAt: new Date().toISOString(),
+        count: missing.length,
+        items: missing.map(i => ({
+          text: i.text,
+          stem: i.stem,
+          filename: i.filename,
+          pet: i.pet,
+          category: i.category,
+          sourceTitle: i.sourceTitle
+        }))
+      };
+      const fname = `missing_voices_${buildTimestampStr()}.json`;
+      downloadTextFile(fname, JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+      showToast(`💾 已下載 ${fname}（共 ${missing.length} 筆）`);
+    });
+
+    document.getElementById("btn-export-tsv").addEventListener("click", () => {
+      const missing = getMissingItems();
+      if (!missing.length) {
+        showToast("🎉 目前沒有任何缺少的 MP3 語音檔！");
+        return;
+      }
+      const lines = [
+        "# 萌寵家事大冒險 - 尚未製作語音清單 (格式：要唸的文字<TAB>檔名)",
+        ...missing.map(i => `${i.text}\t${i.stem}`)
+      ];
+      const fname = `missing_voices_${buildTimestampStr()}.txt`;
+      downloadTextFile(fname, lines.join("\n"), "text/plain;charset=utf-8");
+      showToast(`📄 已下載 ${fname}（共 ${missing.length} 筆）`);
+    });
+  </script>
+</body>
+</html>

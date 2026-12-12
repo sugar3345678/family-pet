@@ -719,7 +719,12 @@
           <button onclick="addNewTask()" class="w-full bg-emerald-500 text-white font-black py-2.5 rounded-xl shadow-sm">發佈任務</button>
         </div>
         <div class="mt-4 pt-3 border-t border-slate-100">
-          <h3 class="text-xs font-bold text-slate-400 mb-2">目前任務清單（點擊刪除）</h3>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="text-xs font-bold text-slate-400">目前任務清單（點擊刪除）</h3>
+            <a href="./voice_audit.html" target="_blank" rel="noopener" class="text-xs font-black text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition">
+              🔊 語音對照 &amp; 缺檔匯出
+            </a>
+          </div>
           <div id="parent-all-tasks" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
