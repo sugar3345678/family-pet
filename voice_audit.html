@@ -22,7 +22,7 @@
         <span class="text-2xl">🔊</span>
         <div>
           <h1 class="font-black text-base sm:text-lg leading-tight">萌寵語音對照與缺檔匯出工具</h1>
-          <p class="text-xs text-slate-400">自動讀取雲端資料庫任務 ➔ 對照現有 Edge TTS MP3 ➔ 一鍵複製／匯出給 Python 批次轉檔</p>
+          <p class="text-xs text-slate-400">自動掃描全資料庫所有家庭任務 ➔ 對照現有 Edge TTS MP3 ➔ 一鍵複製／匯出給 Python 批次轉檔</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -46,7 +46,7 @@
       <div class="text-5xl">🐰🐯</div>
       <h2 class="font-black text-xl text-slate-800">請登入家庭 Google 帳號</h2>
       <p class="text-sm text-slate-500 leading-relaxed">
-        登入後將以<strong>唯讀方式</strong>讀取您家庭存檔中的「所有家事任務」與「獎勵商店」清單（不會修改任何遊戲資料），並自動計算對應的 MP3 雜湊檔名與檢查缺檔。
+        登入後將以<strong>唯讀方式</strong>掃描資料庫中<strong>所有家庭人員</strong>的「家事任務」與「獎勵商店」清單（自動合併去重、不會修改任何遊戲資料），並計算對應的 MP3 雜湊檔名與檢查缺檔。
       </p>
       <button id="btn-login" type="button" class="bg-amber-400 hover:bg-amber-500 active:scale-95 text-amber-950 font-black px-6 py-3 rounded-2xl shadow-sm text-base transition">
         🔑 使用 Google 帳號登入
@@ -59,6 +59,21 @@
 
     <!-- 登入後主工作區 -->
     <section id="workspace-section" class="hidden space-y-5">
+      <!-- 若 Firestore 規則尚未開放管理員跨家庭讀取時的貼心設定指引 -->
+      <div id="rules-helper-box" class="hidden bg-amber-50 border-2 border-amber-300 rounded-3xl p-4 space-y-2.5 text-xs sm:text-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-black text-amber-950">🔒 偵測到 Firestore 規則目前僅允許讀取「您自己的家庭」，尚未包含其他人員</div>
+          <button id="btn-copy-firestore-rule" type="button" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs px-3 py-1.5 rounded-xl shadow-sm transition">
+            📋 複製管理員唯讀規則 (含您的 UID)
+          </button>
+        </div>
+        <p class="text-xs text-amber-900 leading-relaxed">
+          若要讓您（管理員 UID：<code id="admin-uid-code" class="mono bg-white px-1.5 py-0.5 rounded border border-amber-300 font-black select-all"></code>）在此網頁一次掃描<strong>所有其他人員新增的任務</strong>（同時保持其他一般玩家只能讀寫自己的家庭、不互相外洩），請至
+          <strong>Firebase Console ➔ Firestore Database ➔ 規則 (Rules)</strong> 將 <code>families</code> 區塊改為下方規則並按「發佈」，再點一次「重新讀取雲端任務」即可：
+        </p>
+        <pre id="firestore-rule-pre" class="mono text-[11px] bg-slate-900 text-emerald-300 p-3 rounded-2xl overflow-x-auto select-all leading-relaxed"></pre>
+      </div>
+
       <!-- 1. 家庭資料與檢查來源設定 -->
       <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
@@ -82,6 +97,14 @@
               ✕ 改回比對線上 MP3
             </button>
           </div>
+        </div>
+
+        <!-- 家庭人員篩選列 -->
+        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm bg-slate-50 px-3.5 py-2.5 rounded-2xl border border-slate-200">
+          <span class="font-black text-slate-700">👨‍👩‍👧‍👦 資料庫人員／家庭範圍：</span>
+          <select id="family-filter-select" class="flex-1 min-w-[240px] border-2 border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold bg-white focus:outline-none focus:border-amber-400">
+            <option value="ALL">🌐 全資料庫所有家庭合併去重</option>
+          </select>
         </div>
 
         <!-- 勾選要納入檢查的語音類型與寵物範圍 -->
@@ -205,7 +228,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { initializeFirestore, doc, getDocFromServer, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { initializeFirestore, collection, getDocs, getDocsFromServer, doc, getDocFromServer, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { firebaseConfig } from "./config.js";
 
@@ -303,18 +326,42 @@
     const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
     const auth = getAuth(app);
 
-    let familyState = null;
-    let allAuditItems = []; // [{ id, category, sourceTitle, pet, prefix, text, stem, filename, status: 'checking'|'exists'|'missing', localBlobUrl? }]
+    let familyRecords = []; // [{ uid, isSelf, shortLabel, fullLabel, data }]
+    let allAuditItems = []; // [{ category, sourceTitle, familyLabels: [], pet, prefix, text, stem, filename, status, localFile }]
     let currentFilter = "missing"; // 'all' | 'missing' | 'exists'
     let localFilesMap = null; // Map<lowercase_filename, File> 當使用者選擇本機資料夾時啟用
     let onlineCheckCache = new Map(); // Map<stem, boolean>
     let previewAudio = null;
     let checkRunId = 0;
+    let lastAdminRuleText = "";
 
     function getKidPetType(kids, kidId) {
       const k = kids?.[kidId];
       if (k?.petType === "bunny" || k?.petType === "tiger") return k.petType;
       return kidId === "brother" ? "tiger" : "bunny";
+    }
+
+    function formatFamilyKids(data, uid, isSelf) {
+      const kidsObj = data?.kids || {};
+      const order = Array.isArray(data?.kidOrder) && data.kidOrder.length
+        ? data.kidOrder.filter(id => kidsObj[id])
+        : Object.keys(kidsObj);
+      const kidNames = order
+        .map(id => {
+          const k = kidsObj[id];
+          if (!k) return "";
+          const icon = getKidPetType(kidsObj, id) === "tiger" ? "🐯" : "🐰";
+          return `${icon}${k.name || id}`;
+        })
+        .filter(Boolean)
+        .join("、");
+      const shortUid = uid.length > 8 ? `${uid.slice(0, 4)}..${uid.slice(-4)}` : uid;
+      const tag = isSelf ? "🏠我的家庭" : `👨‍👩‍👧家庭(${shortUid})`;
+      const shortLabel = kidNames ? `${tag} [${kidNames}]` : tag;
+      const taskCnt = (data?.tasks || []).filter(t => t && t.id !== "_debug_test_task").length;
+      const shopCnt = (data?.shop || []).length;
+      const fullLabel = `${shortLabel} — ${taskCnt} 項任務 / ${shopCnt} 項獎勵`;
+      return { shortLabel, fullLabel };
     }
 
     function resolveTargetPrefixes(taskTarget, kids, scopeMode) {
@@ -335,34 +382,45 @@
       return [pType === "tiger" ? "t" : "b"];
     }
 
-    // ================= 建立應有語音清單 =================
+    // ================= 建立應有語音清單（支援多家庭合併去重） =================
     function rebuildAuditList() {
-      if (!familyState) return;
+      if (!familyRecords.length) {
+        allAuditItems = [];
+        updateStatsAndRender();
+        return;
+      }
 
       const incClick = document.getElementById("chk-task-click").checked;
       const incSubmit = document.getElementById("chk-task-submit").checked;
       const incCancel = document.getElementById("chk-task-cancel").checked;
       const incShop = document.getElementById("chk-shop").checked;
       const scopeMode = document.getElementById("pet-scope-select").value;
+      const selectedFamilyUid = document.getElementById("family-filter-select").value;
 
-      const tasks = Array.isArray(familyState.tasks) ? familyState.tasks : [];
-      const shop = Array.isArray(familyState.shop) ? familyState.shop : [];
-      const kids = familyState.kids || {};
+      const targetFamilies = selectedFamilyUid === "ALL"
+        ? familyRecords
+        : familyRecords.filter(f => f.uid === selectedFamilyUid);
 
       const items = [];
-      const seenStems = new Set();
+      const itemByStem = new Map();
 
-      function pushPhrase(category, sourceTitle, text, prefixes) {
+      function pushPhrase(category, sourceTitle, text, prefixes, famShortLabel) {
         const kt = normalizeVoiceKeyText(text);
         if (!kt) return;
         const hash = fnv1aHex(kt);
         for (const prefix of prefixes) {
           const stem = `${prefix}_${hash}`;
-          if (seenStems.has(stem)) continue;
-          seenStems.add(stem);
-          items.push({
+          const existing = itemByStem.get(stem);
+          if (existing) {
+            if (famShortLabel && !existing.familyLabels.includes(famShortLabel)) {
+              existing.familyLabels.push(famShortLabel);
+            }
+            continue;
+          }
+          const newItem = {
             category,
             sourceTitle,
+            familyLabels: famShortLabel ? [famShortLabel] : [],
             pet: prefix === "b" ? "bunny" : "tiger",
             prefix,
             text,
@@ -370,35 +428,44 @@
             filename: `${stem}.mp3`,
             status: "checking",
             localFile: null
-          });
+          };
+          itemByStem.set(stem, newItem);
+          items.push(newItem);
         }
       }
 
-      for (const t of tasks) {
-        if (!t || !t.title || t.id === "_debug_test_task") continue;
-        const title = String(t.title).trim();
-        const coins = Number(t.coins) || 0;
-        const prefixes = resolveTargetPrefixes(t.target, kids, scopeMode);
+      for (const fam of targetFamilies) {
+        const fState = fam.data || {};
+        const tasks = Array.isArray(fState.tasks) ? fState.tasks : [];
+        const shop = Array.isArray(fState.shop) ? fState.shop : [];
+        const kids = fState.kids || {};
 
-        if (incClick) {
-          pushPhrase("任務點擊", `${title} (+${coins}🪙)`, `${title}，完成可以得到 ${coins} 個金幣喔！`, prefixes);
-        }
-        if (incSubmit) {
-          pushPhrase("任務送審", title, `好棒喔！已經通知爸爸媽媽來檢查${title}囉！`, prefixes);
-        }
-        if (incCancel) {
-          pushPhrase("任務收回", title, `已經收回${title}囉！`, prefixes);
-        }
-      }
+        for (const t of tasks) {
+          if (!t || !t.title || t.id === "_debug_test_task") continue;
+          const title = String(t.title).trim();
+          const coins = Number(t.coins) || 0;
+          const prefixes = resolveTargetPrefixes(t.target, kids, scopeMode);
 
-      if (incShop) {
-        const shopPrefixes = resolveTargetPrefixes("both", kids, scopeMode);
-        for (const s of shop) {
-          if (!s || !s.title) continue;
-          const title = String(s.title).trim();
-          const coins = Number(s.coins) || 0;
-          pushPhrase("商店點擊", `${title} (${coins}🪙)`, `${title}，需要 ${coins} 個金幣`, shopPrefixes);
-          pushPhrase("商店兌換", title, `兌換成功！已經告訴爸爸媽媽你要${title}囉！`, shopPrefixes);
+          if (incClick) {
+            pushPhrase("任務點擊", `${title} (+${coins}🪙)`, `${title}，完成可以得到 ${coins} 個金幣喔！`, prefixes, fam.shortLabel);
+          }
+          if (incSubmit) {
+            pushPhrase("任務送審", title, `好棒喔！已經通知爸爸媽媽來檢查${title}囉！`, prefixes, fam.shortLabel);
+          }
+          if (incCancel) {
+            pushPhrase("任務收回", title, `已經收回${title}囉！`, prefixes, fam.shortLabel);
+          }
+        }
+
+        if (incShop) {
+          const shopPrefixes = resolveTargetPrefixes("both", kids, scopeMode);
+          for (const s of shop) {
+            if (!s || !s.title) continue;
+            const title = String(s.title).trim();
+            const coins = Number(s.coins) || 0;
+            pushPhrase("商店點擊", `${title} (${coins}🪙)`, `${title}，需要 ${coins} 個金幣`, shopPrefixes, fam.shortLabel);
+            pushPhrase("商店兌換", title, `兌換成功！已經告訴爸爸媽媽你要${title}囉！`, shopPrefixes, fam.shortLabel);
+          }
         }
       }
 
@@ -514,7 +581,8 @@
           item.text.toLowerCase().includes(q) ||
           item.stem.toLowerCase().includes(q) ||
           item.sourceTitle.toLowerCase().includes(q) ||
-          item.category.toLowerCase().includes(q)
+          item.category.toLowerCase().includes(q) ||
+          (item.familyLabels || []).some(fl => fl.toLowerCase().includes(q))
         );
       });
 
@@ -556,7 +624,10 @@
             </td>
             <td class="py-3 px-3">
               <div class="font-bold text-slate-800 select-all">${escapeHtml(item.text)}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">來源：${escapeHtml(item.sourceTitle)}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">
+                來源：${escapeHtml(item.sourceTitle)}
+                ${item.familyLabels && item.familyLabels.length ? ` ｜ <span class="text-indigo-500 font-bold">${escapeHtml(item.familyLabels.join("、"))}</span>` : ""}
+              </div>
             </td>
             <td class="py-3 px-3">
               <code class="mono font-black text-xs sm:text-sm bg-slate-100 text-indigo-700 px-2 py-1 rounded-lg select-all">${escapeHtml(item.stem)}</code>
@@ -571,34 +642,118 @@
       }).join("");
     }
 
-    // ================= 雲端讀取 =================
+    // ================= 雲端讀取（優先掃描全資料庫 families 集合，若權限受限則自動退回單一家庭並提供規則指引） =================
+    function showFirestoreRulesHelper(uid) {
+      const box = document.getElementById("rules-helper-box");
+      document.getElementById("admin-uid-code").textContent = uid;
+      lastAdminRuleText = [
+        "rules_version = '2';",
+        "service cloud.firestore {",
+        "  match /databases/{database}/documents {",
+        "    match /families/{familyId} {",
+        "      // 一般家庭人員：只能讀寫自己的家庭存檔",
+        "      allow read, write: if request.auth != null && request.auth.uid == familyId;",
+        "      // 管理員專屬：允許唯讀掃描所有家庭任務以補齊語音檔",
+        `      allow read: if request.auth != null && request.auth.uid == "${uid}";`,
+        "    }",
+        "  }",
+        "}"
+      ].join("\n");
+      document.getElementById("firestore-rule-pre").textContent = lastAdminRuleText;
+      box.classList.remove("hidden");
+    }
+
+    function populateFamilyDropdown() {
+      const sel = document.getElementById("family-filter-select");
+      const prev = sel.value;
+      const totalTasks = familyRecords.reduce((acc, f) => acc + (f.data?.tasks || []).filter(t => t && t.id !== "_debug_test_task").length, 0);
+      const totalShop = familyRecords.reduce((acc, f) => acc + (f.data?.shop || []).length, 0);
+
+      const opts = [
+        `<option value="ALL">🌐 全資料庫所有家庭合併去重（共 ${familyRecords.length} 戶 ｜ 總計 ${totalTasks} 項任務・${totalShop} 項獎勵）</option>`,
+        ...familyRecords.map(f => `<option value="${escapeHtml(f.uid)}">${escapeHtml(f.fullLabel)}</option>`)
+      ];
+      sel.innerHTML = opts.join("");
+      if (prev && (prev === "ALL" || familyRecords.some(f => f.uid === prev))) {
+        sel.value = prev;
+      } else {
+        sel.value = "ALL";
+      }
+    }
+
     async function loadFamilyDataFromFirestore(user) {
       showAlert("");
-      document.getElementById("family-summary").textContent = "雲端同步中...";
+      document.getElementById("rules-helper-box").classList.add("hidden");
+      document.getElementById("family-summary").textContent = "雲端全庫掃描中...";
+
+      let records = [];
+      let loadedAllCollection = false;
+
+      // 1. 優先嘗試讀取整個 families 集合（包含所有其他人員新增的任務）
       try {
-        const ref = doc(db, "families", user.uid);
-        let snap;
+        const colRef = collection(db, "families");
+        let colSnap;
         try {
-          snap = await getDocFromServer(ref);
-        } catch (_) {
-          snap = await getDoc(ref);
+          colSnap = await getDocsFromServer(colRef);
+        } catch (errServer) {
+          if (errServer?.code === "permission-denied") throw errServer;
+          colSnap = await getDocs(colRef);
         }
-        if (!snap.exists()) {
-          showAlert("找不到此帳號的家庭存檔（families/" + user.uid + "），請確認是否登入了正確的 Google 帳號。", "error");
-          document.getElementById("family-summary").textContent = "尚無家庭存檔";
-          familyState = { tasks: [], shop: [], kids: {} };
+        colSnap.forEach(docSnap => {
+          const uid = docSnap.id;
+          const data = docSnap.data() || {};
+          const isSelf = uid === user.uid;
+          const { shortLabel, fullLabel } = formatFamilyKids(data, uid, isSelf);
+          records.push({ uid, isSelf, shortLabel, fullLabel, data });
+        });
+        // 把自己的家庭排第一順位，其餘依名稱排序
+        records.sort((a, b) => (b.isSelf - a.isSelf) || a.shortLabel.localeCompare(b.shortLabel, "zh-TW"));
+        loadedAllCollection = true;
+      } catch (colErr) {
+        if (colErr?.code === "permission-denied") {
+          showFirestoreRulesHelper(user.uid);
         } else {
-          familyState = snap.data() || {};
-          const kids = Object.values(familyState.kids || {}).map(k => `${k.petType === "tiger" ? "🐯" : "🐰"}${k.name}`).join("、");
-          const taskCnt = (familyState.tasks || []).filter(t => t.id !== "_debug_test_task").length;
-          const shopCnt = (familyState.shop || []).length;
-          document.getElementById("family-summary").textContent = `${kids || "未設定寵物"} ｜ ${taskCnt} 項任務・${shopCnt} 項獎勵`;
+          console.warn("全集合讀取異常，嘗試退回讀取個人家庭：", colErr);
         }
-        onlineCheckCache.clear();
-        rebuildAuditList();
-      } catch (err) {
-        showAlert("讀取 Firestore 失敗：" + (err?.message || String(err)), "error");
       }
+
+      // 2. 若集合權限受限，退回讀取目前登入帳號自己的 families/{uid}
+      if (!loadedAllCollection) {
+        try {
+          const ref = doc(db, "families", user.uid);
+          let snap;
+          try {
+            snap = await getDocFromServer(ref);
+          } catch (_) {
+            snap = await getDoc(ref);
+          }
+          if (snap.exists()) {
+            const data = snap.data() || {};
+            const { shortLabel, fullLabel } = formatFamilyKids(data, user.uid, true);
+            records = [{ uid: user.uid, isSelf: true, shortLabel, fullLabel, data }];
+          } else {
+            showAlert("找不到此帳號的家庭存檔（families/" + user.uid + "）。", "error");
+          }
+        } catch (err) {
+          showAlert("讀取 Firestore 失敗：" + (err?.message || String(err)), "error");
+        }
+      }
+
+      familyRecords = records;
+      populateFamilyDropdown();
+
+      const totalTasks = records.reduce((acc, f) => acc + (f.data?.tasks || []).filter(t => t && t.id !== "_debug_test_task").length, 0);
+      const totalShop = records.reduce((acc, f) => acc + (f.data?.shop || []).length, 0);
+      if (loadedAllCollection) {
+        document.getElementById("family-summary").textContent =
+          `🌐 全資料庫共 ${records.length} 個家庭 ｜ 累計 ${totalTasks} 項任務・${totalShop} 項獎勵`;
+      } else {
+        document.getElementById("family-summary").textContent =
+          `🏠 僅個人家庭 (${records.length} 戶) ｜ ${totalTasks} 項任務・${totalShop} 項獎勵`;
+      }
+
+      onlineCheckCache.clear();
+      rebuildAuditList();
     }
 
     // ================= 事件綁定 =================
@@ -633,7 +788,7 @@
         authSec.classList.remove("hidden");
         badge.classList.add("hidden");
         badge.classList.remove("flex");
-        familyState = null;
+        familyRecords = [];
         allAuditItems = [];
       }
     });
@@ -674,8 +829,14 @@
       verifyItemsExistence();
     });
 
-    ["chk-task-click", "chk-task-submit", "chk-task-cancel", "chk-shop", "pet-scope-select"].forEach(id => {
+    ["chk-task-click", "chk-task-submit", "chk-task-cancel", "chk-shop", "pet-scope-select", "family-filter-select"].forEach(id => {
       document.getElementById(id).addEventListener("change", () => rebuildAuditList());
+    });
+
+    document.getElementById("btn-copy-firestore-rule").addEventListener("click", async () => {
+      if (!lastAdminRuleText) return;
+      const ok = await copyToClipboard(lastAdminRuleText);
+      showToast(ok ? "📋 已複製 Firestore 管理員唯讀規則！請至 Firebase 後台 Rules 貼上發佈" : "⚠️ 複製失敗，請手動選取下方黑框文字複製");
     });
 
     document.querySelectorAll(".filter-card").forEach(btn => {
