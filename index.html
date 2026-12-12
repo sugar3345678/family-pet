@@ -1346,10 +1346,15 @@
       return needSync;
     }
 
-    // ================= 單例卡通音效與純 Edge TTS (MP3) 語音系統 =================
+    // ================= 單例卡通音效與 Edge TTS (MP3 優先 + 內建語音自動備援) 語音系統 =================
     let soundMuted = localStorage.getItem("family_pet_sound_muted") === "1";
     let sharedAudioCtx = null;
     let currentVoiceAudio = null;
+    let currentUtterance = null;
+    let browserTtsTimer = null;
+    let voicePlaySeq = 0;
+    const missingEdgeTtsKeys = new Set();
+    let browserTtsUnlocked = false;
 
     function getSharedAudioCtx() {
       if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1358,13 +1363,59 @@
     }
 
     function stopCurrentVoice() {
+      voicePlaySeq++;
+      if (browserTtsTimer) {
+        clearTimeout(browserTtsTimer);
+        browserTtsTimer = null;
+      }
       if (currentVoiceAudio) {
         try {
+          currentVoiceAudio.onerror = null;
           currentVoiceAudio.pause();
           currentVoiceAudio.currentTime = 0;
         } catch (_) {}
         currentVoiceAudio = null;
       }
+      currentUtterance = null;
+      if ("speechSynthesis" in window) {
+        try {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
+        } catch (_) {}
+      }
+    }
+
+    function unlockBrowserTtsOnce() {
+      if (browserTtsUnlocked) return;
+      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+        browserTtsUnlocked = true;
+        return;
+      }
+      if (soundMuted) return;
+      browserTtsUnlocked = true;
+      ["pointerdown", "touchstart", "click"].forEach(evt => {
+        window.removeEventListener(evt, unlockBrowserTtsOnce);
+      });
+      try {
+        const u = new SpeechSynthesisUtterance("");
+        u.volume = 0;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+    ["pointerdown", "touchstart", "click"].forEach(evt => {
+      window.addEventListener(evt, unlockBrowserTtsOnce, { passive: true });
+    });
+
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.getVoices();
+        if ("onvoiceschanged" in window.speechSynthesis) {
+          window.speechSynthesis.addEventListener("voiceschanged", () => {
+            try { window.speechSynthesis.getVoices(); } catch (_) {}
+          });
+        }
+      } catch (_) {}
     }
 
     window.toggleSoundMute = () => {
@@ -1463,17 +1514,116 @@
       return h.toString(16).padStart(8, "0");
     }
 
-    function playEdgeTtsCandidates(keys, idx = 0) {
-      if (idx >= keys.length) return;
-      const audio = new Audio(`./voices/edge_tts/${keys[idx]}.mp3`);
+    function cleanTextForSpeech(text) {
+      return String(text || "")
+        .replace(/（今天[^）]*）/g, "")
+        .replace(/[^\u4e00-\u9fa5a-zA-Z0-9\u3105-\u3129，。！？、～~％% ]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function pickBrowserZhVoice(isBunny) {
+      if (!("speechSynthesis" in window)) return null;
+      let voices = [];
+      try { voices = window.speechSynthesis.getVoices() || []; } catch (_) {}
+      if (!voices.length) return null;
+
+      const zhVoices = voices.filter(v => /^(zh|cmn)/i.test(v.lang || "") || /chinese|國語|中文|臺灣|台灣/i.test(v.name || ""));
+      if (!zhVoices.length) return null;
+
+      const scoreVoice = (v) => {
+        const lang = (v.lang || "").toLowerCase();
+        const name = (v.name || "").toLowerCase();
+        let s = 0;
+        if (lang.includes("tw") || lang.includes("hant")) s += 100;
+        else if (lang.includes("hk")) s += 40;
+        else if (lang.startsWith("zh") || lang.startsWith("cmn")) s += 60;
+
+        if (name.includes("natural") || name.includes("online")) s += 25;
+        if (isBunny) {
+          if (/hsiaochen|hsiaoyu|xiaoyi|xiaoxiao|hanhan|yating|meijia|美佳|曉臻|曉雨|雅婷|google 國語/.test(name)) s += 15;
+        } else {
+          if (/yunjhe|yunxia|yunxi|zhiwei|雲哲|志威|男/i.test(v.name || "")) s += 18;
+          else if (/hsiaochen|yating|meijia|google 國語/.test(name)) s += 10;
+        }
+        return s;
+      };
+
+      return zhVoices.slice().sort((a, b) => scoreVoice(b) - scoreVoice(a))[0] || null;
+    }
+
+    function speakWithBrowserTts(rawText, isBunny, seq) {
+      if (soundMuted || seq !== voicePlaySeq) return;
+      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
+      const clean = cleanTextForSpeech(rawText);
+      if (!clean) return;
+
+      const runSpeak = () => {
+        if (soundMuted || seq !== voicePlaySeq) return;
+        try {
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          const utter = new SpeechSynthesisUtterance(clean);
+          const picked = pickBrowserZhVoice(isBunny);
+          if (picked) utter.voice = picked;
+          utter.lang = (picked && picked.lang) ? picked.lang : "zh-TW";
+          utter.volume = 0.95;
+          utter.pitch = isBunny ? 1.18 : 1.04;
+          utter.rate = isBunny ? 1.02 : 1.06;
+          utter.onend = () => { if (currentUtterance === utter) currentUtterance = null; };
+          utter.onerror = () => { if (currentUtterance === utter) currentUtterance = null; };
+          currentUtterance = utter;
+          window.speechSynthesis.speak(utter);
+        } catch (_) {}
+      };
+
+      try {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+          browserTtsTimer = setTimeout(() => {
+            browserTtsTimer = null;
+            runSpeak();
+          }, 35);
+          return;
+        }
+      } catch (_) {}
+      runSpeak();
+    }
+
+    function playEdgeTtsCandidates(keys, idx = 0, fallbackInfo = null) {
+      if (soundMuted) return;
+      if (fallbackInfo && fallbackInfo.seq !== voicePlaySeq) return;
+      while (idx < keys.length && missingEdgeTtsKeys.has(keys[idx])) {
+        idx++;
+      }
+      if (idx >= keys.length) {
+        currentVoiceAudio = null;
+        if (fallbackInfo && fallbackInfo.text) {
+          speakWithBrowserTts(fallbackInfo.text, fallbackInfo.isBunny, fallbackInfo.seq);
+        }
+        return;
+      }
+      const key = keys[idx];
+      const audio = new Audio(`./voices/edge_tts/${key}.mp3`);
       audio.volume = 0.95;
       currentVoiceAudio = audio;
-      audio.onerror = () => {
-        if (currentVoiceAudio === audio) playEdgeTtsCandidates(keys, idx + 1);
+      const tryNext = () => {
+        missingEdgeTtsKeys.add(key);
+        if (currentVoiceAudio === audio) {
+          playEdgeTtsCandidates(keys, idx + 1, fallbackInfo);
+        }
       };
+      audio.onerror = tryNext;
       const p = audio.play();
       if (p && typeof p.catch === "function") {
-        p.catch(() => {});
+        p.catch((err) => {
+          if (err && err.name === "NotAllowedError") return;
+          if (err && (err.name === "NotSupportedError" || /404|load|source/i.test(err.message || ""))) {
+            if (audio.onerror) {
+              audio.onerror = null;
+              tryNext();
+            }
+          }
+        });
       }
     }
 
@@ -1492,6 +1642,7 @@
       }
       if (soundMuted) return;
       stopCurrentVoice();
+      const seq = voicePlaySeq;
 
       const prefix = isBunny ? "b" : "t";
       const keys = [];
@@ -1501,7 +1652,7 @@
         const key = `${prefix}_${fnv1aHex(kt)}`;
         if (!keys.includes(key)) keys.push(key);
       }
-      if (keys.length) playEdgeTtsCandidates(keys, 0);
+      playEdgeTtsCandidates(keys, 0, { text, isBunny, seq });
     };
 
     // ================= 房間粒子與腳印特效產生器 =================
