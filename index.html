@@ -11,6 +11,8 @@
        (A) 配件校準器：即時調整頭飾／臉飾／衣服／手持物座標與 headClip。
        (B) 系統除錯器：自動攔截 JS/Promise/Firebase 錯誤、連線健檢、測試 DC 推播、
            掃描 WebP 破圖、一鍵複製含架構摘要的診斷報告貼給 Gemini 排查。
+     - 網址加上 ?lite=1 強制開啟舊裝置輕量模式（iPad 4 / Yozora 專用，記憶於本機）；
+       加上 ?lite=0 關閉輕量模式。現代裝置完全維持原畫質與特效。
   2. 雲端資料庫（Firebase Auth Google 登入 + Firestore）
      - 單一真實資料來源：每個家庭獨立儲存於 families/{uid}。
      - 前端透過 onSnapshot 即時同步所有裝置（iPad、手機、電腦）。
@@ -56,6 +58,43 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="萌寵家事" />
+  <!-- 舊裝置輕量模式偵測（優先於樣式渲染；現代裝置完全不觸發） -->
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var forced = params.get("lite");
+      var isLite = false;
+      try {
+        if (forced === "1") localStorage.setItem("family_pet_lite_mode", "1");
+        if (forced === "0") localStorage.removeItem("family_pet_lite_mode");
+        isLite = localStorage.getItem("family_pet_lite_mode") === "1";
+      } catch (_) {
+        isLite = (forced === "1");
+      }
+      if (!isLite && forced !== "0") {
+        var ua = navigator.userAgent || "";
+        var isOldIOS = /OS ([5-9]|10)_/i.test(ua);
+        var hasWebGL2 = false;
+        var isOldGPU = false;
+        try {
+          var c = document.createElement("canvas");
+          hasWebGL2 = !!c.getContext("webgl2");
+          var gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+          if (gl) {
+            var dbg = gl.getExtension("WEBGL_debug_renderer_info");
+            var r = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+            if (/PowerVR SGX|SGX554|SGX543/i.test(String(r || ""))) isOldGPU = true;
+          }
+        } catch (_) {}
+        var lowCores = (navigator.hardwareConcurrency || 4) <= 2;
+        if (isOldIOS || isOldGPU || (!hasWebGL2 && lowCores)) {
+          isLite = true;
+        }
+      }
+      window.IS_LITE_MODE = isLite;
+      if (isLite) document.documentElement.classList.add("lite-mode");
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
   <style>
@@ -350,6 +389,43 @@
     .wall-dots { background-image: radial-gradient(rgba(255,255,255,0.55) 18%, transparent 19%), radial-gradient(rgba(255,220,100,0.35) 14%, transparent 15%); background-size: 46px 46px; background-position: 0 0, 23px 23px; }
     .wall-stripes { background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.28) 0px, rgba(255,255,255,0.28) 18px, transparent 18px, transparent 36px); }
     .wall-stars { background-image: radial-gradient(rgba(255,255,255,0.8) 2px, transparent 3px), radial-gradient(rgba(253,224,71,0.7) 2px, transparent 3px); background-size: 50px 50px; background-position: 0 0, 25px 25px; }
+
+    /* ================= 舊裝置輕量模式（僅 iPad 4 / Yozora / ?lite=1 生效） ================= */
+    html.lite-mode * {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      filter: none !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+      scroll-behavior: auto !important;
+    }
+    html.lite-mode #pet-room-frame {
+      contain: layout style;
+    }
+    html.lite-mode .sunbeam,
+    html.lite-mode #room-dust-layer,
+    html.lite-mode #room-butterfly,
+    html.lite-mode .stink-wave {
+      display: none !important;
+      animation: none !important;
+    }
+    html.lite-mode .pet-back-wing,
+    html.lite-mode .pet-hand-prop,
+    html.lite-mode .sparkle-anim {
+      animation: none !important;
+    }
+    html.lite-mode #room-badge {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      border: 1px solid #FDE68A;
+    }
+    html.lite-mode #food-modal,
+    html.lite-mode #buy-confirm-modal {
+      background-color: rgba(15, 23, 42, 0.72) !important;
+    }
+    html.lite-mode .furniture-drop-target {
+      outline: 3px solid #FACC15 !important;
+      border-radius: 14px;
+    }
   </style>
 </head>
 <body class="bg-amber-50 min-h-screen text-slate-800 pb-12">
@@ -470,7 +546,7 @@
 
         <div id="pet-room-viewport" class="w-full h-full overflow-x-auto overflow-y-hidden scroll-smooth">
           <div id="pet-room" onclick="commandPetWalk(event)" class="relative h-full cursor-pointer transition-all duration-700" style="width: 100%;">
-            <img id="room-bg-img" alt="寵物房間" draggable="false" class="absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none select-none z-[1] transition-opacity duration-500" />
+            <img id="room-bg-img" alt="寵物房間" draggable="false" decoding="async" class="absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none select-none z-[1] transition-opacity duration-500" />
 
             <div id="room-fallback-bg" class="absolute inset-0 z-0 pointer-events-none">
               <div id="room-wall" class="absolute inset-x-0 top-0 h-[56%] transition-all duration-700"></div>
@@ -782,17 +858,26 @@
     </div>
   </div>
   <!-- ================= 核心程式與 Firebase 同步 (沿用 config.js) ================= -->
-  <script type="module">
+<script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { initializeFirestore, doc, setDoc, onSnapshot, getDocFromServer } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { firebaseConfig } from "./config.js";
 
+    // ================= 輕量模式旗標與彩帶粒子節流（僅 iPad 4 / ?lite=1 生效） =================
+    const IS_LITE = Boolean(window.IS_LITE_MODE);
+    const _rawConfetti = typeof window.confetti === "function" ? window.confetti : () => {};
+    const confetti = (opts = {}) => {
+      if (!IS_LITE) return _rawConfetti(opts);
+      const count = Math.min(18, Math.max(8, Math.round((opts.particleCount || 50) * 0.35)));
+      return _rawConfetti({ ...opts, particleCount: count });
+    };
+
     // ================= 系統架構摘要與除錯日誌攔截器 =================
     const DISCORD_BOT_INVITE_URL = "https://discord.com/oauth2/authorize?client_id=1580397701802102846&permissions=84992&integration_type=0&scope=bot+applications.commands";
     const SYSTEM_ARCH_SUMMARY = [
       "【專案】萌寵家事大冒險 (family-pet) 多家庭版",
-      "【前端】index.html + config.js + WebP 資源（1~4 位寶貝、3D 全景房間、家具縮放 60%~360%、?calib=1 校準＆除錯面板）",
+      "【前端】index.html + config.js + WebP 資源（1~4 位寶貝、3D 全景房間、家具縮放 60%~360%、?calib=1 校準＆除錯面板、?lite=1 舊機輕量模式）",
       "【資料庫】Firebase Auth (Google) + Firestore，單家庭存於 families/{uid}，透過 onSnapshot 即時同步",
       "【Bot】Synology NAS Docker (pet-discord-bot / bot.py: discord.py + firebase-admin + serviceAccountKey.json)",
       "【流程1 綁定】家長後台產生 6 位數 discordBindCode (10分有效) -> DC 輸入 /bind 碼 -> Bot 寫入 discordChannelId 並刪除綁定碼",
@@ -810,6 +895,8 @@
       if (debugLogs.length > MAX_DEBUG_LOGS) debugLogs.shift();
       if (typeof window._refreshDebugLogView === "function") window._refreshDebugLogView();
     }
+
+    if (IS_LITE) logDebug("INFO", "已啟用舊裝置輕量模式 (lite-mode)");
 
     window.addEventListener("error", (ev) => {
       const loc = ev.filename ? `${ev.filename.split("/").pop()}:${ev.lineno}:${ev.colno}` : "";
@@ -1355,6 +1442,7 @@
     let soundMuted = localStorage.getItem("family_pet_sound_muted") === "1";
     let sharedAudioCtx = null;
     let currentVoiceAudio = null;
+    let reusableVoiceAudio = null; // 輕量模式下重複使用單一 Audio 實例，避免解碼器記憶體累積
     let currentUtterance = null;
     let browserTtsTimer = null;
     let voicePlaySeq = 0;
@@ -1608,12 +1696,23 @@
         return;
       }
       const key = keys[idx];
-      const audio = new Audio(`./voices/edge_tts/${key}.mp3`);
+      const srcUrl = `./voices/edge_tts/${key}.mp3`;
+      let audio;
+      if (IS_LITE) {
+        if (!reusableVoiceAudio) reusableVoiceAudio = new Audio();
+        audio = reusableVoiceAudio;
+        audio.onerror = null;
+        try { audio.pause(); } catch (_) {}
+        audio.src = srcUrl;
+      } else {
+        audio = new Audio(srcUrl);
+      }
       audio.volume = 0.95;
       currentVoiceAudio = audio;
+      const mySeq = fallbackInfo ? fallbackInfo.seq : voicePlaySeq;
       const tryNext = () => {
         missingEdgeTtsKeys.add(key);
-        if (currentVoiceAudio === audio) {
+        if (mySeq === voicePlaySeq && currentVoiceAudio === audio) {
           playEdgeTtsCandidates(keys, idx + 1, fallbackInfo);
         }
       };
@@ -1664,7 +1763,8 @@
     function spawnRoomPuff(xPct, yPct, emoji, count = 3, spread = 46) {
       const layer = document.getElementById("room-particle-layer");
       if (!layer) return;
-      for (let i = 0; i < count; i++) {
+      const actualCount = IS_LITE ? Math.min(2, count) : count;
+      for (let i = 0; i < actualCount; i++) {
         const el = document.createElement("div");
         el.className = "fx-puff text-2xl select-none";
         const dx = Math.round((Math.random() - 0.5) * spread * 1.6);
@@ -1682,6 +1782,7 @@
     }
 
     function dropRoomPawPrint(xPct, yPct) {
+      if (IS_LITE) return;
       const layer = document.getElementById("room-floor-fx");
       if (!layer) return;
       const el = document.createElement("div");
@@ -1732,7 +1833,7 @@
     window.scrollRoom = (dir) => {
       const vp = document.getElementById("pet-room-viewport");
       if (!vp) return;
-      vp.scrollBy({ left: dir * Math.round(vp.clientWidth * 0.55), behavior: "smooth" });
+      vp.scrollBy({ left: dir * Math.round(vp.clientWidth * 0.55), behavior: IS_LITE ? "auto" : "smooth" });
       playTone(460, 0.06);
     };
 
@@ -1860,7 +1961,7 @@
       return `
         <div data-veh-flip class="relative w-full h-full transition-transform duration-300" style="${vehStyle}">
           <div data-veh-phys class="relative w-full h-full flex items-center justify-center ${animCls}">
-            <img src="${img3d}" alt="${f.name}" draggable="false"
+            <img src="${img3d}" alt="${f.name}" draggable="false" decoding="async"
                  class="w-full h-full object-contain drop-shadow-md pointer-events-none select-none"
                  onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
             <div class="hidden w-full h-full">${fallbackHtml}</div>
@@ -1889,7 +1990,7 @@
         return `<div class="relative w-full h-full">
           ${floatIcons}
           <div class="w-full h-full blanket-breath">
-            <img src="${quiltSrc}" alt="3D立體棉被" draggable="false"
+            <img src="${quiltSrc}" alt="3D立體棉被" draggable="false" decoding="async"
                  class="w-full h-full object-contain drop-shadow-md pointer-events-none select-none"
                  onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
             <div class="hidden w-full h-full">${fallbackSvg}</div>
@@ -1904,7 +2005,7 @@
           ${floatIcons}
           <div data-fg-flip class="relative w-full h-full transition-transform duration-300" style="${vehStyle}">
             <div data-fg-phys class="relative w-full h-full ${animCls}">
-              ${img3d ? `<img src="${img3d}" alt="" draggable="false" class="absolute inset-0 w-full h-full object-contain pointer-events-none select-none" style="clip-path: ${clipPoly};" />` : ""}
+              ${img3d ? `<img src="${img3d}" alt="" draggable="false" decoding="async" class="absolute inset-0 w-full h-full object-contain pointer-events-none select-none" style="clip-path: ${clipPoly};" />` : ""}
               <svg viewBox="0 0 196 120" class="absolute inset-0 w-full h-full overflow-visible">
                 <ellipse cx="64" cy="18" rx="11" ry="6" class="siren-blink" opacity="0.92"/>
                 ${spraying ? `
@@ -1927,7 +2028,7 @@
           ${floatIcons}
           <div data-fg-flip class="relative w-full h-full transition-transform duration-300" style="${vehStyle}">
             <div data-fg-phys class="relative w-full h-full ${animCls}">
-              <img src="${img3d}" alt="" draggable="false"
+              <img src="${img3d}" alt="" draggable="false" decoding="async"
                    class="w-full h-full object-contain pointer-events-none select-none"
                    style="clip-path: ${clipPoly};" />
             </div>
@@ -1953,7 +2054,7 @@
       const room = document.getElementById("pet-room");
       if (!vp || !room || vp.scrollWidth <= vp.clientWidth) return;
       const targetPx = (xPct / 100) * room.offsetWidth - vp.clientWidth / 2;
-      vp.scrollTo({ left: Math.max(0, Math.min(vp.scrollWidth - vp.clientWidth, targetPx)), behavior: "smooth" });
+      vp.scrollTo({ left: Math.max(0, Math.min(vp.scrollWidth - vp.clientWidth, targetPx)), behavior: IS_LITE ? "auto" : "smooth" });
     }
 
     function getInteractionPetLayout(f, pos, roomScale, customScale = 1, vehFlipX = 1) {
@@ -2934,7 +3035,8 @@
       layer.addEventListener("pointerup", finishFurnitureDrag);
       layer.addEventListener("pointercancel", finishFurnitureDrag);
     }
-	  // ================= 寵物夾娃娃拖曳、連戳暴走彩蛋與搞笑小劇場系統 =================
+
+    // ================= 寵物夾娃娃拖曳、連戳暴走彩蛋與搞笑小劇場系統 =================
     let pawStepTimer = null;
     let currentStunt = null; // null | 'stunt' | 'dizzy'
     let pokeComboCount = 0;
@@ -2960,28 +3062,31 @@
     }
 
     function initRoomAmbientLife() {
-      const dustEl = document.getElementById("room-dust-layer");
-      if (dustEl) {
-        let html = "";
-        for (let i = 0; i < 14; i++) {
-          const left = Math.round(10 + Math.random() * 80);
-          const top = Math.round(20 + Math.random() * 64);
-          const size = (4 + Math.random() * 4.5).toFixed(1);
-          const delay = (-Math.random() * 5).toFixed(2);
-          const dur = (4.2 + Math.random() * 3.4).toFixed(2);
-          html += `<span class="dust-mote" style="left:${left}%; top:${top}%; width:${size}px; height:${size}px; animation-delay:${delay}s; animation-duration:${dur}s;"></span>`;
+      // 輕量模式略過 14 顆常駐漂浮微塵與蝴蝶定時器，大幅減少舊 GPU 重繪
+      if (!IS_LITE) {
+        const dustEl = document.getElementById("room-dust-layer");
+        if (dustEl) {
+          let html = "";
+          for (let i = 0; i < 14; i++) {
+            const left = Math.round(10 + Math.random() * 80);
+            const top = Math.round(20 + Math.random() * 64);
+            const size = (4 + Math.random() * 4.5).toFixed(1);
+            const delay = (-Math.random() * 5).toFixed(2);
+            const dur = (4.2 + Math.random() * 3.4).toFixed(2);
+            html += `<span class="dust-mote" style="left:${left}%; top:${top}%; width:${size}px; height:${size}px; animation-delay:${delay}s; animation-duration:${dur}s;"></span>`;
+          }
+          dustEl.innerHTML = html;
         }
-        dustEl.innerHTML = html;
-      }
 
-      // 蝴蝶自由飛舞
-      setInterval(() => {
-        if (document.getElementById("kid-view")?.classList.contains("hidden")) return;
-        const bf = document.getElementById("room-butterfly");
-        if (!bf) return;
-        bf.style.left = `${Math.round(12 + Math.random() * 76)}%`;
-        bf.style.top = `${Math.round(18 + Math.random() * 44)}%`;
-      }, 2900);
+        // 蝴蝶自由飛舞
+        setInterval(() => {
+          if (document.getElementById("kid-view")?.classList.contains("hidden")) return;
+          const bf = document.getElementById("room-butterfly");
+          if (!bf) return;
+          bf.style.left = `${Math.round(12 + Math.random() * 76)}%`;
+          bf.style.top = `${Math.round(18 + Math.random() * 44)}%`;
+        }, 2900);
+      }
 
       // 每 5 分鐘飄過一次驚喜金幣氣球（嚴格限制：每位寶貝一天最多領 10 次，領滿當天不再出現）
       setInterval(() => {
@@ -3006,17 +3111,19 @@
       b.classList.remove("hidden");
       SFX.hop();
 
+      const tickMs = IS_LITE ? 100 : 50;
+      const stepX = IS_LITE ? 0.84 : 0.42;
       surpriseBalloonTimer = setInterval(() => {
         if (!canKidGetBalloonToday(state.kids[currentKid])) {
           hideSurpriseBalloon();
           return;
         }
-        bx += 0.42;
+        bx += stepX;
         b.style.left = `${bx}%`;
         if (bx > 93) {
           hideSurpriseBalloon();
         }
-      }, 50);
+      }, tickMs);
     };
 
     window.popSurpriseBalloon = async () => {
@@ -3430,7 +3537,7 @@
       }, 3300);
     };
 
-   window.playNextFunnyStunt = () => {
+    window.playNextFunnyStunt = () => {
       if (decorateMode) return;
       const kid = state.kids[currentKid];
       const actions = (kid && kid.hunger < 60)
@@ -3486,8 +3593,7 @@
       spawnRoomPuff(xPct, yPct, "🐾", 1, 12);
       movePetTo(xPct, yPct);
     };
-
-    // ================= 3D 服飾套疊與向量備援渲染 =================
+// ================= 3D 服飾套疊與向量備援渲染 =================
     const CLOTHES_BASE = {
       hat:    { left: 50, top: 32, width: 88, height: 62, rotate: 0 },
       face:   { left: 50, top: 48, width: 48, height: 22, rotate: 0 },
@@ -3537,7 +3643,7 @@
         const isProp = slot === "hand" && !isBackItem(item);
         const animCls = isWing ? "pet-back-wing" : (isProp ? "pet-hand-prop" : "");
         return `
-          <img src="./clothes/${item.id}.webp" alt="${item.name}" draggable="false"
+          <img src="./clothes/${item.id}.webp" alt="${item.name}" draggable="false" decoding="async"
                class="absolute object-contain pointer-events-none select-none ${animCls}"
                style="left:${l.left}%; top:${l.top}%; width:${l.width}%; height:${l.height}%;
                       --prop-rot:${l.rotate}deg;
@@ -3767,7 +3873,7 @@
       const outfitFallbackHTML = (hideClothes || !outfitItem) ? "" : `
         <div data-outfit-fallback class="${showOutfitFallback ? "" : "hidden"}">
           ${render3DClothesOverlayHTML(petType, stage, outfitItem, null, null, null)}
-          <img src="${imgSrc}" draggable="false"
+          <img src="${imgSrc}" draggable="false" decoding="async"
                class="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
                style="clip-path: inset(0 0 ${100 - headClip}% 0);" />
         </div>`;
@@ -3813,7 +3919,7 @@
         <div class="pet-head-pivot absolute inset-0 pointer-events-none" style="transform-origin: 50% ${isBunny ? 61 : 56}%;">
           ${(!hideClothes && hatItem && hatItem.ready3d)
             ? render3DClothesOverlayHTML(petType, stage, null, null, hatItem, null)
-            : `<img data-pet-head-mirror src="${activeSrc}" alt="" draggable="false"
+            : `<img data-pet-head-mirror src="${activeSrc}" alt="" draggable="false" decoding="async"
                     class="absolute inset-0 w-full h-full object-contain drop-shadow-sm select-none"
                     style="${bareHeadPoly}" />`}
           ${hideClothes ? "" : render3DClothesOverlayHTML(petType, stage, null, faceItem, null, null)}
@@ -3838,7 +3944,7 @@
           <div class="pet-rig relative w-full h-full">
             <div class="absolute inset-0" style="transform: scale(${imgScale}); transform-origin: ${imgOrigin};">
               ${backAccessoriesHTML}
-              <img src="${activeSrc}" alt="${evo.title}" draggable="false"
+              <img src="${activeSrc}" alt="${evo.title}" draggable="false" decoding="async"
                    data-dressed-step="${dressedStep}"
                    class="absolute inset-0 w-full h-full object-contain drop-shadow-md pointer-events-none select-none"
                    style="${bodyClipStyle}"
@@ -3934,11 +4040,13 @@
       }).join("");
     }
 
-    // ================= 畫面渲染 =================
+    // ================= 畫面渲染（輕量模式支援分頁按需載入，大幅節省 1GB RAM） =================
     function renderAll(allowSync = true) {
       const needSync = normalizeStateAndCheckDailyPoop();
-      renderKidView();
-      renderParentView();
+      const kidVisible = !document.getElementById("kid-view").classList.contains("hidden");
+      const parentVisible = !document.getElementById("parent-view").classList.contains("hidden");
+      if (!IS_LITE || kidVisible) renderKidView();
+      if (!IS_LITE || parentVisible) renderParentView();
       if (!document.getElementById("food-modal").classList.contains("hidden")) {
         renderFoodModal();
       }
@@ -4072,124 +4180,146 @@
         hideBackWings: Boolean(activeInteraction && activeInteraction.hideBackWings)
       });
 
-      const hasPreview = Object.keys(previewClothes).length > 0;
-      const previewEq = { ...(kid.equipped || {}), ...previewClothes };
-      document.getElementById("wardrobe-preview").innerHTML = getPetSVG(currentKid, {
-        sleeping: false,
-        inFurniture: false,
-        hideClothes: false,
-        isPreview: true,
-        overrideEquipped: previewEq
-      });
-      document.getElementById("wardrobe-preview-badge")?.classList.toggle("hidden", !hasPreview);
-      document.getElementById("btn-clear-preview")?.classList.toggle("hidden", !hasPreview);
-
-      const grid = document.getElementById("kid-task-grid");
-      grid.innerHTML = "";
-      state.tasks.filter(t => t.target === "both" || t.target === "all" || t.target === currentKid).forEach(t => {
-        const st = (t.status && t.status[currentKid]) || "todo";
-        let btnHtml = st === "todo"
-          ? `<button onclick="event.stopPropagation(); submitTask('${t.id}')" class="w-full bg-emerald-500 active:scale-95 text-white font-black py-3 rounded-2xl text-base shadow-sm mt-3">✅ 我做完了！</button>`
-          : st === "pending"
-            ? `<button onclick="event.stopPropagation(); cancelTask('${t.id}')" class="w-full bg-amber-200 hover:bg-amber-300 active:scale-95 text-amber-900 font-black py-3 rounded-2xl text-sm mt-3 transition">⏳ 等爸媽檢查（點我收回）</button>`
-            : `<button disabled class="w-full bg-slate-100 text-slate-400 font-black py-3 rounded-2xl text-sm mt-3">🎉 完成囉！</button>`;
-
-        grid.innerHTML += `
-          <div onclick="speak('${escapeHtml(t.title)}，完成可以得到 ${t.coins} 個金幣喔！')" class="bg-white rounded-3xl p-4 shadow-sm border-2 ${st === "done" ? "border-slate-100 opacity-70" : "border-amber-100"} flex flex-col items-center text-center cursor-pointer">
-            <div class="w-full flex justify-between items-center mb-1">
-              <span class="bg-amber-100 text-amber-800 font-black text-xs px-2.5 py-1 rounded-full">+${t.coins} 🪙</span>
-              <span class="text-lg">🔊</span>
-            </div>
-            <div class="text-5xl my-2">${t.icon}</div>
-            <div class="font-black text-base text-slate-800">${escapeHtml(t.title)}</div>
-            ${btnHtml}
-          </div>`;
-      });
-
-      const allClothesForKid = isBunny ? BUNNY_CLOTHES : TIGER_CLOTHES;
-      const readyClothesCount = allClothesForKid.filter(c => c.ready3d !== false).length;
       const kidIcon = isBunny ? "🐰" : "🐯";
-      document.getElementById("wardrobe-title").textContent = `${kidIcon} ${kid.name}的專屬衣櫃 (${readyClothesCount}款)`;
-      document.getElementById("wmode-closet").className = wardrobeMode === "closet" ? "py-2 rounded-xl font-black text-sm border-2 bg-emerald-500 border-emerald-600 text-white" : "py-2 rounded-xl font-black text-sm border-2 bg-white border-slate-200 text-slate-500";
-      document.getElementById("wmode-buy").className = wardrobeMode === "buy" ? "py-2 rounded-xl font-black text-sm border-2 bg-amber-400 border-amber-500 text-amber-950" : "py-2 rounded-xl font-black text-sm border-2 bg-white border-slate-200 text-slate-500";
-      ["hat", "face", "outfit", "hand"].forEach(s => {
-        document.getElementById(`wslot-${s}`).className = wardrobeSlot === s ? "py-1.5 rounded-xl font-black text-xs sm:text-sm border-2 bg-sky-500 border-sky-600 text-white" : "py-1.5 rounded-xl font-black text-xs sm:text-sm border bg-white border-slate-200 text-slate-500";
-      });
 
-      const cCat = getClothesCatalog(currentKid).filter(c => c.slot === wardrobeSlot);
-      const displayClothes = wardrobeMode === "closet" ? cCat.filter(c => kid.ownedClothes.includes(c.id)) : cCat;
-      const cGrid = document.getElementById("kid-clothes-grid");
-      if (displayClothes.length === 0) {
-        cGrid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-8 text-center text-slate-400 font-bold">這個分類目前沒有可穿或可買的衣服喔！</div>`;
+      // 分頁 1：任務清單（輕量模式只在顯示任務分頁時渲染）
+      if (!IS_LITE || currentTab === "tasks") {
+        const grid = document.getElementById("kid-task-grid");
+        grid.innerHTML = state.tasks
+          .filter(t => t.target === "both" || t.target === "all" || t.target === currentKid)
+          .map(t => {
+            const st = (t.status && t.status[currentKid]) || "todo";
+            const btnHtml = st === "todo"
+              ? `<button onclick="event.stopPropagation(); submitTask('${t.id}')" class="w-full bg-emerald-500 active:scale-95 text-white font-black py-3 rounded-2xl text-base shadow-sm mt-3">✅ 我做完了！</button>`
+              : st === "pending"
+                ? `<button onclick="event.stopPropagation(); cancelTask('${t.id}')" class="w-full bg-amber-200 hover:bg-amber-300 active:scale-95 text-amber-900 font-black py-3 rounded-2xl text-sm mt-3 transition">⏳ 等爸媽檢查（點我收回）</button>`
+                : `<button disabled class="w-full bg-slate-100 text-slate-400 font-black py-3 rounded-2xl text-sm mt-3">🎉 完成囉！</button>`;
+
+            return `
+              <div onclick="speak('${escapeHtml(t.title)}，完成可以得到 ${t.coins} 個金幣喔！')" class="bg-white rounded-3xl p-4 shadow-sm border-2 ${st === "done" ? "border-slate-100 opacity-70" : "border-amber-100"} flex flex-col items-center text-center cursor-pointer">
+                <div class="w-full flex justify-between items-center mb-1">
+                  <span class="bg-amber-100 text-amber-800 font-black text-xs px-2.5 py-1 rounded-full">+${t.coins} 🪙</span>
+                  <span class="text-lg">🔊</span>
+                </div>
+                <div class="text-5xl my-2">${t.icon}</div>
+                <div class="font-black text-base text-slate-800">${escapeHtml(t.title)}</div>
+                ${btnHtml}
+              </div>`;
+          }).join("");
+      }
+
+      // 分頁 2：衣櫃換裝（輕量模式離開此頁即釋放 40+ 張 WebP 縮圖與試穿預覽，防止 1GB RAM 閃退）
+      if (!IS_LITE || currentTab === "wardrobe") {
+        const hasPreview = Object.keys(previewClothes).length > 0;
+        const previewEq = { ...(kid.equipped || {}), ...previewClothes };
+        document.getElementById("wardrobe-preview").innerHTML = getPetSVG(currentKid, {
+          sleeping: false,
+          inFurniture: false,
+          hideClothes: false,
+          isPreview: true,
+          overrideEquipped: previewEq
+        });
+        document.getElementById("wardrobe-preview-badge")?.classList.toggle("hidden", !hasPreview);
+        document.getElementById("btn-clear-preview")?.classList.toggle("hidden", !hasPreview);
+
+        const allClothesForKid = isBunny ? BUNNY_CLOTHES : TIGER_CLOTHES;
+        const readyClothesCount = allClothesForKid.filter(c => c.ready3d !== false).length;
+        document.getElementById("wardrobe-title").textContent = `${kidIcon} ${kid.name}的專屬衣櫃 (${readyClothesCount}款)`;
+        document.getElementById("wmode-closet").className = wardrobeMode === "closet" ? "py-2 rounded-xl font-black text-sm border-2 bg-emerald-500 border-emerald-600 text-white" : "py-2 rounded-xl font-black text-sm border-2 bg-white border-slate-200 text-slate-500";
+        document.getElementById("wmode-buy").className = wardrobeMode === "buy" ? "py-2 rounded-xl font-black text-sm border-2 bg-amber-400 border-amber-500 text-amber-950" : "py-2 rounded-xl font-black text-sm border-2 bg-white border-slate-200 text-slate-500";
+        ["hat", "face", "outfit", "hand"].forEach(s => {
+          document.getElementById(`wslot-${s}`).className = wardrobeSlot === s ? "py-1.5 rounded-xl font-black text-xs sm:text-sm border-2 bg-sky-500 border-sky-600 text-white" : "py-1.5 rounded-xl font-black text-xs sm:text-sm border bg-white border-slate-200 text-slate-500";
+        });
+
+        const cCat = getClothesCatalog(currentKid).filter(c => c.slot === wardrobeSlot);
+        const displayClothes = wardrobeMode === "closet" ? cCat.filter(c => kid.ownedClothes.includes(c.id)) : cCat;
+        const cGrid = document.getElementById("kid-clothes-grid");
+        if (displayClothes.length === 0) {
+          cGrid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-8 text-center text-slate-400 font-bold">這個分類目前沒有可穿或可買的衣服喔！</div>`;
+        } else {
+          cGrid.innerHTML = displayClothes.map(c => {
+            const owned = kid.ownedClothes.includes(c.id);
+            const worn = kid.equipped[c.slot] === c.id;
+            const isPreviewing = !owned && previewClothes[c.slot] === c.id;
+
+            const btn = owned
+              ? `<button onclick="event.stopPropagation(); toggleClothes('${c.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${worn ? "bg-rose-100 text-rose-600" : "bg-emerald-500 text-white"}">${worn ? "脫下來" : "穿上去 ✨"}</button>`
+              : `<button onclick="event.stopPropagation(); buyClothes('${c.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${kid.coins >= c.cost ? "bg-amber-400 text-amber-950" : "bg-slate-100 text-slate-400"}">${c.cost} 🪙 購買</button>`;
+
+            const thumbHtml = c.ready3d
+              ? `<img src="./clothes/${c.id}.webp" alt="${c.name}" draggable="false" loading="lazy" decoding="async" class="w-16 h-16 object-contain my-1 pointer-events-none select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden text-4xl my-1">${c.icon}</div>`
+              : `<div class="text-4xl my-1">${c.icon}</div>`;
+
+            const cardBorder = worn
+              ? "border-emerald-400 bg-emerald-50/30"
+              : isPreviewing
+                ? "border-violet-400 bg-violet-50/50"
+                : "border-slate-100";
+
+            const ownedMsg = isBunny
+              ? "這件衣服已經在衣櫃裡囉，點下面的按鈕就可以穿上去喔！"
+              : "這件帥氣裝備已經擁有囉，點按鈕就能馬上穿脫！";
+            const cardClick = owned
+              ? `speak('${ownedMsg}')`
+              : `tryOnClothes('${c.id}')`;
+
+            return `
+              <div onclick="${cardClick}" class="relative bg-white rounded-2xl p-3 shadow-sm border-2 ${cardBorder} flex flex-col items-center text-center cursor-pointer active:scale-95 transition">
+                ${isPreviewing ? `<span class="absolute top-1.5 right-1.5 bg-violet-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">👀 試穿中</span>` : (!owned ? `<span class="absolute top-1.5 right-1.5 bg-slate-100 text-slate-400 text-[10px] font-bold px-1.5 py-0.5 rounded-full">點我試穿</span>` : "")}
+                ${thumbHtml}
+                <div class="font-black text-xs sm:text-sm text-slate-700">${c.name}</div>
+                ${btn}
+              </div>`;
+          }).join("");
+        }
       } else {
-        cGrid.innerHTML = displayClothes.map(c => {
-          const owned = kid.ownedClothes.includes(c.id);
-          const worn = kid.equipped[c.slot] === c.id;
-          const isPreviewing = !owned && previewClothes[c.slot] === c.id;
+        const wp = document.getElementById("wardrobe-preview");
+        if (wp && wp.innerHTML) wp.innerHTML = "";
+        const cg = document.getElementById("kid-clothes-grid");
+        if (cg && cg.innerHTML) cg.innerHTML = "";
+      }
 
+      // 分頁 3：家具店（輕量模式離開此頁即釋放 19 張 WebP 縮圖）
+      if (!IS_LITE || currentTab === "furniture") {
+        const fCat = getFurnitureCatalog(currentKid);
+        document.getElementById("furniture-title").textContent = `${kidIcon} ${kid.name}互動家具店 (${fCat.length}款)`;
+        document.getElementById("kid-furniture-grid").innerHTML = fCat.map(f => {
+          const owned = kid.ownedFurniture.includes(f.id);
+          const placed = kid.placedFurniture.includes(f.id);
           const btn = owned
-            ? `<button onclick="event.stopPropagation(); toggleClothes('${c.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${worn ? "bg-rose-100 text-rose-600" : "bg-emerald-500 text-white"}">${worn ? "脫下來" : "穿上去 ✨"}</button>`
-            : `<button onclick="event.stopPropagation(); buyClothes('${c.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${kid.coins >= c.cost ? "bg-amber-400 text-amber-950" : "bg-slate-100 text-slate-400"}">${c.cost} 🪙 購買</button>`;
-
-          const thumbHtml = c.ready3d
-            ? `<img src="./clothes/${c.id}.webp" alt="${c.name}" draggable="false" class="w-16 h-16 object-contain my-1 pointer-events-none select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden text-4xl my-1">${c.icon}</div>`
-            : `<div class="text-4xl my-1">${c.icon}</div>`;
-
-          const cardBorder = worn
-            ? "border-emerald-400 bg-emerald-50/30"
-            : isPreviewing
-              ? "border-violet-400 bg-violet-50/50"
-              : "border-slate-100";
-
-          const ownedMsg = isBunny
-            ? "這件衣服已經在衣櫃裡囉，點下面的按鈕就可以穿上去喔！"
-            : "這件帥氣裝備已經擁有囉，點按鈕就能馬上穿脫！";
-          const cardClick = owned
-            ? `speak('${ownedMsg}')`
-            : `tryOnClothes('${c.id}')`;
-
+            ? `<button onclick="event.stopPropagation(); toggleFurniture('${f.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${placed ? "bg-slate-200 text-slate-600" : "bg-sky-500 text-white"}">${placed ? "收起來" : "擺進房間 🏠"}</button>`
+            : `<button onclick="event.stopPropagation(); buyFurniture('${f.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${kid.coins >= f.cost ? "bg-amber-400 text-amber-950" : "bg-slate-100 text-slate-400"}">${f.cost} 🪙 購買</button>`;
+          const fImg = FURNITURE_3D_IMAGES[f.svg];
+          const thumbHtml = fImg
+            ? `<img src="${fImg}" alt="${f.name}" draggable="false" loading="lazy" decoding="async" class="w-16 h-16 object-contain my-1 pointer-events-none select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden text-4xl my-1">${f.icon}</div>`
+            : `<div class="text-4xl my-1">${f.icon}</div>`;
           return `
-            <div onclick="${cardClick}" class="relative bg-white rounded-2xl p-3 shadow-sm border-2 ${cardBorder} flex flex-col items-center text-center cursor-pointer active:scale-95 transition">
-              ${isPreviewing ? `<span class="absolute top-1.5 right-1.5 bg-violet-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">👀 試穿中</span>` : (!owned ? `<span class="absolute top-1.5 right-1.5 bg-slate-100 text-slate-400 text-[10px] font-bold px-1.5 py-0.5 rounded-full">點我試穿</span>` : "")}
+            <div onclick="speak('${f.name}，把寵物拖上去可以${f.tag}，也能拖動家具擺位置喔')" class="bg-white rounded-2xl p-3 shadow-sm border-2 ${placed ? "border-sky-400 bg-sky-50/30" : "border-slate-100"} flex flex-col items-center text-center cursor-pointer">
               ${thumbHtml}
-              <div class="font-black text-xs sm:text-sm text-slate-700">${c.name}</div>
+              <div class="font-black text-xs sm:text-sm text-slate-700">${f.name}</div>
+              <span class="bg-indigo-50 text-indigo-600 font-bold text-[11px] px-2 py-0.5 rounded-full mt-1">✨ ${f.tag}</span>
               ${btn}
             </div>`;
         }).join("");
+      } else {
+        const fg = document.getElementById("kid-furniture-grid");
+        if (fg && fg.innerHTML) fg.innerHTML = "";
       }
 
-      const fCat = getFurnitureCatalog(currentKid);
-      document.getElementById("furniture-title").textContent = `${kidIcon} ${kid.name}互動家具店 (${fCat.length}款)`;
-      document.getElementById("kid-furniture-grid").innerHTML = fCat.map(f => {
-        const owned = kid.ownedFurniture.includes(f.id);
-        const placed = kid.placedFurniture.includes(f.id);
-        const btn = owned
-          ? `<button onclick="event.stopPropagation(); toggleFurniture('${f.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${placed ? "bg-slate-200 text-slate-600" : "bg-sky-500 text-white"}">${placed ? "收起來" : "擺進房間 🏠"}</button>`
-          : `<button onclick="event.stopPropagation(); buyFurniture('${f.id}')" class="w-full mt-2 py-2 rounded-xl font-black text-xs sm:text-sm ${kid.coins >= f.cost ? "bg-amber-400 text-amber-950" : "bg-slate-100 text-slate-400"}">${f.cost} 🪙 購買</button>`;
-        const fImg = FURNITURE_3D_IMAGES[f.svg];
-        const thumbHtml = fImg
-          ? `<img src="${fImg}" alt="${f.name}" draggable="false" class="w-16 h-16 object-contain my-1 pointer-events-none select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden text-4xl my-1">${f.icon}</div>`
-          : `<div class="text-4xl my-1">${f.icon}</div>`;
-        return `
-          <div onclick="speak('${f.name}，把寵物拖上去可以${f.tag}，也能拖動家具擺位置喔')" class="bg-white rounded-2xl p-3 shadow-sm border-2 ${placed ? "border-sky-400 bg-sky-50/30" : "border-slate-100"} flex flex-col items-center text-center cursor-pointer">
-            ${thumbHtml}
-            <div class="font-black text-xs sm:text-sm text-slate-700">${f.name}</div>
-            <span class="bg-indigo-50 text-indigo-600 font-bold text-[11px] px-2 py-0.5 rounded-full mt-1">✨ ${f.tag}</span>
-            ${btn}
-          </div>`;
-      }).join("");
-
-      document.getElementById("kid-shop-grid").innerHTML = state.shop.map(item => {
-        const canAfford = kid.coins >= item.coins;
-        return `
-          <div onclick="speak('${item.title}，需要 ${item.coins} 個金幣')" class="bg-white rounded-3xl p-4 shadow-sm border-2 border-sky-100 flex flex-col items-center text-center cursor-pointer">
-            <div class="text-5xl my-2">${item.icon}</div>
-            <div class="font-black text-base text-slate-800">${item.title}</div>
-            <button onclick="event.stopPropagation(); buyReward('${item.id}')" class="w-full mt-3 py-2.5 rounded-2xl font-black text-sm active:scale-95 transition ${canAfford ? "bg-sky-500 text-white" : "bg-slate-100 text-slate-400"}">
-              ${item.coins} 🪙 兌換
-            </button>
-          </div>`;
-      }).join("");
+      // 分頁 4：獎勵商店
+      if (!IS_LITE || currentTab === "shop") {
+        document.getElementById("kid-shop-grid").innerHTML = state.shop.map(item => {
+          const canAfford = kid.coins >= item.coins;
+          return `
+            <div onclick="speak('${item.title}，需要 ${item.coins} 個金幣')" class="bg-white rounded-3xl p-4 shadow-sm border-2 border-sky-100 flex flex-col items-center text-center cursor-pointer">
+              <div class="text-5xl my-2">${item.icon}</div>
+              <div class="font-black text-base text-slate-800">${item.title}</div>
+              <button onclick="event.stopPropagation(); buyReward('${item.id}')" class="w-full mt-3 py-2.5 rounded-2xl font-black text-sm active:scale-95 transition ${canAfford ? "bg-sky-500 text-white" : "bg-slate-100 text-slate-400"}">
+                ${item.coins} 🪙 兌換
+              </button>
+            </div>`;
+        }).join("");
+      }
     }
 
     function renderParentView() {
@@ -5140,6 +5270,7 @@
         localStorage.setItem(PARENT_UNLOCK_KEY, "1");
         document.getElementById("parent-lock").classList.add("hidden");
         document.getElementById("parent-dashboard").classList.remove("hidden");
+        if (IS_LITE) renderParentView();
       } else {
         alert("密碼錯誤！");
       }
@@ -5716,6 +5847,7 @@
         if (stEl) {
           stEl.innerHTML = `
             <div>🔑 登入：<b>${currentAuthUser ? maskId(currentAuthUser.uid) : (isFirebaseReady ? "未登入" : "本機模式")}</b> | 同步：<b>${hasLoadedFromCloud ? "✅" : "⏳"}</b></div>
+            <div>⚡ 渲染模式：<b>${IS_LITE ? "舊機輕量 (lite-mode)" : "完整特效"}</b></div>
             <div>🤖 DC 頻道：${dcLine}</div>
             <div>🔔 待審任務：<b>${taskPending}</b> | 待發獎勵：<b>${redemptions}</b></div>
             <div>🕒 讀/推播：${fmtTime(lastCloudSyncAt)} / ${fmtTime(lastSnapshotAt)}</div>`;
@@ -5737,7 +5869,7 @@
       // 按鈕 1：連線與綁定健檢
       box.querySelector("#dbg-health").onclick = async () => {
         logDebug("INFO", "開始執行連線與綁定健檢...");
-        logDebug("INFO", `瀏覽器網路：${navigator.onLine ? "在線" : "離線"} | FirebaseConfig：${isFirebaseReady ? "就緒" : "缺少"}`);
+        logDebug("INFO", `瀏覽器網路：${navigator.onLine ? "在線" : "離線"} | FirebaseConfig：${isFirebaseReady ? "就緒" : "缺少"} | lite-mode：${IS_LITE}`);
         if (!isFirebaseReady) {
           logDebug("WARN", "未載入 config.js，無法連線雲端與 Discord Bot");
           return;
@@ -5874,6 +6006,7 @@
           "=== 2. 裝置與連線狀態 ===",
           `- 產生時間：${new Date().toLocaleString("zh-TW")}`,
           `- 頁面 URL：${location.pathname}${location.search}`,
+          `- 渲染模式：${IS_LITE ? "舊機輕量模式 (lite-mode)" : "完整特效模式"}`,
           `- 網路狀態：${navigator.onLine ? "Online" : "Offline"} | 螢幕：${window.innerWidth}x${window.innerHeight}`,
           `- 裝置 UA：${navigator.userAgent}`,
           `- FirebaseConfig：${isFirebaseReady ? `已載入 (projectId=${firebaseConfig.projectId})` : "未載入"}`,
