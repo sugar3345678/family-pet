@@ -702,9 +702,8 @@
       <div id="wardrobe-adjust-panel" class="hidden bg-white rounded-3xl p-3.5 border-2 border-sky-200 shadow-sm space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="font-black text-sm text-sky-800">🔧 微調配件</span>
-            <span id="adj-active-name" class="text-xs font-bold bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full"></span>
-            <div id="adj-slot-pills" class="flex items-center gap-1"></div>
+            <span class="font-black text-sm text-sky-800 whitespace-nowrap">🔧 微調配件</span>
+            <span id="adj-active-name" class="text-xs font-bold bg-sky-100 text-sky-700 px-2.5 py-0.5 rounded-full"></span>
           </div>
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="resetAccessoryAdj()" class="text-xs font-black bg-amber-100 hover:bg-amber-200 text-amber-800 px-2.5 py-1 rounded-full active:scale-95 transition">↺ 恢復預設</button>
@@ -713,22 +712,22 @@
         </div>
         <div id="wardrobe-adjust-body" class="space-y-2 pt-1 border-t border-sky-100">
           <div class="flex items-center gap-2">
-            <span class="w-12 text-xs font-black text-slate-600">🔍 大小</span>
-            <button type="button" onclick="nudgeAccessoryScale(-0.05)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-slate-700 active:scale-95">−</button>
+            <span class="shrink-0 whitespace-nowrap text-xs font-black text-slate-600">🔍 大小</span>
+            <button type="button" onclick="nudgeAccessoryScale(-0.05)" class="w-7 h-7 shrink-0 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-slate-700 active:scale-95">−</button>
             <input type="range" id="adj-scale" min="50" max="200" step="5" value="100"
                    oninput="onAdjScaleInput(this.value)" onchange="commitAccessoryAdj()"
                    class="flex-1 accent-sky-500 h-2 cursor-pointer" />
-            <button type="button" onclick="nudgeAccessoryScale(0.05)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-slate-700 active:scale-95">＋</button>
-            <span id="adj-scale-val" class="w-11 text-right text-xs font-black text-sky-700">100%</span>
+            <button type="button" onclick="nudgeAccessoryScale(0.05)" class="w-7 h-7 shrink-0 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-slate-700 active:scale-95">＋</button>
+            <span id="adj-scale-val" class="w-11 shrink-0 text-right text-xs font-black text-sky-700">100%</span>
           </div>
           <div class="flex items-center gap-2">
-            <span class="w-12 text-xs font-black text-slate-600">🔄 角度</span>
-            <button type="button" onclick="nudgeAccessoryRotate(-2)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-slate-700 active:scale-95">−</button>
+            <span class="shrink-0 whitespace-nowrap text-xs font-black text-slate-600">🔄 角度</span>
+            <button type="button" onclick="nudgeAccessoryRotate(-2)" class="w-7 h-7 shrink-0 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-slate-700 active:scale-95">−</button>
             <input type="range" id="adj-rotate" min="-35" max="35" step="1" value="0"
                    oninput="onAdjRotateInput(this.value)" onchange="commitAccessoryAdj()"
                    class="flex-1 accent-sky-500 h-2 cursor-pointer" />
-            <button type="button" onclick="nudgeAccessoryRotate(2)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-slate-700 active:scale-95">＋</button>
-            <span id="adj-rotate-val" class="w-11 text-right text-xs font-black text-sky-700">0°</span>
+            <button type="button" onclick="nudgeAccessoryRotate(2)" class="w-7 h-7 shrink-0 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-slate-700 active:scale-95">＋</button>
+            <span id="adj-rotate-val" class="w-11 shrink-0 text-right text-xs font-black text-sky-700">0°</span>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
             <div class="flex items-center gap-1.5">
@@ -4707,21 +4706,14 @@
     const ADJUST_SLOT_LABELS = { hat: "👑 頭飾", face: "🕶️ 眼鏡", hand: "✨ 手持" };
 
     function getActiveAdjustableTarget() {
+      if (!ADJUSTABLE_SLOTS.includes(wardrobeSlot)) return null;
       const kid = state.kids[currentKid];
       if (!kid) return null;
       const catalog = getClothesCatalog(currentKid);
       const previewEq = { ...(kid.equipped || {}), ...previewClothes };
-      const available = ADJUSTABLE_SLOTS
-        .map(slot => ({ slot, item: catalog.find(c => c.id === previewEq[slot]) }))
-        .filter(x => x.item && x.item.ready3d !== false);
-      if (available.length === 0) return null;
-      let chosen = available.find(x => x.slot === adjustTargetSlot);
-      if (!chosen && ADJUSTABLE_SLOTS.includes(wardrobeSlot)) {
-        chosen = available.find(x => x.slot === wardrobeSlot);
-      }
-      if (!chosen) chosen = available[0];
-      adjustTargetSlot = chosen.slot;
-      return { slot: chosen.slot, item: chosen.item, available };
+      const item = catalog.find(c => c.id === previewEq[wardrobeSlot]);
+      if (!item || item.ready3d === false) return null;
+      return { slot: wardrobeSlot, item };
     }
 
     function getKidItemAdj(kid, itemId) {
@@ -4792,17 +4784,7 @@
         previewBox.style.cursor = "grab";
       }
       const nameEl = document.getElementById("adj-active-name");
-      if (nameEl) nameEl.textContent = `${target.item.icon || ""} ${target.item.name}`;
-
-      const pillsEl = document.getElementById("adj-slot-pills");
-      if (pillsEl) {
-        pillsEl.innerHTML = target.available.length > 1
-          ? target.available.map(({ slot }) => {
-              const active = slot === target.slot;
-              return `<button type="button" onclick="setAdjustTargetSlot('${slot}')" class="px-2 py-0.5 rounded-full text-[11px] font-black border transition ${active ? "bg-sky-500 border-sky-600 text-white" : "bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100"}">${ADJUST_SLOT_LABELS[slot]}</button>`;
-            }).join("")
-          : "";
-      }
+      if (nameEl) nameEl.textContent = `${ADJUST_SLOT_LABELS[target.slot]} · ${target.item.icon || ""} ${target.item.name}`;
 
       const bodyEl = document.getElementById("wardrobe-adjust-body");
       const collapseBtn = document.getElementById("adj-collapse-btn");
