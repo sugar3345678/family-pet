@@ -672,9 +672,10 @@
 
     <div id="kid-wardrobe-section" class="hidden space-y-4">
       <div class="bg-gradient-to-r from-pink-50 via-white to-sky-50 rounded-3xl p-4 border-2 border-amber-200 shadow-sm flex flex-col sm:flex-row items-center gap-4">
-        <div class="relative w-40 h-44 flex-shrink-0 flex items-center justify-center bg-white/80 rounded-2xl border-2 border-dashed border-amber-300 shadow-inner">
-          <div id="wardrobe-preview" class="w-full h-full flex items-center justify-center"></div>
+        <div id="wardrobe-preview-box" class="relative w-40 h-44 flex-shrink-0 flex items-center justify-center bg-white/80 rounded-2xl border-2 border-dashed border-amber-300 shadow-inner select-none">
+          <div id="wardrobe-preview" class="w-full h-full flex items-center justify-center pointer-events-none"></div>
           <span id="wardrobe-preview-badge" class="hidden absolute top-1.5 left-1.5 bg-violet-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow pointer-events-none">✨ 試穿中</span>
+          <span id="wardrobe-drag-hint" class="hidden absolute bottom-1 inset-x-1.5 text-center bg-sky-500/85 text-white text-[10px] font-black py-0.5 rounded-full shadow pointer-events-none">✋ 可拖曳移動配件</span>
         </div>
         <div class="flex-1 w-full">
           <div class="flex items-center justify-between mb-2 gap-2">
@@ -696,6 +697,53 @@
           </div>
         </div>
       </div>
+
+      <!-- 配件位置／大小／角度使用者微調面板 -->
+      <div id="wardrobe-adjust-panel" class="hidden bg-white rounded-3xl p-3.5 border-2 border-sky-200 shadow-sm space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="font-black text-sm text-sky-800">🔧 微調配件</span>
+            <span id="adj-active-name" class="text-xs font-bold bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full"></span>
+            <div id="adj-slot-pills" class="flex items-center gap-1"></div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="resetAccessoryAdj()" class="text-xs font-black bg-amber-100 hover:bg-amber-200 text-amber-800 px-2.5 py-1 rounded-full active:scale-95 transition">↺ 恢復預設</button>
+            <button type="button" id="adj-collapse-btn" onclick="toggleAdjustPanel()" class="text-xs font-black bg-slate-100 hover:bg-slate-200 text-slate-600 px-2.5 py-1 rounded-full active:scale-95 transition">收合</button>
+          </div>
+        </div>
+        <div id="wardrobe-adjust-body" class="space-y-2 pt-1 border-t border-sky-100">
+          <div class="flex items-center gap-2">
+            <span class="w-12 text-xs font-black text-slate-600">🔍 大小</span>
+            <button type="button" onclick="nudgeAccessoryScale(-0.05)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-slate-700 active:scale-95">−</button>
+            <input type="range" id="adj-scale" min="50" max="200" step="5" value="100"
+                   oninput="onAdjScaleInput(this.value)" onchange="commitAccessoryAdj()"
+                   class="flex-1 accent-sky-500 h-2 cursor-pointer" />
+            <button type="button" onclick="nudgeAccessoryScale(0.05)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-slate-700 active:scale-95">＋</button>
+            <span id="adj-scale-val" class="w-11 text-right text-xs font-black text-sky-700">100%</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-12 text-xs font-black text-slate-600">🔄 角度</span>
+            <button type="button" onclick="nudgeAccessoryRotate(-2)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-slate-700 active:scale-95">−</button>
+            <input type="range" id="adj-rotate" min="-35" max="35" step="1" value="0"
+                   oninput="onAdjRotateInput(this.value)" onchange="commitAccessoryAdj()"
+                   class="flex-1 accent-sky-500 h-2 cursor-pointer" />
+            <button type="button" onclick="nudgeAccessoryRotate(2)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-slate-700 active:scale-95">＋</button>
+            <span id="adj-rotate-val" class="w-11 text-right text-xs font-black text-sky-700">0°</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-black text-slate-600">📍 位置</span>
+              <button type="button" onclick="nudgeAccessoryPos(-1.5, 0)" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-black active:scale-95">⬅️</button>
+              <button type="button" onclick="nudgeAccessoryPos(1.5, 0)" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-black active:scale-95">➡️</button>
+              <button type="button" onclick="nudgeAccessoryPos(0, -1.5)" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-black active:scale-95">⬆️</button>
+              <button type="button" onclick="nudgeAccessoryPos(0, 1.5)" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-black active:scale-95">⬇️</button>
+              <span id="adj-pos-val" class="text-[11px] font-bold text-slate-400 ml-1">X:0 Y:0</span>
+            </div>
+            <span class="text-[11px] font-bold text-sky-600">💡 也可直接在上方預覽圖拖曳移動</span>
+          </div>
+        </div>
+      </div>
+
       <div id="kid-clothes-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
     </div>
 
@@ -1271,6 +1319,7 @@
         poopPos: poopPos || randomPoopPos(),
         ownedClothes: [],
         equipped: { hat: null, face: null, outfit: null, hand: null },
+        clothesAdj: {},
         ownedFurniture: [],
         placedFurniture: [],
         furniturePositions: {},
@@ -1317,6 +1366,8 @@
     let currentTab = "tasks";
     let wardrobeMode = "buy";
     let wardrobeSlot = "hat";
+    let adjustTargetSlot = "face";
+    let adjustPanelOpen = true;
     let previewClothes = {};
     let lastCoins = {};
     let petX = 50, petY = 78, walkTimer = null;
@@ -1371,6 +1422,7 @@
         if (!kid.houseLevel) kid.houseLevel = 1;
         if (!kid.ownedClothes) kid.ownedClothes = [];
         if (!kid.equipped) kid.equipped = { hat: null, face: null, outfit: null, hand: null };
+        if (!kid.clothesAdj || typeof kid.clothesAdj !== "object") kid.clothesAdj = {};
         if (!kid.ownedFurniture) kid.ownedFurniture = [];
         if (!kid.placedFurniture) kid.placedFurniture = [];
         if (!kid.furniturePositions) kid.furniturePositions = {};
@@ -3618,18 +3670,36 @@
 
     const isBackItem = (item) => item && (item.style === "wings" || item.style === "jetpack");
 
-    function getClothesLayout(petType, stage, slot, item) {
+    function getClothesLayout(petType, stage, slot, item, kidId = null) {
       const isCalib = new URLSearchParams(location.search).get("calib") === "1";
       const baseKey = (slot === "hand" && isBackItem(item)) ? "back" : slot;
       const tuned = CLOTHES_TUNE[petType]?.[stage]?.[baseKey] || {};
       const adj = item?.adj || {};
-      return {
+      const base = {
         ...CLOTHES_BASE[baseKey],
         ...(isCalib ? { ...adj, ...tuned } : { ...tuned, ...adj })
       };
+      if (!isCalib && item && slot !== "outfit") {
+        const targetKid = kidId || currentKid;
+        const u = state.kids?.[targetKid]?.clothesAdj?.[item.id];
+        if (u && typeof u === "object") {
+          const sc = typeof u.scale === "number" && !isNaN(u.scale) ? Math.max(0.5, Math.min(2, u.scale)) : 1;
+          const dx = typeof u.dx === "number" && !isNaN(u.dx) ? u.dx : 0;
+          const dy = typeof u.dy === "number" && !isNaN(u.dy) ? u.dy : 0;
+          const dr = typeof u.rotate === "number" && !isNaN(u.rotate) ? u.rotate : 0;
+          return {
+            left: +(base.left + dx).toFixed(2),
+            top: +(base.top + dy).toFixed(2),
+            width: +(base.width * sc).toFixed(2),
+            height: +(base.height * sc).toFixed(2),
+            rotate: +(base.rotate + dr).toFixed(2)
+          };
+        }
+      }
+      return base;
     }
 
-    function render3DClothesOverlayHTML(petType, stage, outfitItem, faceItem, hatItem, handItem) {
+    function render3DClothesOverlayHTML(petType, stage, outfitItem, faceItem, hatItem, handItem, kidId = null) {
       const slots = [
         { slot: "outfit", item: outfitItem },
         { slot: "hat",    item: hatItem },
@@ -3638,12 +3708,13 @@
       ].filter(x => x.item && x.item.ready3d);
 
       return slots.map(({ slot, item }) => {
-        const l = getClothesLayout(petType, stage, slot, item);
+        const l = getClothesLayout(petType, stage, slot, item, kidId);
         const isWing = slot === "hand" && isBackItem(item);
         const isProp = slot === "hand" && !isBackItem(item);
         const animCls = isWing ? "pet-back-wing" : (isProp ? "pet-hand-prop" : "");
         return `
           <img src="./clothes/${item.id}.webp" alt="${item.name}" draggable="false" decoding="async"
+               data-cloth-slot="${slot}" data-cloth-id="${item.id}"
                class="absolute object-contain pointer-events-none select-none ${animCls}"
                style="left:${l.left}%; top:${l.top}%; width:${l.width}%; height:${l.height}%;
                       --prop-rot:${l.rotate}deg;
@@ -3872,7 +3943,7 @@
 
       const outfitFallbackHTML = (hideClothes || !outfitItem) ? "" : `
         <div data-outfit-fallback class="${showOutfitFallback ? "" : "hidden"}">
-          ${render3DClothesOverlayHTML(petType, stage, outfitItem, null, null, null)}
+          ${render3DClothesOverlayHTML(petType, stage, outfitItem, null, null, null, kidId)}
           <img src="${imgSrc}" draggable="false" decoding="async"
                class="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
                style="clip-path: inset(0 0 ${100 - headClip}% 0);" />
@@ -3882,9 +3953,9 @@
       const frontHandItem = isBackItem(handItem) ? null : handItem;
 
       const backAccessoriesHTML = hideClothes ? "" :
-        render3DClothesOverlayHTML(petType, stage, null, null, null, backItem);
+        render3DClothesOverlayHTML(petType, stage, null, null, null, backItem, kidId);
       const frontHandHTML = hideClothes ? "" :
-        render3DClothesOverlayHTML(petType, stage, null, null, null, frontHandItem);
+        render3DClothesOverlayHTML(petType, stage, null, null, null, frontHandItem, kidId);
 
       // 2.5D 頭身分層關節：在非校準模式下，將頭（含頭飾、眼鏡與搞笑表情）與身體分成兩個可動關節！
       // 注意：未穿衣的 Lv.10 兔子 (bunny_4) 背後有橫跨脖子的大魔法光環且未戴帽時不裁切，以完整保留光環。
@@ -3918,15 +3989,15 @@
       const headLayerHTML = useSplitHead ? `
         <div class="pet-head-pivot absolute inset-0 pointer-events-none" style="transform-origin: 50% ${isBunny ? 61 : 56}%;">
           ${(!hideClothes && hatItem && hatItem.ready3d)
-            ? render3DClothesOverlayHTML(petType, stage, null, null, hatItem, null)
+            ? render3DClothesOverlayHTML(petType, stage, null, null, hatItem, null, kidId)
             : `<img data-pet-head-mirror src="${activeSrc}" alt="" draggable="false" decoding="async"
                     class="absolute inset-0 w-full h-full object-contain drop-shadow-sm select-none"
                     style="${bareHeadPoly}" />`}
-          ${hideClothes ? "" : render3DClothesOverlayHTML(petType, stage, null, faceItem, null, null)}
+          ${hideClothes ? "" : render3DClothesOverlayHTML(petType, stage, null, faceItem, null, null, kidId)}
           ${faceMoodHTML}
         </div>` : `
         <div class="pet-head-pivot absolute inset-0 pointer-events-none" style="transform-origin: 50% 58%;">
-          ${hideClothes ? "" : render3DClothesOverlayHTML(petType, stage, null, faceItem, hatItem, null)}
+          ${hideClothes ? "" : render3DClothesOverlayHTML(petType, stage, null, faceItem, hatItem, null, kidId)}
           ${faceMoodHTML}
         </div>`;
 
@@ -4221,6 +4292,7 @@
         });
         document.getElementById("wardrobe-preview-badge")?.classList.toggle("hidden", !hasPreview);
         document.getElementById("btn-clear-preview")?.classList.toggle("hidden", !hasPreview);
+        renderWardrobeAdjustPanel();
 
         const allClothesForKid = isBunny ? BUNNY_CLOTHES : TIGER_CLOTHES;
         const readyClothesCount = allClothesForKid.filter(c => c.ready3d !== false).length;
@@ -4617,6 +4689,7 @@
     };
     window.setWardrobeSlot = (s) => {
       wardrobeSlot = s;
+      if (s === "hat" || s === "face" || s === "hand") adjustTargetSlot = s;
       playTone(523, 0.08);
       const isBunny = isBunnyKid(currentKid);
       const slotSpeech = {
@@ -4628,6 +4701,252 @@
       if (slotSpeech[s]) speak(slotSpeech[s]);
       renderKidView();
     };
+
+    // ================= 配件位置／大小／角度使用者微調 =================
+    const ADJUSTABLE_SLOTS = ["face", "hat", "hand"];
+    const ADJUST_SLOT_LABELS = { hat: "👑 頭飾", face: "🕶️ 眼鏡", hand: "✨ 手持" };
+
+    function getActiveAdjustableTarget() {
+      const kid = state.kids[currentKid];
+      if (!kid) return null;
+      const catalog = getClothesCatalog(currentKid);
+      const previewEq = { ...(kid.equipped || {}), ...previewClothes };
+      const available = ADJUSTABLE_SLOTS
+        .map(slot => ({ slot, item: catalog.find(c => c.id === previewEq[slot]) }))
+        .filter(x => x.item && x.item.ready3d !== false);
+      if (available.length === 0) return null;
+      let chosen = available.find(x => x.slot === adjustTargetSlot);
+      if (!chosen && ADJUSTABLE_SLOTS.includes(wardrobeSlot)) {
+        chosen = available.find(x => x.slot === wardrobeSlot);
+      }
+      if (!chosen) chosen = available[0];
+      adjustTargetSlot = chosen.slot;
+      return { slot: chosen.slot, item: chosen.item, available };
+    }
+
+    function getKidItemAdj(kid, itemId) {
+      const raw = kid?.clothesAdj?.[itemId];
+      return {
+        dx: typeof raw?.dx === "number" && !isNaN(raw.dx) ? raw.dx : 0,
+        dy: typeof raw?.dy === "number" && !isNaN(raw.dy) ? raw.dy : 0,
+        scale: typeof raw?.scale === "number" && !isNaN(raw.scale) ? raw.scale : 1,
+        rotate: typeof raw?.rotate === "number" && !isNaN(raw.rotate) ? raw.rotate : 0
+      };
+    }
+
+    function applyAccessoryAdjToDOM(slot, item) {
+      const kid = state.kids[currentKid];
+      if (!kid || !item) return;
+      const petType = getKidPetType(currentKid);
+      const stage = getPetStageNum(kid.level);
+      const l = getClothesLayout(petType, stage, slot, item, currentKid);
+      const selector = `img[data-cloth-slot="${slot}"][data-cloth-id="${item.id}"]`;
+      ["wardrobe-preview", "pet-avatar"].forEach(rootId => {
+        const root = document.getElementById(rootId);
+        if (!root) return;
+        root.querySelectorAll(selector).forEach(img => {
+          img.style.left = `${l.left}%`;
+          img.style.top = `${l.top}%`;
+          img.style.width = `${l.width}%`;
+          img.style.height = `${l.height}%`;
+          img.style.setProperty("--prop-rot", `${l.rotate}deg`);
+          img.style.transform = `translate(-50%,-50%) rotate(${l.rotate}deg)`;
+        });
+      });
+    }
+
+    function syncAdjustControlsUI(adj) {
+      const pct = Math.round(adj.scale * 100);
+      const rot = Math.round(adj.rotate);
+      const scaleEl = document.getElementById("adj-scale");
+      const rotEl = document.getElementById("adj-rotate");
+      if (scaleEl) scaleEl.value = String(pct);
+      if (rotEl) rotEl.value = String(rot);
+      const scaleVal = document.getElementById("adj-scale-val");
+      const rotVal = document.getElementById("adj-rotate-val");
+      const posVal = document.getElementById("adj-pos-val");
+      if (scaleVal) scaleVal.textContent = `${pct}%`;
+      if (rotVal) rotVal.textContent = `${rot > 0 ? "+" : ""}${rot}°`;
+      if (posVal) posVal.textContent = `X:${adj.dx > 0 ? "+" : ""}${+adj.dx.toFixed(1)} Y:${adj.dy > 0 ? "+" : ""}${+adj.dy.toFixed(1)}`;
+    }
+
+    function renderWardrobeAdjustPanel() {
+      const panel = document.getElementById("wardrobe-adjust-panel");
+      const previewBox = document.getElementById("wardrobe-preview-box");
+      const dragHint = document.getElementById("wardrobe-drag-hint");
+      if (!panel) return;
+      const target = getActiveAdjustableTarget();
+      if (!target) {
+        panel.classList.add("hidden");
+        dragHint?.classList.add("hidden");
+        if (previewBox) {
+          previewBox.style.touchAction = "";
+          previewBox.style.cursor = "";
+        }
+        return;
+      }
+      panel.classList.remove("hidden");
+      dragHint?.classList.remove("hidden");
+      if (previewBox) {
+        previewBox.style.touchAction = "none";
+        previewBox.style.cursor = "grab";
+      }
+      const nameEl = document.getElementById("adj-active-name");
+      if (nameEl) nameEl.textContent = `${target.item.icon || ""} ${target.item.name}`;
+
+      const pillsEl = document.getElementById("adj-slot-pills");
+      if (pillsEl) {
+        pillsEl.innerHTML = target.available.length > 1
+          ? target.available.map(({ slot }) => {
+              const active = slot === target.slot;
+              return `<button type="button" onclick="setAdjustTargetSlot('${slot}')" class="px-2 py-0.5 rounded-full text-[11px] font-black border transition ${active ? "bg-sky-500 border-sky-600 text-white" : "bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100"}">${ADJUST_SLOT_LABELS[slot]}</button>`;
+            }).join("")
+          : "";
+      }
+
+      const bodyEl = document.getElementById("wardrobe-adjust-body");
+      const collapseBtn = document.getElementById("adj-collapse-btn");
+      if (bodyEl) bodyEl.classList.toggle("hidden", !adjustPanelOpen);
+      if (collapseBtn) collapseBtn.textContent = adjustPanelOpen ? "收合" : "展開";
+
+      const adj = getKidItemAdj(state.kids[currentKid], target.item.id);
+      syncAdjustControlsUI(adj);
+    }
+
+    function mutateActiveAccessoryAdj(updater, shouldSave = false) {
+      const target = getActiveAdjustableTarget();
+      if (!target) return;
+      const kid = state.kids[currentKid];
+      if (!kid.clothesAdj || typeof kid.clothesAdj !== "object") kid.clothesAdj = {};
+      const cur = getKidItemAdj(kid, target.item.id);
+      const next = updater(cur);
+      const clamped = {
+        dx: +Math.max(-40, Math.min(40, next.dx)).toFixed(1),
+        dy: +Math.max(-40, Math.min(40, next.dy)).toFixed(1),
+        scale: +Math.max(0.5, Math.min(2.0, next.scale)).toFixed(2),
+        rotate: +Math.max(-35, Math.min(35, next.rotate)).toFixed(1)
+      };
+      kid.clothesAdj[target.item.id] = clamped;
+      applyAccessoryAdjToDOM(target.slot, target.item);
+      syncAdjustControlsUI(clamped);
+      if (shouldSave) saveState();
+    }
+
+    window.setAdjustTargetSlot = (slot) => {
+      adjustTargetSlot = slot;
+      playTone(523, 0.06);
+      renderWardrobeAdjustPanel();
+    };
+
+    window.toggleAdjustPanel = () => {
+      adjustPanelOpen = !adjustPanelOpen;
+      renderWardrobeAdjustPanel();
+    };
+
+    window.onAdjScaleInput = (val) => {
+      const sc = Number(val) / 100;
+      mutateActiveAccessoryAdj(cur => ({ ...cur, scale: sc }), false);
+    };
+
+    window.onAdjRotateInput = (val) => {
+      const rot = Number(val);
+      mutateActiveAccessoryAdj(cur => ({ ...cur, rotate: rot }), false);
+    };
+
+    window.commitAccessoryAdj = () => {
+      saveState();
+    };
+
+    window.nudgeAccessoryScale = (delta) => {
+      playTone(delta > 0 ? 587 : 494, 0.05);
+      mutateActiveAccessoryAdj(cur => ({ ...cur, scale: cur.scale + delta }), true);
+    };
+
+    window.nudgeAccessoryRotate = (delta) => {
+      playTone(523, 0.05);
+      mutateActiveAccessoryAdj(cur => ({ ...cur, rotate: cur.rotate + delta }), true);
+    };
+
+    window.nudgeAccessoryPos = (ddx, ddy) => {
+      playTone(523, 0.05);
+      mutateActiveAccessoryAdj(cur => ({ ...cur, dx: cur.dx + ddx, dy: cur.dy + ddy }), true);
+    };
+
+    window.resetAccessoryAdj = async () => {
+      const target = getActiveAdjustableTarget();
+      if (!target) return;
+      const kid = state.kids[currentKid];
+      if (kid.clothesAdj && kid.clothesAdj[target.item.id]) {
+        delete kid.clothesAdj[target.item.id];
+      }
+      playTone(440, 0.08);
+      applyAccessoryAdjToDOM(target.slot, target.item);
+      syncAdjustControlsUI({ dx: 0, dy: 0, scale: 1, rotate: 0 });
+      await saveState();
+    };
+
+    // 衣櫃預覽區直接拖曳移動目前配件（支援觸控與滑鼠）
+    (() => {
+      const box = document.getElementById("wardrobe-preview-box");
+      if (!box) return;
+      let dragState = null;
+
+      box.addEventListener("pointerdown", (e) => {
+        const target = getActiveAdjustableTarget();
+        if (!target) return;
+        const rect = box.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const kid = state.kids[currentKid];
+        const evo = getEvolutionInfo(getKidPetType(currentKid), kid.level);
+        const startAdj = getKidItemAdj(kid, target.item.id);
+        dragState = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          boxW: rect.width,
+          boxH: rect.height,
+          petScale: evo.scale || 1,
+          startDx: startAdj.dx,
+          startDy: startAdj.dy,
+          moved: false,
+          slot: target.slot,
+          itemId: target.item.id
+        };
+        box.setPointerCapture?.(e.pointerId);
+        box.style.cursor = "grabbing";
+        const previewImg = document.querySelector(`#wardrobe-preview img[data-cloth-slot="${target.slot}"][data-cloth-id="${target.item.id}"]`);
+        if (previewImg) previewImg.style.outline = "2px dashed rgba(14,165,233,0.9)";
+      });
+
+      box.addEventListener("pointermove", (e) => {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const pxX = e.clientX - dragState.startX;
+        const pxY = e.clientY - dragState.startY;
+        if (Math.abs(pxX) > 2 || Math.abs(pxY) > 2) dragState.moved = true;
+        const ddx = (pxX / (dragState.boxW * dragState.petScale)) * 100;
+        const ddy = (pxY / (dragState.boxH * dragState.petScale)) * 100;
+        mutateActiveAccessoryAdj(cur => ({
+          ...cur,
+          dx: dragState.startDx + ddx,
+          dy: dragState.startDy + ddy
+        }), false);
+      });
+
+      const finishDrag = (e) => {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const wasMoved = dragState.moved;
+        const { slot, itemId } = dragState;
+        dragState = null;
+        box.releasePointerCapture?.(e.pointerId);
+        box.style.cursor = "grab";
+        const previewImg = document.querySelector(`#wardrobe-preview img[data-cloth-slot="${slot}"][data-cloth-id="${itemId}"]`);
+        if (previewImg) previewImg.style.outline = "";
+        if (wasMoved) saveState();
+      };
+
+      box.addEventListener("pointerup", finishDrag);
+      box.addEventListener("pointercancel", finishDrag);
+    })();
 
     window.openFoodMenu = () => {
       renderFoodModal();
@@ -5068,6 +5387,7 @@
         speak("先不試穿這件囉！");
       } else {
         previewClothes[item.slot] = cid;
+        if (ADJUSTABLE_SLOTS.includes(item.slot)) adjustTargetSlot = item.slot;
         playTone(587, 0.1);
         speak(`試穿${item.name}，需要 ${item.cost} 個金幣`);
       }
@@ -5095,6 +5415,7 @@
       });
       if (!ok) return;
       kid.coins -= item.cost; kid.ownedClothes.push(cid); kid.equipped[item.slot] = cid;
+      if (ADJUSTABLE_SLOTS.includes(item.slot)) adjustTargetSlot = item.slot;
       delete previewClothes[item.slot];
       confetti({ particleCount: 55, spread: 55 }); SFX.dress();
       speak(
@@ -5117,6 +5438,7 @@
       const isBunny = isBunnyKid(currentKid);
       const puttingOn = kid.equipped[item.slot] !== cid;
       kid.equipped[item.slot] = puttingOn ? cid : null;
+      if (puttingOn && ADJUSTABLE_SLOTS.includes(item.slot)) adjustTargetSlot = item.slot;
       delete previewClothes[item.slot];
       if (puttingOn) {
         SFX.dress();
