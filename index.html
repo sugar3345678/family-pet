@@ -419,12 +419,125 @@
       border: 1px solid #FDE68A;
     }
     html.lite-mode #food-modal,
+    html.lite-mode #map-modal,
+    html.lite-mode #fish-dex-modal,
     html.lite-mode #buy-confirm-modal {
       background-color: rgba(15, 23, 42, 0.72) !important;
     }
     html.lite-mode .furniture-drop-target {
       outline: 3px solid #FACC15 !important;
       border-radius: 14px;
+    }
+
+    /* ================= 出門換地圖與戶外互動特效 ================= */
+    @keyframes hotspotFloat {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+      50% { transform: translate(-50%, -50%) translateY(-5px); }
+    }
+    @keyframes petSwing {
+      0%, 100% { transform: rotate(-13deg) translateY(0px); }
+      50% { transform: rotate(13deg) translateY(-6px); }
+    }
+    @keyframes petCarousel {
+      0%, 100% { transform: translateY(0px) rotate(-4deg) scale(1); }
+      25% { transform: translateY(-12px) rotate(4deg) scale(1.04); }
+      50% { transform: translateY(-2px) rotate(-3deg) scale(0.98); }
+      75% { transform: translateY(-10px) rotate(5deg) scale(1.04); }
+    }
+    @keyframes petFerris {
+      0%, 100% { transform: translate(0px, 0px) scale(0.86); }
+      25% { transform: translate(12px, -10px) scale(0.84); }
+      50% { transform: translate(0px, -18px) scale(0.82); }
+      75% { transform: translate(-12px, -10px) scale(0.84); }
+    }
+    @keyframes bobberWait {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0px) rotate(-4deg); }
+      50% { transform: translate(-50%, -50%) translateY(4px) rotate(4deg); }
+    }
+    @keyframes bobberBite {
+      0%, 100% { transform: translate(-50%, -50%) translateY(-6px) scale(1.25); }
+      50% { transform: translate(-50%, -50%) translateY(8px) scale(0.9); }
+    }
+    @keyframes fishCatchPop {
+      0% { transform: translate(-50%, -50%) scale(0.3) translateY(40px); opacity: 0; }
+      35% { transform: translate(-50%, -50%) scale(1.25) translateY(-28px); opacity: 1; }
+      75% { transform: translate(-50%, -50%) scale(1.05) translateY(-34px); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(0.9) translateY(-56px); opacity: 0; }
+    }
+    .outdoor-hotspot {
+      animation: hotspotFloat 2.4s ease-in-out infinite;
+    }
+    .pet-swing-anim { animation: petSwing 0.95s ease-in-out infinite; transform-origin: 50% 10%; }
+    .pet-carousel-anim { animation: petCarousel 1.1s ease-in-out infinite; transform-origin: 50% 85%; }
+    .pet-ferris-anim { animation: petFerris 2.8s ease-in-out infinite; transform-origin: 50% 50%; }
+    .bobber-wait { animation: bobberWait 1.2s ease-in-out infinite; }
+    .bobber-bite { animation: bobberBite 0.24s ease-in-out infinite; }
+    .fish-catch-pop { animation: fishCatchPop 2.2s ease-out forwards; }
+
+    /* ================= 全場景下雪、積雪與掃把清雪特效 ================= */
+    @keyframes snowFall {
+      0%   { transform: translate3d(0, -12%, 0) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.92; }
+      50%  { transform: translate3d(var(--drift, 18px), 52vh, 0) rotate(180deg); opacity: 0.9; }
+      90%  { opacity: 0.85; }
+      100% { transform: translate3d(calc(var(--drift, 18px) * -0.4), 108vh, 0) rotate(360deg); opacity: 0; }
+    }
+    @keyframes snowSlideOff {
+      0%   { transform: translate(-50%, 0px) rotate(0deg) scale(1); opacity: 1; }
+      45%  { transform: translate(-35%, 24px) rotate(14deg) scale(0.95); opacity: 0.9; }
+      100% { transform: translate(-18%, 74px) rotate(28deg) scale(0.65); opacity: 0; }
+    }
+    @keyframes broomSweep {
+      0%   { transform: translate(-50%, -50%) rotate(-32deg) translateX(-16px); opacity: 0.95; }
+      25%  { transform: translate(-50%, -50%) rotate(22deg) translateX(18px); opacity: 1; }
+      50%  { transform: translate(-50%, -50%) rotate(-28deg) translateX(-14px); opacity: 1; }
+      75%  { transform: translate(-50%, -50%) rotate(24deg) translateX(16px); opacity: 1; }
+      100% { transform: translate(-50%, -50%) rotate(-12deg) translateX(0px) scale(0.7); opacity: 0; }
+    }
+    .snow-flake {
+      position: absolute;
+      top: -10%;
+      color: #FFFFFF;
+      text-shadow: 0 0 6px rgba(186, 230, 253, 0.95);
+      user-select: none;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: snowFall var(--dur, 7s) linear var(--delay, 0s) infinite;
+    }
+    .snow-slide-off {
+      animation: snowSlideOff 0.62s ease-in forwards !important;
+    }
+    .broom-sweep-fx {
+      animation: broomSweep 0.68s ease-in-out forwards;
+    }
+    .furniture-snow-cap {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 84%;
+      pointer-events: none;
+      z-index: 25;
+      filter: drop-shadow(0 2px 3px rgba(56, 189, 248, 0.35));
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .broom-active .furniture-item.has-snow {
+      outline: 3px dashed #38BDF8;
+      outline-offset: 3px;
+      border-radius: 16px;
+      background: rgba(224, 242, 254, 0.42);
+      cursor: pointer !important;
+    }
+    .hotspot-snow-cap {
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 78%;
+      height: 12px;
+      pointer-events: none;
+      filter: drop-shadow(0 1px 2px rgba(56, 189, 248, 0.35));
+      transition: opacity 0.35s ease;
     }
   </style>
 </head>
@@ -517,18 +630,33 @@
           ▶
         </button>
 
-        <!-- 佈置房間控制鈕 -->
-        <div class="absolute bottom-2 left-2 z-40 flex items-center gap-1.5" onclick="event.stopPropagation()">
+        <!-- 佈置房間 / 掃雪 / 出門地圖控制鈕 -->
+        <div class="absolute bottom-2 left-2 z-40 flex flex-wrap items-center gap-1.5" onclick="event.stopPropagation()">
           <button id="btn-decorate" onclick="toggleDecorateMode()" class="bg-white/95 hover:bg-amber-100 text-amber-900 border-2 border-amber-300 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow active:scale-95 transition">
             📐 佈置房間
           </button>
           <button id="btn-reset-pos" onclick="resetFurniturePositions()" class="hidden bg-rose-500 text-white px-2.5 py-0.5 rounded-full text-[11px] font-black shadow active:scale-95 transition">
             ↺ 重設位置
           </button>
+          <button id="btn-broom-mode" onclick="toggleBroomMode()" class="bg-white/95 hover:bg-cyan-50 text-cyan-800 border-2 border-cyan-300 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow active:scale-95 transition">
+            🧹 掃雪
+          </button>
+          <button id="btn-go-out" onclick="openMapMenu()" class="bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-600 hover:to-emerald-600 text-white border-2 border-white/85 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow active:scale-95 transition">
+            🗺️ 出門玩
+          </button>
+          <button id="btn-go-home" onclick="goHome()" class="hidden bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white border-2 border-white/85 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow active:scale-95 transition">
+            🏡 回家
+          </button>
+          <button id="btn-change-map" onclick="openMapMenu()" class="hidden bg-white/95 hover:bg-sky-50 text-sky-700 border-2 border-sky-300 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow active:scale-95 transition">
+            🗺️ 換地圖
+          </button>
         </div>
 
-        <!-- 搞笑耍寶特技快捷鈕 -->
+        <!-- 下雪切換 & 搞笑耍寶特技快捷鈕 -->
         <div class="absolute bottom-2 right-2 z-40 flex items-center gap-1.5" onclick="event.stopPropagation()">
+          <button id="btn-snow-toggle" onclick="toggleSnowWeather()" class="bg-sky-500/95 hover:bg-sky-600 text-white border-2 border-white/85 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow active:scale-95 transition">
+            ❄️ 下雪中
+          </button>
           <button id="btn-stunt" onclick="playNextFunnyStunt()" class="bg-gradient-to-r from-pink-500 to-amber-500 hover:from-pink-600 hover:to-amber-600 text-white border-2 border-white/80 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow active:scale-95 transition">
             🎭 耍寶特技
           </button>
@@ -536,6 +664,10 @@
 
         <div id="decorate-banner" class="hidden absolute top-11 left-1/2 -translate-x-1/2 z-40 bg-amber-500 text-white px-3.5 py-0.5 rounded-full text-[11px] font-black shadow-lg whitespace-nowrap pointer-events-none">
           ✨ 拖曳家具自由佈置、點 ＋/－ 調大小，放開自動存檔！
+        </div>
+
+        <div id="broom-banner" class="hidden absolute top-11 left-1/2 -translate-x-1/2 z-40 bg-cyan-500 text-white px-3.5 py-0.5 rounded-full text-[11px] font-black shadow-lg whitespace-nowrap pointer-events-none">
+          🧹 拿著掃把啦！點擊積雪的家具幫它掃掉雪花吧～
         </div>
 
         <!-- 互動倒數提示條 -->
@@ -568,6 +700,9 @@
 
             <!-- 家具背景層 (z-10) -->
             <div id="room-furniture-layer" class="absolute inset-0 pointer-events-none"></div>
+
+            <!-- 戶外地圖專屬互動層 (z-15) -->
+            <div id="room-outdoor-layer" class="hidden absolute inset-0 z-[15] pointer-events-none"></div>
 
             <!-- 互動搞笑道具（飆車香蕉皮 & 消防失火點） -->
             <div id="room-banana-prop" class="hidden absolute z-[16] -translate-x-1/2 -translate-y-1/2 text-4xl drop-shadow-md pointer-events-none">🍌</div>
@@ -607,14 +742,19 @@
                 抱我去家具玩耍，或輕輕摸摸我的小肚肚吧！🌸✨
               </div>
               <div id="pet-flipper" class="transition-transform duration-300">
-                <div id="pet-pose-wrap" class="transition-transform duration-500">
+                <div id="pet-pose-wrap" class="relative transition-transform duration-500">
                   <div id="pet-avatar" class="pet-idle cursor-grab active:cursor-grabbing" style="width: 124px; height: 138px; touch-action: none;"></div>
+                  <!-- 寵物頭頂積雪層（移動時滑落） -->
+                  <div id="pet-snow-cap" class="hidden absolute left-1/2 top-[6%] -translate-x-1/2 w-[70%] pointer-events-none z-30"></div>
                 </div>
               </div>
             </div>
 
             <!-- 家具前景覆蓋與特效層 (z-30) -->
             <div id="room-fg-layer" class="absolute inset-0 pointer-events-none z-30"></div>
+
+            <!-- 全場景飄雪層 (z-35) -->
+            <div id="room-snow-layer" class="absolute inset-0 pointer-events-none z-[35] overflow-hidden"></div>
 
             <!-- 粒子爆發層 (愛心尾氣、花瓣魔法、水花泡泡、金幣噴泉) -->
             <div id="room-particle-layer" class="absolute inset-0 pointer-events-none z-[37] overflow-hidden"></div>
@@ -644,9 +784,12 @@
             <div class="text-[11px] font-bold text-slate-400 mt-1 text-right">經驗值 <span id="pet-exp-text">0/100</span></div>
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button onclick="openFoodMenu()" class="bg-orange-400 active:scale-95 text-white font-black py-2.5 rounded-2xl shadow-sm text-xs sm:text-sm transition">
             🍽️ 餵牠吃飯
+          </button>
+          <button onclick="handleQuickMapBtn()" id="btn-quick-map" class="bg-gradient-to-r from-sky-500 to-emerald-500 active:scale-95 text-white font-black py-2.5 rounded-2xl shadow-sm text-xs sm:text-sm transition">
+            🗺️ 出門去玩
           </button>
           <button onclick="cleanPoop()" id="btn-clean-poop" class="bg-slate-100 text-slate-400 font-black py-2.5 rounded-2xl shadow-sm text-xs sm:text-sm transition">
             ✨ 房間乾淨
@@ -770,6 +913,32 @@
           <span class="text-emerald-600">🍗 飽食度：<span id="modal-hunger">0%</span></span>
         </div>
         <div id="food-menu-grid" class="p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 overflow-y-auto"></div>
+      </div>
+    </div>
+
+    <!-- 出門探險地圖選單彈窗 -->
+    <div id="map-modal" onclick="closeMapMenu()" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3">
+      <div onclick="event.stopPropagation()" class="bg-sky-50 w-full max-w-2xl max-h-[88vh] rounded-3xl shadow-2xl border-4 border-sky-300 flex flex-col overflow-hidden">
+        <div class="bg-gradient-to-r from-sky-500 to-emerald-500 px-4 py-3 flex items-center justify-between text-white">
+          <div class="font-black text-lg">🗺️ 帶寶貝出門玩！</div>
+          <button onclick="closeMapMenu()" class="bg-white/25 hover:bg-white/40 text-white font-black px-3 py-1 rounded-xl text-sm">✕ 關閉</button>
+        </div>
+        <div class="bg-white px-4 py-2 border-b border-sky-100 text-xs sm:text-sm font-bold text-slate-600 flex items-center justify-between">
+          <span>點選想去的地圖，隨時都可以回到原本的家喔！</span>
+          <span id="map-modal-current" class="text-sky-600 font-black">📍 溫馨的家</span>
+        </div>
+        <div id="map-menu-grid" class="p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto"></div>
+      </div>
+    </div>
+
+    <!-- 釣魚圖鑑彈窗 -->
+    <div id="fish-dex-modal" onclick="closeFishDex()" class="hidden fixed inset-0 z-[55] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3">
+      <div onclick="event.stopPropagation()" class="bg-cyan-50 w-full max-w-md max-h-[85vh] rounded-3xl shadow-2xl border-4 border-cyan-300 flex flex-col overflow-hidden">
+        <div class="bg-gradient-to-r from-cyan-500 to-blue-500 px-4 py-3 flex items-center justify-between text-white">
+          <div class="font-black text-lg">🐟 寶貝的釣魚圖鑑</div>
+          <button onclick="closeFishDex()" class="bg-white/25 hover:bg-white/40 text-white font-black px-3 py-1 rounded-xl text-sm">✕ 關閉</button>
+        </div>
+        <div id="fish-dex-grid" class="p-4 grid grid-cols-2 gap-2.5 overflow-y-auto"></div>
       </div>
     </div>
 
@@ -1371,6 +1540,66 @@
     let lastCoins = {};
     let petX = 50, petY = 78, walkTimer = null;
     let lastRoomBgKey = "";
+    let currentMap = "home"; // "home" | "park" | "fishing" | "amusement"
+    let outdoorBusy = false;
+    let outdoorTimers = [];
+    let fishingState = null; // null | { phase: "waiting" | "bite", timer: number, missTimer: number }
+    let isSnowing = true;
+    let petSnowLevel = 0;      // 0 ~ 3（寵物頭頂積雪厚度）
+    let furnitureSnow = {};    // { [fid]: 0..3 }（家中每件家具積雪厚度）
+    let outdoorSnow = {};      // { [spotKey]: 0..3 }（戶外物件積雪厚度）
+    let broomMode = false;     // 家中掃把掃雪模式
+    let snowAccumTimer = null;
+
+    const OUTDOOR_MAPS = {
+      park: {
+        id: "park",
+        name: "陽光公園",
+        icon: "🌳",
+        badge: "🌳 陽光公園 • 戶外玩耍中",
+        bgImg: "./maps/park.jpg",
+        desc: "在綠油油草地玩溜滑梯、盪鞦韆、追蝴蝶！",
+        tags: "🎢 溜滑梯・🎠 鞦韆・🦋 追蝴蝶",
+        startPos: { x: 50, y: 80 },
+        bunnyIntro: "哇～來到陽光公園囉！快帶人家去玩溜滑梯跟盪鞦韆嘛！🌸✨",
+        tigerIntro: "耶！陽光公園超寬敞！快來玩溜滑梯、盪鞦韆跟追蝴蝶吧！⚡🌳"
+      },
+      fishing: {
+        id: "fishing",
+        name: "快樂釣魚池",
+        icon: "🎣",
+        badge: "🎣 快樂釣魚池 • 悠閒釣魚中",
+        bgImg: "./maps/fishing.jpg",
+        desc: "站在木棧道甩竿釣魚，收集可愛小魚與神秘寶箱！",
+        tags: "🎣 甩竿釣魚・🐟 魚魚圖鑑・💎 驚喜寶箱",
+        startPos: { x: 30, y: 78 },
+        bunnyIntro: "池塘亮晶晶的好漂亮喔～快點『甩竿釣魚』看會釣到什麼小魚吧！🎣✨",
+        tigerIntro: "釣魚大師出動！快按『甩竿釣魚』，我們一起釣大魚跟寶箱吧！🎣🔥"
+      },
+      amusement: {
+        id: "amusement",
+        name: "夢幻遊樂園",
+        icon: "🎡",
+        badge: "🎡 夢幻遊樂園 • 歡樂冒險中",
+        bgImg: "./maps/amusement.jpg",
+        desc: "搭浪漫摩天輪、坐旋轉木馬，還能吃甜甜棉花糖！",
+        tags: "🎡 摩天輪・🎠 旋轉木馬・🍭 棉花糖",
+        startPos: { x: 50, y: 80 },
+        bunnyIntro: "哇啊～是夢幻遊樂園耶！人家想搭摩天輪、旋轉木馬還要吃棉花糖！🎡💖",
+        tigerIntro: "太酷啦！夢幻遊樂園我來囉！快帶我去坐摩天輪跟旋轉木馬！🎡⚡"
+      }
+    };
+
+    const FISHING_LOOT = [
+      { id: "clownfish", icon: "🐠", name: "彩虹小丑魚", exp: 5, coins: 0, weight: 22, bunnyMsg: "哇～釣到彩色的熱帶小丑魚，游來游去好可愛喔！🐠✨", tigerMsg: "太棒了！釣到超帥氣的彩虹小丑魚！🐠⚡" },
+      { id: "goldfish",  icon: "🐟", name: "閃亮小金魚", exp: 6, coins: 1, weight: 18, bunnyMsg: "耶～是金光閃閃的小金魚，帶來好運氣喔！🐟✨", tigerMsg: "好耶！釣到閃亮小金魚，運氣爆棚啦！🐟🌟" },
+      { id: "puffer",    icon: "🐡", name: "氣鼓鼓河豚", exp: 5, coins: 0, weight: 16, bunnyMsg: "噗噗～釣到圓滾滾的氣鼓鼓小河豚，像小氣球一樣耶！🐡💕", tigerMsg: "哈哈！這隻小河豚氣鼓鼓的，圓得像顆球！🐡😆" },
+      { id: "octopus",   icon: "🐙", name: "害羞粉紅章魚", exp: 6, coins: 0, weight: 15, bunnyMsg: "哇～是粉紅色的小章魚，揮揮觸手在跟我們打招呼呢！🐙🌸", tigerMsg: "酷喔！釣到八隻腳的小章魚，軟綿綿的好好玩！🐙✨" },
+      { id: "crab",      icon: "🦀", name: "剪刀小螃蟹", exp: 5, coins: 0, weight: 14, bunnyMsg: "喀嚓喀嚓～小螃蟹舉起大螯跳舞給我們看耶！🦀🎵", tigerMsg: "看招！釣到威風的剪刀小螃蟹，橫著走路超帥！🦀⚡" },
+      { id: "starfish",  icon: "⭐", name: "許願幸運海星", exp: 8, coins: 1, weight: 10, bunnyMsg: "哇啊～是閃閃發亮的許願海星，快許一個甜甜的願望吧！⭐💖", tigerMsg: "超幸運！釣到傳說中的許願海星啦！⭐🔥" },
+      { id: "treasure",  icon: "💎", name: "神秘海底寶箱", exp: 10, coins: 2, weight: 6, bunnyMsg: "天啊！！釣到閃亮亮的神秘海底寶箱，我們發大財囉！💎🎉", tigerMsg: "大獎出現！！釣到神秘海底寶箱，太神啦！💎🎉" },
+      { id: "boot",      icon: "🥾", name: "搞笑舊雨鞋", exp: 3, coins: 0, weight: 9, bunnyMsg: "噗哧～居然釣到一隻舊雨鞋，小魚把鞋子藏在水裡嗎？🥾😆", tigerMsg: "哈哈哈！怎麼釣到一隻舊雨鞋啦，也太好笑了吧！🥾😂" }
+    ];
 
     let activeInteraction = null;
     let decorateMode = false;
@@ -1633,7 +1862,13 @@
       brake: () => playSlideTone(980, 560, 0.24, "triangle", 0.11),
       splash: () => { playSlideTone(320, 760, 0.14, "sine", 0.15); playSlideTone(860, 460, 0.16, "sine", 0.12, 0.1); },
       ufo: () => { [440, 554, 659, 880, 659, 554].forEach((f, i) => playSlideTone(f, f * 1.12, 0.18, "sine", 0.13, i * 0.14)); },
-      pop: () => playSlideTone(580, 1280, 0.08, "sine", 0.22)
+      pop: () => playSlideTone(580, 1280, 0.08, "sine", 0.22),
+      snowShake: () => { [980, 1240, 820, 1380].forEach((f, i) => playSlideTone(f, f * 0.85, 0.08, "sine", 0.09, i * 0.04)); },
+      sweep: () => {
+        playSlideTone(420, 220, 0.12, "triangle", 0.12, 0);
+        playSlideTone(260, 520, 0.12, "triangle", 0.12, 0.11);
+        playSlideTone(480, 260, 0.12, "triangle", 0.11, 0.22);
+      }
     };
 
     function normalizeVoiceKeyText(text) {
@@ -2959,7 +3194,10 @@
 
     window.toggleDecorateMode = () => {
       decorateMode = !decorateMode;
-      if (decorateMode) stopInteraction(false);
+      if (decorateMode) {
+        stopInteraction(false);
+        if (broomMode) setBroomMode(false);
+      }
 
       const room = document.getElementById("pet-room");
       const btn = document.getElementById("btn-decorate");
@@ -3035,6 +3273,10 @@
         if (!el) return;
         e.stopPropagation();
         const fid = el.dataset.fid;
+        if (broomMode) {
+          sweepFurnitureSnow(fid, el);
+          return;
+        }
         const f = getFurnitureCatalog(currentKid).find(item => item.id === fid);
         if (!f) return;
         const pos = getFurniturePos(state.kids[currentKid], f);
@@ -3317,6 +3559,7 @@
         const dist = Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY);
         if (!dragMoved && dist > 10) {
           dragMoved = true;
+          shedPetSnow();
           if (activeInteraction) stopInteraction(false);
           clearTimeout(walkTimer);
           clearInterval(pawStepTimer);
@@ -3416,6 +3659,7 @@
       const clampedY = Math.max(66, Math.min(87, targetY));
       const dist = Math.hypot(clampedX - petX, clampedY - petY);
       if (dist < 1.8) return;
+      shedPetSnow();
 
       const startX = petX, startY = petY;
       const duration = Math.max(0.45, Math.min(2.3, (dist * 0.04) / speedMult));
@@ -3632,8 +3876,9 @@
     }, 60000);
 
     window.commandPetWalk = (e) => {
-      if (isDraggingPet || draggingFurniture || decorateMode) return;
-      if (e.target.closest("#surprise-balloon") || e.target.closest("#room-poop")) return;
+      if (isDraggingPet || draggingFurniture || decorateMode || outdoorBusy) return;
+      if (fishingState) return;
+      if (e.target.closest("#surprise-balloon") || e.target.closest("#room-poop") || e.target.closest(".outdoor-hotspot") || e.target.closest(".outdoor-ui")) return;
       if (activeInteraction) {
         stopInteraction(false);
         return;
@@ -4098,16 +4343,25 @@
             <button type="button" onclick="resizeFurniture('${f.id}', 0.1)" class="w-5 h-5 rounded-full bg-white/20 hover:bg-white/30 leading-none">＋</button>
           </div>` : "";
 
+        const snowLv = furnitureSnow[f.id] || 0;
+        const snowCapHtml = snowLv > 0 ? `
+          <div class="furniture-snow-cap" data-snow-cap="${f.id}">
+            ${buildSnowCapSVG(snowLv)}
+            ${broomMode ? `<div class="absolute -top-5 left-1/2 -translate-x-1/2 bg-cyan-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow whitespace-nowrap animate-bounce">🧹 點我掃雪</div>` : ""}
+          </div>` : `<div class="furniture-snow-cap hidden" data-snow-cap="${f.id}"></div>`;
+
         return `
           <div data-fid="${f.id}"
-               class="furniture-item absolute ${zCls} pointer-events-auto cursor-pointer"
+               class="furniture-item ${snowLv > 0 ? "has-snow" : ""} absolute ${zCls} pointer-events-auto cursor-pointer"
                style="left:${pos.x}%; top:${pos.y}%; width:${Math.round(f.w * scale * customScale)}px; height:${Math.round(f.h * scale * customScale)}px; transform: translate(-50%, -50%);">
             ${resizeCtrl}
+            ${snowCapHtml}
             <div class="w-full h-full">
               ${getFurnitureBaseHTML(f, isActiveHere, pos)}
             </div>
           </div>`;
       }).join("");
+      updateBroomButtonUI();
     }
 
     // ================= 畫面渲染（輕量模式支援分頁按需載入，大幅節省 1GB RAM） =================
@@ -4171,18 +4425,45 @@
 
       const house = getHouseConfig(currentKid, kid.houseLevel);
       const nextHouse = kid.houseLevel < 4 ? getHouseConfig(currentKid, kid.houseLevel + 1) : null;
+      const isOutdoor = currentMap !== "home" && Boolean(OUTDOOR_MAPS[currentMap]);
+      const outdoorCfg = isOutdoor ? OUTDOOR_MAPS[currentMap] : null;
 
-      document.getElementById("pet-room").style.width = `${house.widthPct}%`;
-      document.getElementById("room-wall").className = `absolute inset-x-0 top-0 h-[56%] transition-all duration-700 ${house.wall}`;
-      document.getElementById("room-badge").textContent = `${house.icon} Lv.${house.level} ${house.name} (${house.sizeLabel})`;
+      document.getElementById("pet-room").style.width = isOutdoor ? "100%" : `${house.widthPct}%`;
+      document.getElementById("room-wall").className = `absolute inset-x-0 top-0 h-[56%] transition-all duration-700 ${isOutdoor ? "bg-sky-200" : house.wall}`;
+      document.getElementById("room-badge").textContent = isOutdoor
+        ? outdoorCfg.badge
+        : `${house.icon} Lv.${house.level} ${house.name} (${house.sizeLabel})`;
       document.getElementById("stage-badge").textContent = evo.badge;
       document.getElementById("evo-hint").textContent = evo.nextLv ? `✨ 再升 ${evo.nextLv - kid.level} 級就會長大變身！` : "👑 已進化到最頂級傳說型態！";
 
-      const canScroll = house.widthPct > 100;
+      const canScroll = !isOutdoor && house.widthPct > 100;
       document.getElementById("btn-scroll-left").classList.toggle("hidden", !canScroll);
       document.getElementById("btn-scroll-right").classList.toggle("hidden", !canScroll);
 
-      const bgKey = `${currentKid}_${petType}_${house.level}`;
+      // 切換在家 / 出門按鈕顯示
+      document.getElementById("btn-decorate").classList.toggle("hidden", isOutdoor);
+      if (isOutdoor) {
+        document.getElementById("btn-reset-pos").classList.add("hidden");
+        if (broomMode) setBroomMode(false);
+      }
+      document.getElementById("btn-broom-mode").classList.toggle("hidden", isOutdoor);
+      document.getElementById("btn-go-out").classList.toggle("hidden", isOutdoor);
+      document.getElementById("btn-go-home").classList.toggle("hidden", !isOutdoor);
+      document.getElementById("btn-change-map").classList.toggle("hidden", !isOutdoor);
+      if (!isOutdoor) updateBroomButtonUI();
+
+      const quickMapBtn = document.getElementById("btn-quick-map");
+      if (quickMapBtn) {
+        if (isOutdoor) {
+          quickMapBtn.textContent = "🏡 回到家裡";
+          quickMapBtn.className = "bg-gradient-to-r from-amber-500 to-orange-500 active:scale-95 text-white font-black py-2.5 rounded-2xl shadow-sm text-xs sm:text-sm transition";
+        } else {
+          quickMapBtn.textContent = "🗺️ 出門去玩";
+          quickMapBtn.className = "bg-gradient-to-r from-sky-500 to-emerald-500 active:scale-95 text-white font-black py-2.5 rounded-2xl shadow-sm text-xs sm:text-sm transition";
+        }
+      }
+
+      const bgKey = isOutdoor ? `outdoor_${currentMap}` : `${currentKid}_${petType}_${house.level}`;
       if (lastRoomBgKey !== bgKey) {
         lastRoomBgKey = bgKey;
         const bgImg = document.getElementById("room-bg-img");
@@ -4190,13 +4471,14 @@
         bgImg.style.opacity = "0";
         bgImg.onload = () => { bgImg.style.opacity = "1"; };
         bgImg.onerror = () => { bgImg.classList.add("hidden"); };
-        bgImg.src = house.bgImg;
+        bgImg.src = isOutdoor ? outdoorCfg.bgImg : house.bgImg;
         centerRoomViewport();
       }
 
       const avEl = document.getElementById("pet-avatar");
-      avEl.style.width = `${Math.round(148 * house.scale)}px`;
-      avEl.style.height = `${Math.round(164 * house.scale)}px`;
+      const avatarScale = isOutdoor ? 0.78 : house.scale;
+      avEl.style.width = `${Math.round(148 * avatarScale)}px`;
+      avEl.style.height = `${Math.round(164 * avatarScale)}px`;
 
       const poopEl = document.getElementById("room-poop");
       const cleanBtn = document.getElementById("btn-clean-poop");
@@ -4204,11 +4486,11 @@
         const pos = kid.poopPos || { x: 30, y: 80 };
         poopEl.style.left = `${pos.x}%`;
         poopEl.style.top = `${pos.y}%`;
-        poopEl.classList.remove("hidden");
+        poopEl.classList.toggle("hidden", isOutdoor);
         cleanBtn.disabled = false;
         cleanBtn.textContent = "🧹 清大便 (免費)";
         cleanBtn.className = "bg-emerald-500 active:scale-95 text-white font-black py-2.5 rounded-2xl shadow-md text-xs sm:text-sm transition animate-pulse";
-        if (!activeInteraction && !decorateMode) {
+        if (!isOutdoor && !activeInteraction && !decorateMode) {
           document.getElementById("pet-speech").textContent = isBunny
             ? "嗚嗚～角落有便便，可以幫人家掃乾淨嗎？拜託拜託～🧹✨"
             : "報告小主人！房間有便便出現啦，快拿掃把一起大掃除吧！🧹✨";
@@ -4231,8 +4513,21 @@
         upBtn.className = "bg-amber-100 text-amber-700 font-black py-2.5 rounded-2xl text-xs sm:text-sm active:scale-95 transition";
       }
 
-      renderKidRoomFurniture();
-      if (activeInteraction) renderActiveInteractionOverlay();
+      const furnLayer = document.getElementById("room-furniture-layer");
+      const fgLayer = document.getElementById("room-fg-layer");
+      const outdoorLayer = document.getElementById("room-outdoor-layer");
+      if (isOutdoor) {
+        furnLayer.classList.add("hidden");
+        fgLayer.classList.add("hidden");
+        outdoorLayer.classList.remove("hidden");
+        renderOutdoorLayer();
+      } else {
+        furnLayer.classList.remove("hidden");
+        fgLayer.classList.remove("hidden");
+        outdoorLayer.classList.add("hidden");
+        renderKidRoomFurniture();
+        if (activeInteraction) renderActiveInteractionOverlay();
+      }
 
       document.getElementById("kid-coins").textContent = kid.coins;
       document.getElementById("pet-name").textContent = evo.title;
@@ -4634,6 +4929,11 @@
     window.switchKid = (k) => {
       if (!state.kids[k]) return;
       stopInteraction(false);
+      resetOutdoorActivity();
+      if (broomMode) setBroomMode(false);
+      petSnowLevel = 0;
+      updatePetSnowCapUI();
+      currentMap = "home";
       hideSurpriseBalloon();
       if (decorateMode) toggleDecorateMode();
       previewClothes = {};
@@ -4929,6 +5229,885 @@
       box.addEventListener("pointerup", finishDrag);
       box.addEventListener("pointercancel", finishDrag);
     })();
+
+    // ================= 出門換地圖與戶外專屬互動玩法 =================
+    function clearOutdoorTimers() {
+      outdoorTimers.forEach(t => clearTimeout(t));
+      outdoorTimers = [];
+    }
+
+    function scheduleOutdoor(fn, ms) {
+      const id = setTimeout(fn, ms);
+      outdoorTimers.push(id);
+      return id;
+    }
+
+    function resetOutdoorActivity() {
+      clearOutdoorTimers();
+      outdoorBusy = false;
+      if (fishingState) {
+        clearTimeout(fishingState.timer);
+        clearTimeout(fishingState.missTimer);
+        fishingState = null;
+      }
+      const poseWrap = document.getElementById("pet-pose-wrap");
+      if (poseWrap) {
+        poseWrap.classList.remove("pet-swing-anim", "pet-carousel-anim", "pet-ferris-anim");
+      }
+      const bar = document.getElementById("interaction-bar");
+      if (bar && !activeInteraction) bar.classList.add("hidden");
+    }
+
+    function placePetInstant(xPct, yPct, faceLeft = null) {
+      const mover = document.getElementById("pet-mover");
+      const flipper = document.getElementById("pet-flipper");
+      if (!mover) return;
+      if (Math.hypot(xPct - petX, yPct - petY) > 1.5) shedPetSnow();
+      petX = xPct;
+      petY = yPct;
+      mover.style.transition = "left 0.45s ease, top 0.45s ease";
+      mover.style.left = `${xPct}%`;
+      mover.style.top = `${yPct}%`;
+      if (flipper && faceLeft !== null) {
+        flipper.style.transform = faceLeft ? "scaleX(-1)" : "scaleX(1)";
+      }
+    }
+
+    function grantOutdoorReward(expGain = 3, coinGain = 0, hungerGain = 0) {
+      const kid = state.kids[currentKid];
+      if (!kid) return { actualCoins: 0, leveledUp: false };
+      const petType = getKidPetType(currentKid);
+      const isBunny = petType === "bunny";
+      const oldStage = getEvolutionInfo(petType, kid.level).stage;
+      const today = getTodayStr();
+
+      if (kid.outdoorCoinDate !== today) {
+        kid.outdoorCoinDate = today;
+        kid.outdoorCoinsToday = 0;
+      }
+
+      let actualCoins = 0;
+      if (coinGain > 0 && (kid.outdoorCoinsToday || 0) < 5) {
+        actualCoins = Math.min(coinGain, 5 - (kid.outdoorCoinsToday || 0));
+        kid.coins += actualCoins;
+        kid.outdoorCoinsToday = (kid.outdoorCoinsToday || 0) + actualCoins;
+      }
+
+      if (hungerGain > 0) {
+        kid.hunger = Math.min(100, kid.hunger + hungerGain);
+        kid.lastHungerUpdate = Date.now();
+      }
+
+      kid.exp += expGain;
+      let leveledUp = false;
+      while (kid.exp >= getMaxExp(kid.level)) {
+        kid.exp -= getMaxExp(kid.level);
+        kid.level++;
+        leveledUp = true;
+      }
+
+      if (leveledUp) {
+        const newEvo = getEvolutionInfo(petType, kid.level);
+        if (newEvo.stage > oldStage) {
+          confetti({ particleCount: 120, spread: 80 });
+          speak(
+            isBunny
+              ? `哇～出門玩得太開心，長大變身成${newEvo.title}囉！🌸✨`
+              : `太棒啦！戶外大冒險讓我進化成超帥的${newEvo.title}囉！⚡✨`,
+            true
+          );
+        }
+      }
+
+      renderKidView();
+      saveState();
+      return { actualCoins, leveledUp };
+    }
+
+    function renderMapModal() {
+      const kid = state.kids[currentKid];
+      if (!kid) return;
+      const house = getHouseConfig(currentKid, kid.houseLevel);
+      const currentLabel = currentMap === "home"
+        ? `${house.icon} ${house.name}`
+        : `${OUTDOOR_MAPS[currentMap].icon} ${OUTDOOR_MAPS[currentMap].name}`;
+      document.getElementById("map-modal-current").textContent = `📍 目前在：${currentLabel}`;
+
+      const cards = [
+        {
+          id: "home",
+          icon: house.icon,
+          name: `回到家（${house.name}）`,
+          bgImg: house.bgImg,
+          desc: "回到原本的房間佈置家具、陪寶貝休息睡覺！",
+          tags: "🛋️ 專屬家具・📐 自由佈置・🛏️ 溫馨小窩",
+          btnCls: "from-amber-400 to-orange-400"
+        },
+        { ...OUTDOOR_MAPS.park, btnCls: "from-emerald-400 to-green-500" },
+        { ...OUTDOOR_MAPS.fishing, btnCls: "from-cyan-400 to-sky-500" },
+        { ...OUTDOOR_MAPS.amusement, btnCls: "from-pink-400 to-purple-500" }
+      ];
+
+      document.getElementById("map-menu-grid").innerHTML = cards.map(c => {
+        const isHere = currentMap === c.id;
+        return `
+          <button type="button" onclick="travelToMap('${c.id}')"
+            class="text-left bg-white rounded-2xl overflow-hidden border-2 ${isHere ? "border-amber-400 ring-2 ring-amber-200" : "border-sky-100 hover:border-sky-300"} shadow-sm hover:shadow-md active:scale-[0.98] transition flex flex-col">
+            <div class="relative w-full h-28 bg-sky-100 overflow-hidden">
+              <img src="${c.bgImg}" alt="${c.name}" class="w-full h-full object-cover" />
+              ${isHere ? `<span class="absolute top-2 right-2 bg-amber-400 text-amber-950 text-[11px] font-black px-2.5 py-0.5 rounded-full shadow">📍 目前在這裡</span>` : ""}
+              <span class="absolute bottom-2 left-2 bg-white/90 text-slate-800 text-xs font-black px-2.5 py-0.5 rounded-full shadow">${c.icon} ${c.name}</span>
+            </div>
+            <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+              <div class="text-xs text-slate-600 font-bold leading-snug">${c.desc}</div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full truncate">${c.tags}</span>
+                <span class="flex-shrink-0 bg-gradient-to-r ${c.btnCls} text-white text-xs font-black px-3 py-1 rounded-xl shadow-sm">
+                  ${isHere ? "繼續玩" : "出發！"}
+                </span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    window.openMapMenu = () => {
+      if (decorateMode) toggleDecorateMode();
+      renderMapModal();
+      document.getElementById("map-modal").classList.remove("hidden");
+      playTone(587, 0.1);
+      speak("要帶寶貝去哪裡玩呢？可以選公園、釣魚池或遊樂園喔！");
+    };
+
+    window.closeMapMenu = () => {
+      document.getElementById("map-modal").classList.add("hidden");
+    };
+
+    window.handleQuickMapBtn = () => {
+      if (currentMap !== "home") {
+        window.goHome();
+      } else {
+        window.openMapMenu();
+      }
+    };
+
+    window.travelToMap = (mapId) => {
+      window.closeMapMenu();
+      if (mapId !== "home" && !OUTDOOR_MAPS[mapId]) return;
+      stopInteraction(false);
+      resetOutdoorActivity();
+      if (decorateMode) toggleDecorateMode();
+      if (broomMode) setBroomMode(false);
+      petSnowLevel = 0;
+      updatePetSnowCapUI();
+
+      const wasSame = currentMap === mapId;
+      currentMap = mapId;
+      lastRoomBgKey = "";
+
+      const isBunny = isBunnyKid(currentKid);
+      if (mapId === "home") {
+        SFX.sparkle();
+        placePetInstant(50, 78, false);
+        spawnRoomPuff(50, 72, ["🏡", "✨", "💛"], 4, 48);
+        renderKidView();
+        speak(
+          isBunny
+            ? "回到溫暖的小窩囉！出門玩得好開心喔～🏡🌸"
+            : "任務完成，安全回到基地囉！回家真舒服～🏡⚡",
+          true
+        );
+        return;
+      }
+
+      const cfg = OUTDOOR_MAPS[mapId];
+      SFX.sparkle();
+      placePetInstant(cfg.startPos.x, cfg.startPos.y, false);
+      spawnRoomPuff(cfg.startPos.x, cfg.startPos.y - 8, [cfg.icon, "✨", "🎉"], 5, 55);
+      renderKidView();
+      if (!wasSame) {
+        speak(isBunny ? cfg.bunnyIntro : cfg.tigerIntro, true);
+      }
+    };
+
+    window.goHome = () => {
+      window.travelToMap("home");
+    };
+
+    function renderOutdoorLayer() {
+      const layer = document.getElementById("room-outdoor-layer");
+      if (!layer) return;
+      const kid = state.kids[currentKid];
+      if (!kid) return;
+
+      const spotSnowHtml = (key) => {
+        const lv = outdoorSnow[key] || 0;
+        return lv > 0 ? `<span class="hotspot-snow-cap">${buildSnowCapSVG(lv, true)}</span>` : "";
+      };
+
+      if (currentMap === "park") {
+        layer.innerHTML = `
+          <button type="button" onclick="event.stopPropagation(); playParkSlide()"
+            class="outdoor-hotspot pointer-events-auto absolute bg-white/95 hover:bg-pink-50 text-pink-700 border-2 border-pink-300 px-3 py-1 rounded-full text-xs font-black shadow-lg active:scale-95 transition flex items-center gap-1"
+            style="left: 25%; top: 44%;">
+            ${spotSnowHtml("park_slide")}🎢 玩溜滑梯
+          </button>
+          <button type="button" onclick="event.stopPropagation(); playParkSwing()"
+            class="outdoor-hotspot pointer-events-auto absolute bg-white/95 hover:bg-emerald-50 text-emerald-700 border-2 border-emerald-300 px-3 py-1 rounded-full text-xs font-black shadow-lg active:scale-95 transition flex items-center gap-1"
+            style="left: 78%; top: 42%; animation-delay: -0.8s;">
+            ${spotSnowHtml("park_swing")}🎠 盪鞦韆
+          </button>
+          <button type="button" onclick="event.stopPropagation(); playParkButterfly()"
+            class="outdoor-hotspot pointer-events-auto absolute bg-white/95 hover:bg-amber-50 text-amber-700 border-2 border-amber-300 px-3 py-1 rounded-full text-xs font-black shadow-lg active:scale-95 transition flex items-center gap-1"
+            style="left: 53%; top: 61%; animation-delay: -1.5s;">
+            ${spotSnowHtml("park_butterfly")}🦋 追蝴蝶採花
+          </button>
+        `;
+      } else if (currentMap === "fishing") {
+        const caughtList = Array.isArray(kid.caughtFish) ? kid.caughtFish : [];
+        let actionBtn = "";
+        let rodAndBobber = "";
+
+        if (!fishingState) {
+          actionBtn = `
+            <button type="button" onclick="event.stopPropagation(); startFishingCast()"
+              class="outdoor-hotspot pointer-events-auto absolute bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white border-2 border-white px-4 py-1.5 rounded-full text-sm font-black shadow-xl active:scale-95 transition"
+              style="left: 63%; top: 56%;">
+              ${spotSnowHtml("fishing_cast")}🎣 甩竿釣魚！
+            </button>
+          `;
+        } else if (fishingState.phase === "waiting") {
+          rodAndBobber = `
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <line x1="35" y1="70" x2="62" y2="57" stroke="#92400E" stroke-width="0.9" stroke-linecap="round" />
+              <line x1="62" y1="57" x2="64" y2="63" stroke="#FFFFFF" stroke-width="0.45" stroke-dasharray="1.2 0.8" />
+            </svg>
+            <div class="bobber-wait absolute text-2xl pointer-events-none drop-shadow" style="left: 64%; top: 63%;">🔴</div>
+            <div class="outdoor-ui absolute -translate-x-1/2 bg-slate-900/80 text-white px-3.5 py-1 rounded-full text-xs font-black shadow-lg whitespace-nowrap pointer-events-none"
+              style="left: 63%; top: 47%;">
+              🤫 噓～等魚兒游過來...
+            </div>
+          `;
+        } else if (fishingState.phase === "bite") {
+          rodAndBobber = `
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <line x1="35" y1="70" x2="62" y2="55" stroke="#92400E" stroke-width="1" stroke-linecap="round" />
+              <line x1="62" y1="55" x2="64" y2="63" stroke="#FDE047" stroke-width="0.6" />
+            </svg>
+            <div class="bobber-bite absolute text-3xl pointer-events-none drop-shadow-lg" style="left: 64%; top: 63%;">💦🔴💦</div>
+            <button type="button" onclick="event.stopPropagation(); reelInFish()"
+              class="outdoor-ui pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-rose-500 to-amber-500 text-white border-4 border-yellow-200 px-5 py-2 rounded-full text-base font-black shadow-2xl animate-bounce active:scale-95 transition whitespace-nowrap"
+              style="left: 63%; top: 46%;">
+              ❗ 魚上鉤了！快拉竿！
+            </button>
+          `;
+        }
+
+        layer.innerHTML = `
+          <button type="button" onclick="event.stopPropagation(); openFishDex()"
+            class="outdoor-ui pointer-events-auto absolute top-11 right-2 bg-white/95 hover:bg-cyan-50 text-cyan-800 border-2 border-cyan-300 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow active:scale-95 transition">
+            🐟 圖鑑 ${caughtList.length}/${FISHING_LOOT.length}
+          </button>
+          ${rodAndBobber}
+          ${actionBtn}
+          <div id="fish-catch-popup" class="hidden absolute z-30 pointer-events-none flex flex-col items-center" style="left: 50%; top: 48%;"></div>
+        `;
+      } else if (currentMap === "amusement") {
+        layer.innerHTML = `
+          <button type="button" onclick="event.stopPropagation(); playAmusementFerris()"
+            class="outdoor-hotspot pointer-events-auto absolute bg-white/95 hover:bg-purple-50 text-purple-700 border-2 border-purple-300 px-3 py-1 rounded-full text-xs font-black shadow-lg active:scale-95 transition flex items-center gap-1"
+            style="left: 35%; top: 38%;">
+            ${spotSnowHtml("amusement_ferris")}🎡 搭摩天輪
+          </button>
+          <button type="button" onclick="event.stopPropagation(); playAmusementCarousel()"
+            class="outdoor-hotspot pointer-events-auto absolute bg-white/95 hover:bg-pink-50 text-pink-700 border-2 border-pink-300 px-3 py-1 rounded-full text-xs font-black shadow-lg active:scale-95 transition flex items-center gap-1"
+            style="left: 77%; top: 46%; animation-delay: -0.9s;">
+            ${spotSnowHtml("amusement_carousel")}🎠 坐旋轉木馬
+          </button>
+          <button type="button" onclick="event.stopPropagation(); playAmusementCottonCandy()"
+            class="outdoor-hotspot pointer-events-auto absolute bg-white/95 hover:bg-amber-50 text-amber-700 border-2 border-amber-300 px-3 py-1 rounded-full text-xs font-black shadow-lg active:scale-95 transition flex items-center gap-1"
+            style="left: 16%; top: 60%; animation-delay: -1.6s;">
+            ${spotSnowHtml("amusement_candy")}🍭 吃棉花糖
+          </button>
+        `;
+      }
+    }
+
+    // --- 🌳 陽光公園專屬互動 ---
+    window.playParkSlide = () => {
+      if (outdoorBusy || currentMap !== "park") return;
+      shedOutdoorItemSnow("park_slide", 25, 44);
+      outdoorBusy = true;
+      const isBunny = isBunnyKid(currentKid);
+      SFX.boing();
+      placePetInstant(23, 47, false);
+      speak(isBunny ? "爬上高高的溜滑梯囉～預備備，咻！" : "衝上溜滑梯頂端！準備高速俯衝囉！", true);
+
+      scheduleOutdoor(() => {
+        SFX.slip();
+        placePetInstant(38, 79, false);
+        spawnRoomPuff(32, 66, ["✨", "🌈", "⭐", "🌸"], 6, 56);
+      }, 900);
+
+      scheduleOutdoor(() => {
+        SFX.boing();
+        spawnRoomPuff(38, 76, ["🎉", "💖", "✨"], 5, 50);
+        grantOutdoorReward(4, 0);
+        speak(isBunny ? "哇哈哈～溜滑梯咻一下滑下來好好玩喔！還要再玩一次！" : "咻～完美落地！溜滑梯超級過癮的啦！", true);
+        outdoorBusy = false;
+      }, 1700);
+    };
+
+    window.playParkSwing = () => {
+      if (outdoorBusy || currentMap !== "park") return;
+      shedOutdoorItemSnow("park_swing", 78, 42);
+      outdoorBusy = true;
+      const isBunny = isBunnyKid(currentKid);
+      const poseWrap = document.getElementById("pet-pose-wrap");
+      SFX.boing();
+      placePetInstant(78, 56, true);
+      if (poseWrap) poseWrap.classList.add("pet-swing-anim");
+      spawnRoomPuff(78, 52, ["🌸", "🍃", "✨"], 5, 45);
+      speak(isBunny ? "盪高高～盪高高～微風吹過來好舒服喔！🍃✨" : "看我盪得超高！好像快飛上天空啦！⚡🍃", true);
+
+      scheduleOutdoor(() => {
+        spawnRoomPuff(78, 50, ["🌼", "✨", "💛"], 4, 48);
+      }, 1400);
+
+      scheduleOutdoor(() => {
+        if (poseWrap) poseWrap.classList.remove("pet-swing-anim");
+        placePetInstant(72, 79, true);
+        SFX.sparkle();
+        grantOutdoorReward(4, 0);
+        outdoorBusy = false;
+      }, 3200);
+    };
+
+    window.playParkButterfly = () => {
+      if (outdoorBusy || currentMap !== "park") return;
+      shedOutdoorItemSnow("park_butterfly", 53, 61);
+      outdoorBusy = true;
+      const isBunny = isBunnyKid(currentKid);
+      SFX.hop();
+      const targetX = 44 + Math.floor(Math.random() * 18);
+      placePetInstant(targetX, 74, targetX < petX);
+      spawnRoomPuff(targetX, 62, ["🦋", "🌼", "🌸", "✨"], 7, 65);
+      speak(
+        isBunny
+          ? "小蝴蝶等等人家～哇！草地上還有好多香香的小花耶！🦋🌸"
+          : "嘿嘿！看我大跳躍追蝴蝶，採一朵小花送給小主人！🦋🌼",
+        true
+      );
+      scheduleOutdoor(() => {
+        SFX.sparkle();
+        grantOutdoorReward(3, 0);
+        outdoorBusy = false;
+      }, 1200);
+    };
+
+    // --- 🎣 快樂釣魚池專屬互動 ---
+    window.startFishingCast = () => {
+      if (outdoorBusy || fishingState || currentMap !== "fishing") return;
+      shedOutdoorItemSnow("fishing_cast", 63, 56);
+      const isBunny = isBunnyKid(currentKid);
+      placePetInstant(31, 77, false);
+      SFX.splash();
+      spawnRoomPuff(64, 62, ["💧", "🫧", "✨"], 4, 34);
+
+      fishingState = { phase: "waiting", timer: null, missTimer: null };
+      renderOutdoorLayer();
+      speak(
+        isBunny
+          ? "噗通～甩竿囉！我們安靜等小魚游過來喔！🎣"
+          : "帥氣甩竿！噗通～大魚快點來咬鉤吧！🎣",
+        true
+      );
+
+      const waitMs = 1500 + Math.floor(Math.random() * 1500);
+      fishingState.timer = setTimeout(() => {
+        if (!fishingState || currentMap !== "fishing") return;
+        fishingState.phase = "bite";
+        SFX.shock();
+        spawnRoomPuff(64, 60, ["💦", "❗", "✨"], 5, 42);
+        renderOutdoorLayer();
+        speak(
+          isBunny
+            ? "呀！！浮標在動了，有魚上鉤了，快點拉竿！！🎣✨"
+            : "哇！超大拉力，魚上鉤啦！快點按拉竿！！🎣🔥",
+          true
+        );
+
+        fishingState.missTimer = setTimeout(() => {
+          if (!fishingState || fishingState.phase !== "bite") return;
+          fishingState = null;
+          SFX.splat();
+          renderOutdoorLayer();
+          speak(
+            isBunny
+              ? "哎呀～小魚游走了，沒關係我們再甩一次竿吧！🐟"
+              : "喔喔小魚溜走啦！下次一定抓到牠，再來一次！🐟",
+            true
+          );
+        }, 6500);
+      }, waitMs);
+    };
+
+    window.reelInFish = () => {
+      if (!fishingState || fishingState.phase !== "bite" || currentMap !== "fishing") return;
+      clearTimeout(fishingState.timer);
+      clearTimeout(fishingState.missTimer);
+      fishingState = null;
+
+      // 依權重抽出漁獲
+      const totalWeight = FISHING_LOOT.reduce((sum, item) => sum + item.weight, 0);
+      let r = Math.random() * totalWeight;
+      let loot = FISHING_LOOT[0];
+      for (const item of FISHING_LOOT) {
+        r -= item.weight;
+        if (r <= 0) { loot = item; break; }
+      }
+
+      const kid = state.kids[currentKid];
+      if (!Array.isArray(kid.caughtFish)) kid.caughtFish = [];
+      const isNew = !kid.caughtFish.includes(loot.id);
+      if (isNew) kid.caughtFish.push(loot.id);
+
+      const isBunny = isBunnyKid(currentKid);
+      const { actualCoins } = grantOutdoorReward(loot.exp, loot.coins);
+
+      if (loot.id === "treasure") {
+        SFX.sparkle();
+        confetti({ particleCount: 90, spread: 70, origin: { y: 0.55 } });
+      } else {
+        SFX.dress();
+      }
+      spawnRoomPuff(62, 56, [loot.icon, "💦", "✨", "⭐"], 6, 55);
+
+      renderOutdoorLayer();
+      const popup = document.getElementById("fish-catch-popup");
+      if (popup) {
+        const bonusTag = actualCoins > 0 ? ` +${actualCoins}🪙` : "";
+        const newTag = isNew ? `<span class="bg-rose-500 text-white text-[10px] px-2 py-0.5 rounded-full mb-1">✨ 新圖鑑！</span>` : "";
+        popup.innerHTML = `
+          ${newTag}
+          <div class="text-6xl drop-shadow-lg leading-none">${loot.icon}</div>
+          <div class="mt-1 bg-white/95 border-2 border-cyan-300 text-cyan-900 text-xs font-black px-3 py-1 rounded-full shadow-lg whitespace-nowrap">
+            釣到 ${loot.name}！ +${loot.exp} EXP${bonusTag}
+          </div>
+        `;
+        popup.classList.remove("hidden", "fish-catch-pop");
+        void popup.offsetWidth;
+        popup.classList.add("fish-catch-pop");
+        scheduleOutdoor(() => {
+          const p = document.getElementById("fish-catch-popup");
+          if (p) p.classList.add("hidden");
+        }, 2300);
+      }
+
+      speak(isBunny ? loot.bunnyMsg : loot.tigerMsg, true);
+    };
+
+    window.openFishDex = () => {
+      const kid = state.kids[currentKid];
+      if (!kid) return;
+      const caught = Array.isArray(kid.caughtFish) ? kid.caughtFish : [];
+      document.getElementById("fish-dex-grid").innerHTML = FISHING_LOOT.map(item => {
+        const has = caught.includes(item.id);
+        return `
+          <div class="rounded-2xl p-3 border-2 ${has ? "bg-white border-cyan-300 shadow-sm" : "bg-slate-100/80 border-slate-200 opacity-70"} flex items-center gap-2.5">
+            <div class="text-3xl ${has ? "" : "grayscale opacity-40"}">${has ? item.icon : "❓"}</div>
+            <div class="min-w-0">
+              <div class="font-black text-xs text-slate-800 truncate">${has ? item.name : "尚未釣到"}</div>
+              <div class="text-[11px] font-bold ${has ? "text-cyan-600" : "text-slate-400"}">${has ? `+${item.exp} EXP${item.coins ? `・幸運+${item.coins}🪙` : ""}` : "快去池塘釣釣看！"}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("fish-dex-modal").classList.remove("hidden");
+      playTone(659, 0.08);
+    };
+
+    window.closeFishDex = () => {
+      document.getElementById("fish-dex-modal").classList.add("hidden");
+    };
+
+    // --- 🎡 夢幻遊樂園專屬互動 ---
+    window.playAmusementFerris = () => {
+      if (outdoorBusy || currentMap !== "amusement") return;
+      shedOutdoorItemSnow("amusement_ferris", 35, 38);
+      outdoorBusy = true;
+      const isBunny = isBunnyKid(currentKid);
+      const poseWrap = document.getElementById("pet-pose-wrap");
+      SFX.sparkle();
+      placePetInstant(35, 36, false);
+      if (poseWrap) poseWrap.classList.add("pet-ferris-anim");
+      spawnRoomPuff(35, 32, ["🎡", "⭐", "✨", "💖"], 6, 55);
+      speak(
+        isBunny
+          ? "哇～摩天輪升到好高喔！整個夢幻遊樂園都閃閃發亮呢！🎡✨"
+          : "登上最高點！從摩天輪往下看的風景超壯觀的啦！🎡🌟",
+        true
+      );
+
+      scheduleOutdoor(() => {
+        spawnRoomPuff(35, 28, ["✨", "☁️", "🌈"], 5, 50);
+      }, 1600);
+
+      scheduleOutdoor(() => {
+        if (poseWrap) poseWrap.classList.remove("pet-ferris-anim");
+        placePetInstant(42, 80, false);
+        SFX.boing();
+        grantOutdoorReward(5, 0);
+        outdoorBusy = false;
+      }, 3600);
+    };
+
+    window.playAmusementCarousel = () => {
+      if (outdoorBusy || currentMap !== "amusement") return;
+      shedOutdoorItemSnow("amusement_carousel", 77, 46);
+      outdoorBusy = true;
+      const isBunny = isBunnyKid(currentKid);
+      const poseWrap = document.getElementById("pet-pose-wrap");
+      SFX.dress();
+      placePetInstant(77, 57, true);
+      if (poseWrap) poseWrap.classList.add("pet-carousel-anim");
+      spawnRoomPuff(77, 52, ["🎠", "🎵", "🎶", "💖"], 6, 52);
+      speak(
+        isBunny
+          ? "旋轉木馬轉呀轉～跟著音樂一上一下好像小公主喔！🎠🎵"
+          : "駕！騎上旋轉木馬跟著音樂奔跑，超好玩耶！🎠🎶",
+        true
+      );
+
+      scheduleOutdoor(() => {
+        SFX.sparkle();
+        spawnRoomPuff(77, 48, ["✨", "🎵", "⭐"], 5, 50);
+      }, 1600);
+
+      scheduleOutdoor(() => {
+        if (poseWrap) poseWrap.classList.remove("pet-carousel-anim");
+        placePetInstant(68, 80, true);
+        SFX.boing();
+        grantOutdoorReward(5, 0);
+        outdoorBusy = false;
+      }, 3600);
+    };
+
+    window.playAmusementCottonCandy = () => {
+      if (outdoorBusy || currentMap !== "amusement") return;
+      shedOutdoorItemSnow("amusement_candy", 16, 60);
+      outdoorBusy = true;
+      const isBunny = isBunnyKid(currentKid);
+      SFX.pop();
+      placePetInstant(22, 77, true);
+      spawnRoomPuff(22, 62, ["🍭", "🎈", "☁️", "💖"], 7, 56);
+      speak(
+        isBunny
+          ? "咬一口雲朵般的甜甜棉花糖，還拿到漂亮氣球，太幸福囉！🍭🎈"
+          : "超大支棉花糖跟炫酷氣球！吃一口電力滿滿！🍭🎈",
+        true
+      );
+      scheduleOutdoor(() => {
+        SFX.sparkle();
+        grantOutdoorReward(3, 0, 5);
+        outdoorBusy = false;
+      }, 1400);
+    };
+
+    // ================= 全場景下雪、寵物/物品積雪與掃把清雪系統 =================
+    function buildSnowCapSVG(level, compact = false) {
+      const lv = Math.max(1, Math.min(3, Number(level) || 1));
+      const h = compact ? (9 + lv * 2) : (14 + lv * 5);
+      const bump = compact ? (3 + lv) : (5 + lv * 2.5);
+      return `
+        <svg viewBox="0 0 120 32" class="w-full overflow-visible" style="height:${h}px;" preserveAspectRatio="none">
+          <path d="M4,22 C12,${12 - bump * 0.4} 28,${6 - bump * 0.5} 44,${10 - bump * 0.4} C56,${4 - bump * 0.5} 72,${5 - bump * 0.5} 86,${10 - bump * 0.4} C100,${8 - bump * 0.3} 112,${13 - bump * 0.2} 116,22 C112,28 102,25 94,28 C84,31 74,25 64,28 C52,31 42,25 32,28 C22,30 12,27 4,22 Z"
+                fill="#FFFFFF" stroke="#BAE6FD" stroke-width="2" />
+          <path d="M20,16 C35,10 52,12 68,10 C82,9 96,12 104,16"
+                fill="none" stroke="#E0F2FE" stroke-width="2.5" stroke-linecap="round" opacity="0.85" />
+          ${lv >= 2 ? `<circle cx="34" cy="18" r="2.2" fill="#BAE6FD" /><circle cx="86" cy="17" r="2" fill="#BAE6FD" />` : ""}
+          ${lv >= 3 ? `<circle cx="60" cy="15" r="2.5" fill="#7DD3FC" />` : ""}
+        </svg>
+      `;
+    }
+
+    function renderSnowflakes() {
+      const layer = document.getElementById("room-snow-layer");
+      if (!layer) return;
+      if (!isSnowing) {
+        layer.innerHTML = "";
+        return;
+      }
+      const count = IS_LITE ? 10 : 26;
+      const icons = ["❄", "❅", "❆", "•"];
+      let html = "";
+      for (let i = 0; i < count; i++) {
+        const left = (Math.random() * 98).toFixed(1);
+        const size = i % 4 === 3 ? (10 + Math.random() * 5) : (12 + Math.random() * 11);
+        const dur = (5.2 + Math.random() * 5.8).toFixed(2);
+        const delay = (-Math.random() * 8).toFixed(2);
+        const drift = Math.round((Math.random() - 0.5) * 48);
+        html += `<span class="snow-flake" style="left:${left}%; font-size:${size.toFixed(0)}px; --dur:${dur}s; --delay:${delay}s; --drift:${drift}px;">${icons[i % icons.length]}</span>`;
+      }
+      layer.innerHTML = html;
+    }
+
+    function updateSnowToggleUI() {
+      const btn = document.getElementById("btn-snow-toggle");
+      if (!btn) return;
+      if (isSnowing) {
+        btn.textContent = "❄️ 下雪中";
+        btn.className = "bg-sky-500/95 hover:bg-sky-600 text-white border-2 border-white/85 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow active:scale-95 transition";
+      } else {
+        btn.textContent = "☀️ 已停雪";
+        btn.className = "bg-white/95 hover:bg-amber-50 text-slate-600 border-2 border-slate-300 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow active:scale-95 transition";
+      }
+    }
+
+    window.toggleSnowWeather = () => {
+      isSnowing = !isSnowing;
+      updateSnowToggleUI();
+      renderSnowflakes();
+      playTone(isSnowing ? 784 : 523, 0.1);
+      const isBunny = isBunnyKid(currentKid);
+      if (isSnowing) {
+        SFX.sparkle();
+        speak(
+          isBunny
+            ? "哇～下雪囉！軟綿綿的雪花飄下來好浪漫喔！❄️✨"
+            : "耶！開始下雪啦！快看雪花飄進來囉！❄️⚡",
+          true
+        );
+      } else {
+        speak(
+          isBunny
+            ? "雪停了，太陽公公出來囉！☀️🌸"
+            : "停雪囉！天氣變暖和了！☀️✨",
+          true
+        );
+      }
+    };
+
+    function updatePetSnowCapUI() {
+      const cap = document.getElementById("pet-snow-cap");
+      if (!cap) return;
+      cap.classList.remove("snow-slide-off");
+      if (petSnowLevel <= 0) {
+        cap.classList.add("hidden");
+        cap.innerHTML = "";
+        return;
+      }
+      cap.classList.remove("hidden");
+      cap.innerHTML = buildSnowCapSVG(petSnowLevel, false);
+    }
+
+    function shedPetSnow() {
+      if (petSnowLevel <= 0) return;
+      const prevLv = petSnowLevel;
+      petSnowLevel = 0;
+      const cap = document.getElementById("pet-snow-cap");
+      if (cap && !cap.classList.contains("hidden")) {
+        cap.classList.remove("snow-slide-off");
+        void cap.offsetWidth;
+        cap.classList.add("snow-slide-off");
+        setTimeout(() => {
+          if (petSnowLevel === 0) {
+            cap.classList.add("hidden");
+            cap.classList.remove("snow-slide-off");
+            cap.innerHTML = "";
+          }
+        }, 640);
+      }
+      SFX.snowShake();
+      spawnRoomPuff(petX, Math.max(20, petY - 8), ["❄️", "⚪", "✨"], 3 + prevLv * 2, 48);
+    }
+
+    function shedOutdoorItemSnow(spotKey, xPct, yPct) {
+      const lv = outdoorSnow[spotKey] || 0;
+      if (lv <= 0) return;
+      outdoorSnow[spotKey] = 0;
+      SFX.snowShake();
+      spawnRoomPuff(xPct, yPct, ["❄️", "⚪", "✨"], 4 + lv, 42);
+      renderOutdoorLayer();
+    }
+
+    function getSnowyFurnitureCount() {
+      const kid = state.kids[currentKid];
+      if (!kid || !Array.isArray(kid.placedFurniture)) return 0;
+      return kid.placedFurniture.filter(fid => (furnitureSnow[fid] || 0) > 0).length;
+    }
+
+    function updateBroomButtonUI() {
+      const btn = document.getElementById("btn-broom-mode");
+      if (!btn) return;
+      const snowyCnt = getSnowyFurnitureCount();
+      if (broomMode) {
+        btn.textContent = "🧹 收起掃把";
+        btn.className = "bg-cyan-500 hover:bg-cyan-600 text-white border-2 border-white px-2.5 py-0.5 rounded-full text-[11px] font-black shadow-md active:scale-95 transition";
+      } else if (snowyCnt > 0) {
+        btn.textContent = `🧹 掃雪 (${snowyCnt})`;
+        btn.className = "bg-gradient-to-r from-cyan-400 to-sky-500 text-white border-2 border-white px-2.5 py-0.5 rounded-full text-[11px] font-black shadow active:scale-95 transition animate-pulse";
+      } else {
+        btn.textContent = "🧹 掃雪";
+        btn.className = "bg-white/95 hover:bg-cyan-50 text-cyan-800 border-2 border-cyan-300 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow active:scale-95 transition";
+      }
+    }
+
+    function setBroomMode(enable) {
+      broomMode = Boolean(enable);
+      const room = document.getElementById("pet-room");
+      const banner = document.getElementById("broom-banner");
+      if (room) room.classList.toggle("broom-active", broomMode);
+      if (banner) banner.classList.toggle("hidden", !broomMode);
+      updateBroomButtonUI();
+      if (currentMap === "home") renderKidRoomFurniture();
+    }
+
+    window.toggleBroomMode = () => {
+      if (currentMap !== "home") {
+        speak("要回到家裡才能拿掃把掃家具上的雪喔！🏡🧹", true);
+        return;
+      }
+      if (!broomMode && decorateMode) toggleDecorateMode();
+      if (!broomMode && activeInteraction) stopInteraction(false);
+      setBroomMode(!broomMode);
+      playTone(broomMode ? 659 : 440, 0.08);
+      if (broomMode) {
+        const cnt = getSnowyFurnitureCount();
+        speak(
+          cnt > 0
+            ? `拿好掃把囉！有 ${cnt} 件家具積雪了，快點家具把雪掃乾淨吧！🧹❄️`
+            : "拿好掃把囉！等下家具積雪的時候點它就能掃乾淨喔！🧹✨",
+          true
+        );
+      }
+    };
+
+    function sweepFurnitureSnow(fid, el) {
+      const lv = furnitureSnow[fid] || 0;
+      const isBunny = isBunnyKid(currentKid);
+      if (lv <= 0) {
+        playTone(523, 0.07);
+        speak(
+          isBunny
+            ? "這件家具已經亮晶晶沒有積雪囉！✨"
+            : "這件家具很乾淨，沒有積雪喔！✨",
+          true
+        );
+        return;
+      }
+
+      furnitureSnow[fid] = 0;
+      SFX.sweep();
+
+      // 取得家具百分比位置並播放掃把揮掃與雪花飛散特效
+      const posX = parseFloat(el?.style?.left) || 50;
+      const posY = parseFloat(el?.style?.top) || 60;
+
+      const fxLayer = document.getElementById("room-particle-layer");
+      if (fxLayer) {
+        const broomFx = document.createElement("div");
+        broomFx.className = "broom-sweep-fx absolute text-5xl pointer-events-none select-none drop-shadow-lg";
+        broomFx.style.left = `${posX}%`;
+        broomFx.style.top = `${Math.max(18, posY - 8)}%`;
+        broomFx.textContent = "🧹";
+        fxLayer.appendChild(broomFx);
+        setTimeout(() => broomFx.remove(), 700);
+      }
+
+      spawnRoomPuff(posX, Math.max(18, posY - 6), ["❄️", "✨", "💨", "⚪"], 6, 52);
+      grantOutdoorReward(2, 0);
+      renderKidRoomFurniture();
+
+      const remaining = getSnowyFurnitureCount();
+      if (remaining === 0) {
+        SFX.sparkle();
+        confetti({ particleCount: 45, spread: 55, origin: { y: 0.55 } });
+        speak(
+          isBunny
+            ? "哇～家裡所有家具的雪都掃得亮晶晶了，小主人好棒喔！🧹✨"
+            : "大成功！全部家具的積雪都被我們掃光光啦！🧹⚡",
+          true
+        );
+        setTimeout(() => { if (broomMode && getSnowyFurnitureCount() === 0) setBroomMode(false); }, 900);
+      } else {
+        speak(
+          isBunny
+            ? `刷刷刷～雪掃乾淨了！還有 ${remaining} 件家具上有雪喔！🧹❄️`
+            : `掃得超乾淨！剩下 ${remaining} 件家具要掃雪，加油！🧹❄️`,
+          true
+        );
+      }
+    }
+
+    function updateFurnitureSnowCapDOM(fid) {
+      const cap = document.querySelector(`[data-snow-cap="${fid}"]`);
+      const itemEl = document.querySelector(`.furniture-item[data-fid="${fid}"]`);
+      const lv = furnitureSnow[fid] || 0;
+      if (!cap || !itemEl) return;
+      itemEl.classList.toggle("has-snow", lv > 0);
+      if (lv <= 0) {
+        cap.classList.add("hidden");
+        cap.innerHTML = "";
+      } else {
+        cap.classList.remove("hidden");
+        cap.innerHTML = `
+          ${buildSnowCapSVG(lv)}
+          ${broomMode ? `<div class="absolute -top-5 left-1/2 -translate-x-1/2 bg-cyan-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow whitespace-nowrap animate-bounce">🧹 點我掃雪</div>` : ""}
+        `;
+      }
+    }
+
+    function snowAccumulateTick() {
+      if (!isSnowing) return;
+      const kidView = document.getElementById("kid-view");
+      if (!kidView || kidView.classList.contains("hidden")) return;
+      const kid = state.kids[currentKid];
+      if (!kid) return;
+
+      // 1. 寵物頭頂慢慢積雪（未在移動/拖曳/互動中）
+      if (!isDraggingPet && !activeInteraction && !outdoorBusy && petSnowLevel < 3) {
+        petSnowLevel++;
+        updatePetSnowCapUI();
+      }
+
+      // 2. 家中家具或戶外物件積雪
+      if (currentMap === "home") {
+        const placed = Array.isArray(kid.placedFurniture) ? kid.placedFurniture : [];
+        const candidates = placed.filter(fid => (furnitureSnow[fid] || 0) < 3);
+        if (candidates.length > 0 && !draggingFurniture) {
+          const pickCount = Math.min(2, candidates.length);
+          for (let i = 0; i < pickCount; i++) {
+            const idx = Math.floor(Math.random() * candidates.length);
+            const fid = candidates.splice(idx, 1)[0];
+            furnitureSnow[fid] = Math.min(3, (furnitureSnow[fid] || 0) + 1);
+            updateFurnitureSnowCapDOM(fid);
+          }
+          updateBroomButtonUI();
+        }
+      } else {
+        const spotMap = {
+          park: ["park_slide", "park_swing", "park_butterfly"],
+          fishing: ["fishing_cast"],
+          amusement: ["amusement_ferris", "amusement_carousel", "amusement_candy"]
+        };
+        const keys = (spotMap[currentMap] || []).filter(k => (outdoorSnow[k] || 0) < 3);
+        if (keys.length > 0 && !fishingState) {
+          const k = keys[Math.floor(Math.random() * keys.length)];
+          outdoorSnow[k] = Math.min(3, (outdoorSnow[k] || 0) + 1);
+          renderOutdoorLayer();
+        }
+      }
+    }
+
+    function startSnowSystem() {
+      updateSnowToggleUI();
+      renderSnowflakes();
+      if (snowAccumTimer) clearInterval(snowAccumTimer);
+      snowAccumTimer = setInterval(snowAccumulateTick, 4500);
+    }
+    startSnowSystem();
 
     window.openFoodMenu = () => {
       renderFoodModal();
@@ -5303,6 +6482,11 @@
           true
         );
         return;
+      }
+      if (currentMap !== "home") {
+        resetOutdoorActivity();
+        currentMap = "home";
+        lastRoomBgKey = "";
       }
       const oldStage = getEvolutionInfo(petType, kid.level).stage;
       kid.hasPoop = false;
