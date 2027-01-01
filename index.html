@@ -55,6 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>萌寵家事大冒險</title>
   <link rel="manifest" href="./manifest.json" />
+  <script src="./fish_catalog.js"></script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="萌寵家事" />
@@ -421,6 +422,7 @@
     html.lite-mode #food-modal,
     html.lite-mode #map-modal,
     html.lite-mode #fish-dex-modal,
+    html.lite-mode #fish-catch-modal,
     html.lite-mode #buy-confirm-modal {
       background-color: rgba(15, 23, 42, 0.72) !important;
     }
@@ -971,14 +973,39 @@
       </div>
     </div>
 
-    <!-- 釣魚圖鑑彈窗 -->
+    <!-- 100 種魚類收集圖鑑彈窗 -->
     <div id="fish-dex-modal" onclick="closeFishDex()" class="hidden fixed inset-0 z-[55] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3">
-      <div onclick="event.stopPropagation()" class="bg-cyan-50 w-full max-w-md max-h-[85vh] rounded-3xl shadow-2xl border-4 border-cyan-300 flex flex-col overflow-hidden">
+      <div onclick="event.stopPropagation()" class="bg-cyan-50 w-full max-w-2xl max-h-[88vh] rounded-3xl shadow-2xl border-4 border-cyan-300 flex flex-col overflow-hidden">
         <div class="bg-gradient-to-r from-cyan-500 to-blue-500 px-4 py-3 flex items-center justify-between text-white">
-          <div class="font-black text-lg">🐟 寶貝的釣魚圖鑑</div>
+          <div class="font-black text-lg">📚 100 種海洋與溪流魚類圖鑑</div>
           <button onclick="closeFishDex()" class="bg-white/25 hover:bg-white/40 text-white font-black px-3 py-1 rounded-xl text-sm">✕ 關閉</button>
         </div>
-        <div id="fish-dex-grid" class="p-4 grid grid-cols-2 gap-2.5 overflow-y-auto"></div>
+        <div class="bg-white px-4 py-2.5 border-b border-cyan-100 space-y-2">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-black">
+            <span class="text-cyan-800" id="fish-dex-progress-text">🏆 已收集 0 / 100 種 (0%)</span>
+            <span class="text-slate-400 text-[11px] font-bold">點擊已收集的魚可看科普小教室！</span>
+          </div>
+          <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+            <div id="fish-dex-progress-bar" class="bg-gradient-to-r from-cyan-400 to-blue-500 h-full transition-all duration-500" style="width:0%"></div>
+          </div>
+          <div id="fish-dex-tabs" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+        </div>
+        <div id="fish-dex-grid" class="p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 overflow-y-auto"></div>
+      </div>
+    </div>
+
+    <!-- 釣到魚種科普小教室彈窗 -->
+    <div id="fish-catch-modal" onclick="closeFishCatchModal()" class="hidden fixed inset-0 z-[58] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
+      <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md max-h-[90vh] rounded-3xl shadow-2xl border-4 border-cyan-300 flex flex-col overflow-hidden">
+        <div id="fish-catch-header" class="bg-gradient-to-r from-cyan-500 to-sky-500 px-4 py-3 flex items-center justify-between text-white">
+          <div class="font-black text-base sm:text-lg" id="fish-catch-title">🎉 釣到新朋友囉！</div>
+          <button onclick="closeFishCatchModal()" class="bg-white/25 hover:bg-white/40 text-white font-black px-3 py-1 rounded-xl text-sm">✕</button>
+        </div>
+        <div id="fish-catch-body" class="p-4 space-y-3 overflow-y-auto"></div>
+        <div class="p-3 bg-cyan-50/70 border-t border-cyan-100 grid grid-cols-2 gap-2">
+          <button type="button" onclick="openFishDexFromCatch()" class="py-2.5 rounded-2xl font-black text-sm bg-white hover:bg-cyan-50 text-cyan-700 border-2 border-cyan-200 active:scale-95 transition">📚 看全部圖鑑</button>
+          <button type="button" onclick="closeFishCatchModal()" class="py-2.5 rounded-2xl font-black text-sm bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow active:scale-95 transition">🎣 繼續釣魚！</button>
+        </div>
       </div>
     </div>
 
@@ -5615,7 +5642,7 @@
           ${ambientFishHtml}
           <button type="button" onclick="event.stopPropagation(); openFishDex()"
             class="outdoor-ui pointer-events-auto absolute top-11 right-2 bg-white/95 hover:bg-cyan-50 text-cyan-800 border-2 border-cyan-300 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow active:scale-95 transition">
-            🐟 圖鑑 ${caughtList.length}/${FISHING_LOOT.length}
+            🐟 圖鑑 ${getKidCaughtFishIds(kid).length}/${getFishCatalogList().length}
           </button>
           ${rodAndBobber}
           ${actionBtn}
@@ -5909,6 +5936,51 @@
       }
     };
 
+    let fishDexActiveCat = "all";
+    let currentShowingFish = null;
+
+    function getFishCatalogList() {
+      return Array.isArray(window.FISH_CATALOG) && window.FISH_CATALOG.length > 0
+        ? window.FISH_CATALOG
+        : FISHING_LOOT.map((item, i) => ({
+            num: i + 1,
+            code: `#${String(i + 1).padStart(3, "0")}`,
+            id: item.id,
+            cat: "reef",
+            name: item.name,
+            rarity: item.coins >= 2 ? 5 : (item.coins >= 1 ? 3 : 1),
+            rarityLabel: item.coins >= 2 ? "傳說級" : "常見",
+            weight: item.weight,
+            exp: item.exp,
+            coins: item.coins,
+            minCm: 10,
+            maxCm: 35,
+            shape: "tropical",
+            c1: "#38BDF8",
+            c2: "#FDE047",
+            pattern: "stripe",
+            fact: item.bunnyMsg
+          }));
+    }
+
+    function getFishCatInfo(catId) {
+      const cats = Array.isArray(window.FISH_CATEGORIES) ? window.FISH_CATEGORIES : [];
+      return cats.find(c => c.id === catId) || { id: catId, name: "水中好友", icon: "🐟", bg: "from-sky-100 to-cyan-50", badge: "bg-sky-100 text-sky-700" };
+    }
+
+    function getKidCaughtFishIds(kid) {
+      if (!kid || !Array.isArray(kid.caughtFish)) return [];
+      const validSet = new Set(getFishCatalogList().map(f => f.id));
+      return kid.caughtFish.filter(id => validSet.has(id));
+    }
+
+    function getFishSvgMarkup(fish, sizePx = 96) {
+      if (typeof window.renderFishIllustrationSVG === "function") {
+        return window.renderFishIllustrationSVG(fish, sizePx);
+      }
+      return `<div class="text-5xl">🐟</div>`;
+    }
+
     window.reelInFish = () => {
       if (!fishingState || fishingState.phase !== "bite" || currentMap !== "fishing") return;
       clearTimeout(fishingState.timer);
@@ -5916,43 +5988,54 @@
       clearTimeout(fishingState.missTimer);
       fishingState = null;
 
-      const totalWeight = FISHING_LOOT.reduce((sum, item) => sum + item.weight, 0);
-      let r = Math.random() * totalWeight;
-      let loot = FISHING_LOOT[0];
-      for (const item of FISHING_LOOT) {
-        r -= item.weight;
-        if (r <= 0) { loot = item; break; }
-      }
-
+      const catalog = getFishCatalogList();
       const kid = state.kids[currentKid];
       if (!Array.isArray(kid.caughtFish)) kid.caughtFish = [];
-      const isNew = !kid.caughtFish.includes(loot.id);
-      if (isNew) kid.caughtFish.push(loot.id);
+      if (!kid.fishRecords || typeof kid.fishRecords !== "object") kid.fishRecords = {};
+
+      // 依權重抽出 100 種魚之一（未收錄的新魚種給予 1.9 倍探索加權，讓小朋友更有收集樂趣！）
+      const caughtSet = new Set(kid.caughtFish);
+      const weighted = catalog.map(item => ({
+        item,
+        w: caughtSet.has(item.id) ? item.weight : item.weight * 1.9
+      }));
+      const totalWeight = weighted.reduce((sum, x) => sum + x.w, 0);
+      let r = Math.random() * totalWeight;
+      let fish = catalog[0];
+      for (const x of weighted) {
+        r -= x.w;
+        if (r <= 0) { fish = x.item; break; }
+      }
+
+      const isNew = !caughtSet.has(fish.id);
+      if (isNew) kid.caughtFish.push(fish.id);
+
+      const sizeCm = fish.minCm + Math.floor(Math.random() * Math.max(1, fish.maxCm - fish.minCm + 1));
+      const prevRec = kid.fishRecords[fish.id] || { count: 0, maxCm: 0 };
+      const isNewRecord = !isNew && sizeCm > (prevRec.maxCm || 0);
+      kid.fishRecords[fish.id] = {
+        count: (prevRec.count || 0) + 1,
+        maxCm: Math.max(prevRec.maxCm || 0, sizeCm)
+      };
 
       const isBunny = isBunnyKid(currentKid);
-      const { actualCoins } = grantOutdoorReward(loot.exp, loot.coins);
-      const sizeCm = 12 + Math.floor(Math.random() * 28);
-      const stars = loot.coins >= 2 ? "⭐⭐⭐" : (loot.coins >= 1 ? "⭐⭐" : "⭐");
+      const { actualCoins } = grantOutdoorReward(fish.exp, fish.coins);
 
-      if (loot.id === "treasure") {
+      if (fish.rarity >= 4) {
         SFX.sparkle();
-        confetti({ particleCount: 90, spread: 70, origin: { y: 0.55 } });
+        confetti({ particleCount: fish.rarity === 5 ? 120 : 75, spread: 75, origin: { y: 0.55 } });
       } else {
         SFX.dress();
       }
-      spawnRoomPuff(62, 56, [loot.icon, "💦", "✨", "⭐"], 7, 58);
+      spawnRoomPuff(62, 56, ["🐟", "💦", "✨", "⭐"], 7, 58);
 
       renderOutdoorLayer();
       const popup = document.getElementById("fish-catch-popup");
       if (popup) {
-        const bonusTag = actualCoins > 0 ? `・+${actualCoins}🪙` : "";
-        const newTag = isNew ? `<span class="bg-rose-500 text-white text-[10px] px-2.5 py-0.5 rounded-full mb-1 shadow">✨ 首次解鎖新圖鑑！</span>` : "";
         popup.innerHTML = `
-          ${newTag}
-          <div class="bg-white/95 border-3 border-cyan-300 rounded-3xl px-4 py-2.5 shadow-2xl flex flex-col items-center">
-            <div class="text-5xl drop-shadow-md leading-none">${loot.icon}</div>
-            <div class="mt-1 font-black text-sm text-cyan-900">${loot.name} ${stars}</div>
-            <div class="text-[11px] font-bold text-slate-500">📏 ${sizeCm} 公分・+${loot.exp} EXP${bonusTag}</div>
+          <div class="bg-white/95 border-3 border-cyan-300 rounded-3xl px-4 py-2 shadow-2xl flex flex-col items-center">
+            ${getFishSvgMarkup(fish, 76)}
+            <div class="font-black text-xs text-cyan-900">${fish.name}！</div>
           </div>
         `;
         popup.classList.remove("hidden", "fish-catch-pop");
@@ -5961,28 +6044,170 @@
         scheduleOutdoor(() => {
           const p = document.getElementById("fish-catch-popup");
           if (p) p.classList.add("hidden");
-        }, 2500);
+        }, 1200);
       }
 
-      speak(isBunny ? loot.bunnyMsg : loot.tigerMsg, true);
+      // 稍微等魚躍出水面後，立刻彈出「釣魚科普小教室」讓小朋友看小圖片跟學習！
+      scheduleOutdoor(() => {
+        openFishCardModal(fish, {
+          fromCatch: true,
+          isNew,
+          isNewRecord,
+          sizeCm,
+          actualCoins
+        });
+      }, 450);
+
+      speak(
+        isBunny
+          ? `哇～釣到${fish.name}囉！${fish.fact}`
+          : `太棒啦！釣到${fish.name}！${fish.fact}`,
+        true
+      );
     };
 
-    window.openFishDex = () => {
+    window.openFishCardModal = (fishOrId, opts = {}) => {
+      const catalog = getFishCatalogList();
+      const fish = typeof fishOrId === "string" ? catalog.find(f => f.id === fishOrId) : fishOrId;
+      if (!fish) return;
+      currentShowingFish = fish;
+
+      const kid = state.kids[currentKid];
+      const rec = kid?.fishRecords?.[fish.id] || { count: 1, maxCm: fish.minCm };
+      const catInfo = getFishCatInfo(fish.cat);
+      const stars = "⭐".repeat(fish.rarity);
+      const displayCm = opts.sizeCm || rec.maxCm || fish.minCm;
+      const headerEl = document.getElementById("fish-catch-header");
+      const titleEl = document.getElementById("fish-catch-title");
+
+      if (opts.fromCatch) {
+        titleEl.textContent = opts.isNew ? `✨ 新圖鑑解鎖！${fish.code}` : `🎉 釣到囉！${fish.code}`;
+        headerEl.className = fish.rarity >= 4
+          ? "bg-gradient-to-r from-amber-500 via-pink-500 to-purple-500 px-4 py-3 flex items-center justify-between text-white"
+          : "bg-gradient-to-r from-cyan-500 to-sky-500 px-4 py-3 flex items-center justify-between text-white";
+      } else {
+        titleEl.textContent = `📖 小魚科普小教室 ${fish.code}`;
+        headerEl.className = "bg-gradient-to-r from-sky-500 to-indigo-500 px-4 py-3 flex items-center justify-between text-white";
+      }
+
+      const badges = [];
+      if (opts.isNew) badges.push(`<span class="bg-rose-500 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full shadow-sm">✨ 首次捕獲</span>`);
+      if (opts.isNewRecord) badges.push(`<span class="bg-amber-400 text-amber-950 text-[11px] font-black px-2.5 py-0.5 rounded-full shadow-sm">🏆 破最大紀錄！</span>`);
+      if (opts.fromCatch) {
+        badges.push(`<span class="bg-indigo-100 text-indigo-700 text-[11px] font-black px-2.5 py-0.5 rounded-full">+${fish.exp} EXP</span>`);
+        if (opts.actualCoins > 0) badges.push(`<span class="bg-amber-100 text-amber-800 text-[11px] font-black px-2.5 py-0.5 rounded-full">+${opts.actualCoins} 🪙</span>`);
+      }
+
+      document.getElementById("fish-catch-body").innerHTML = `
+        <div class="relative rounded-3xl bg-gradient-to-b ${catInfo.bg} border-2 border-cyan-200 p-4 flex flex-col items-center">
+          <div class="absolute top-2.5 left-3 text-[11px] font-black px-2 py-0.5 rounded-full ${catInfo.badge}">${catInfo.icon} ${catInfo.name}</div>
+          <div class="absolute top-2.5 right-3 text-[11px] font-black bg-white/90 text-amber-600 px-2 py-0.5 rounded-full shadow-sm">${stars} ${fish.rarityLabel}</div>
+          <div class="my-3 transform hover:scale-105 transition">${getFishSvgMarkup(fish, 148)}</div>
+          <div class="text-xl font-black text-slate-800">${fish.name}</div>
+          <div class="text-xs font-bold text-slate-500 mt-0.5">📏 ${opts.fromCatch ? `本次身長 ${displayCm} 公分` : `最大紀錄 ${displayCm} 公分`}・已釣過 ${rec.count || 1} 次</div>
+          ${badges.length ? `<div class="flex flex-wrap justify-center gap-1.5 mt-2">${badges.join("")}</div>` : ""}
+        </div>
+
+        <div class="bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-amber-800">📖 認識牠的有趣小秘密</span>
+            <button type="button" onclick="speakFishFact()"
+              class="bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-black px-3 py-1 rounded-full shadow-sm active:scale-95 transition">
+              🔊 唸給我聽
+            </button>
+          </div>
+          <p class="text-sm font-bold text-slate-700 leading-relaxed">${fish.fact}</p>
+        </div>
+      `;
+
+      document.getElementById("fish-catch-modal").classList.remove("hidden");
+    };
+
+    window.speakFishFact = () => {
+      if (!currentShowingFish) return;
+      playTone(659, 0.08);
+      speak(`${currentShowingFish.name}！${currentShowingFish.fact}`);
+    };
+
+    window.closeFishCatchModal = () => {
+      document.getElementById("fish-catch-modal").classList.add("hidden");
+    };
+
+    window.openFishDexFromCatch = () => {
+      window.closeFishCatchModal();
+      window.openFishDex();
+    };
+
+    window.setFishDexCat = (catId) => {
+      fishDexActiveCat = catId;
+      playTone(523, 0.06);
+      renderFishDexContent();
+    };
+
+    function renderFishDexContent() {
       const kid = state.kids[currentKid];
       if (!kid) return;
-      const caught = Array.isArray(kid.caughtFish) ? kid.caughtFish : [];
-      document.getElementById("fish-dex-grid").innerHTML = FISHING_LOOT.map(item => {
-        const has = caught.includes(item.id);
-        return `
-          <div class="rounded-2xl p-3 border-2 ${has ? "bg-white border-cyan-300 shadow-sm" : "bg-slate-100/80 border-slate-200 opacity-70"} flex items-center gap-2.5">
-            <div class="text-3xl ${has ? "" : "grayscale opacity-40"}">${has ? item.icon : "❓"}</div>
-            <div class="min-w-0">
-              <div class="font-black text-xs text-slate-800 truncate">${has ? item.name : "尚未釣到"}</div>
-              <div class="text-[11px] font-bold ${has ? "text-cyan-600" : "text-slate-400"}">${has ? `+${item.exp} EXP${item.coins ? `・幸運+${item.coins}🪙` : ""}` : "快去池塘釣釣看！"}</div>
+      const catalog = getFishCatalogList();
+      const caughtIds = getKidCaughtFishIds(kid);
+      const caughtSet = new Set(caughtIds);
+      const pct = Math.round((caughtIds.length / catalog.length) * 100);
+
+      const progText = document.getElementById("fish-dex-progress-text");
+      const progBar = document.getElementById("fish-dex-progress-bar");
+      if (progText) progText.textContent = `🏆 已收集 ${caughtIds.length} / ${catalog.length} 種 (${pct}%)`;
+      if (progBar) progBar.style.width = `${pct}%`;
+
+      const tabs = [{ id: "all", icon: "🌟", name: "全部" }, ...(Array.isArray(window.FISH_CATEGORIES) ? window.FISH_CATEGORIES : [])];
+      const tabsEl = document.getElementById("fish-dex-tabs");
+      if (tabsEl) {
+        tabsEl.innerHTML = tabs.map(t => {
+          const active = fishDexActiveCat === t.id;
+          const cnt = t.id === "all" ? caughtIds.length : catalog.filter(f => f.cat === t.id && caughtSet.has(f.id)).length;
+          const total = t.id === "all" ? catalog.length : catalog.filter(f => f.cat === t.id).length;
+          return `
+            <button type="button" onclick="setFishDexCat('${t.id}')"
+              class="px-2.5 py-1 rounded-full text-xs font-black transition ${active ? "bg-cyan-500 text-white shadow" : "bg-cyan-50 text-cyan-800 hover:bg-cyan-100"}">
+              ${t.icon} ${t.name} (${cnt}/${total})
+            </button>
+          `;
+        }).join("");
+      }
+
+      const list = fishDexActiveCat === "all" ? catalog : catalog.filter(f => f.cat === fishDexActiveCat);
+      document.getElementById("fish-dex-grid").innerHTML = list.map(fish => {
+        const has = caughtSet.has(fish.id);
+        const rec = kid.fishRecords?.[fish.id];
+        const catInfo = getFishCatInfo(fish.cat);
+        if (!has) {
+          return `
+            <div class="rounded-2xl p-2.5 border-2 bg-slate-100/80 border-slate-200 flex flex-col items-center text-center opacity-75">
+              <div class="w-full flex items-center justify-between text-[10px] font-black text-slate-400">
+                <span>${fish.code}</span>
+                <span>${"⭐".repeat(fish.rarity)}</span>
+              </div>
+              <div class="my-1 opacity-20 grayscale brightness-0">${getFishSvgMarkup(fish, 68)}</div>
+              <div class="font-black text-xs text-slate-400">？？？</div>
+              <div class="text-[10px] font-bold text-slate-400">${catInfo.icon} ${catInfo.name}</div>
             </div>
-          </div>
+          `;
+        }
+        return `
+          <button type="button" onclick="openFishCardModal('${fish.id}')"
+            class="rounded-2xl p-2.5 border-2 bg-white hover:bg-cyan-50/60 border-cyan-200 hover:border-cyan-400 shadow-sm active:scale-95 transition flex flex-col items-center text-center">
+            <div class="w-full flex items-center justify-between text-[10px] font-black">
+              <span class="text-cyan-600">${fish.code}</span>
+              <span>${"⭐".repeat(fish.rarity)}</span>
+            </div>
+            <div class="my-1">${getFishSvgMarkup(fish, 72)}</div>
+            <div class="font-black text-xs text-slate-800 truncate w-full">${fish.name}</div>
+            <div class="text-[10px] font-bold text-cyan-600">${rec?.maxCm ? `最大 ${rec.maxCm}cm・` : ""}點我看介紹</div>
+          </button>
         `;
       }).join("");
+    }
+
+    window.openFishDex = () => {
+      renderFishDexContent();
       document.getElementById("fish-dex-modal").classList.remove("hidden");
       playTone(659, 0.08);
     };
