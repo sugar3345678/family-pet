@@ -423,6 +423,7 @@
     html.lite-mode #map-modal,
     html.lite-mode #fish-dex-modal,
     html.lite-mode #fish-catch-modal,
+    html.lite-mode #grill-fish-modal,
     html.lite-mode #buy-confirm-modal {
       background-color: rgba(15, 23, 42, 0.72) !important;
     }
@@ -571,6 +572,58 @@
     }
     .park-butterfly-target {
       animation: butterflyDart 2.1s ease-in-out infinite;
+    }
+
+    /* ================= 精緻互動烤魚動畫（火焰、炭火、冒煙、竹籤旋轉） ================= */
+    @keyframes flameDance {
+      0%, 100% { transform: scaleY(1) scaleX(1) skewX(-3deg); opacity: 0.92; }
+      35%      { transform: scaleY(1.18) scaleX(0.92) skewX(4deg); opacity: 1; }
+      70%      { transform: scaleY(0.92) scaleX(1.06) skewX(-5deg); opacity: 0.88; }
+    }
+    @keyframes emberGlow {
+      0%, 100% { filter: brightness(0.92); }
+      50%      { filter: brightness(1.28); }
+    }
+    @keyframes smokeRise {
+      0%   { transform: translate(-50%, 0px) scale(0.5); opacity: 0; }
+      20%  { opacity: 0.72; }
+      80%  { opacity: 0.35; }
+      100% { transform: translate(calc(-50% + var(--sx, 12px)), -74px) scale(1.85); opacity: 0; }
+    }
+    @keyframes sparkFloat {
+      0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx, 10px), -64px) scale(0.2); opacity: 0; }
+    }
+    @keyframes skewerSpinFlip {
+      0%   { transform: rotateX(0deg) scale(1); }
+      50%  { transform: rotateX(180deg) scale(1.08); }
+      100% { transform: rotateX(360deg) scale(1); }
+    }
+    .grill-flame {
+      transform-origin: center bottom;
+      animation: flameDance 0.65s ease-in-out infinite;
+    }
+    .grill-ember {
+      animation: emberGlow 1.3s ease-in-out infinite;
+    }
+    .grill-smoke-puff {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: smokeRise 1.65s ease-out forwards;
+    }
+    .grill-spark {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 9999px;
+      background: #FEF08A;
+      box-shadow: 0 0 6px #F97316;
+      pointer-events: none;
+      animation: sparkFloat 1.1s ease-out forwards;
+    }
+    .skewer-flipping {
+      animation: skewerSpinFlip 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
   </style>
 </head>
@@ -1002,9 +1055,129 @@
           <button onclick="closeFishCatchModal()" class="bg-white/25 hover:bg-white/40 text-white font-black px-3 py-1 rounded-xl text-sm">✕</button>
         </div>
         <div id="fish-catch-body" class="p-4 space-y-3 overflow-y-auto"></div>
-        <div class="p-3 bg-cyan-50/70 border-t border-cyan-100 grid grid-cols-2 gap-2">
-          <button type="button" onclick="openFishDexFromCatch()" class="py-2.5 rounded-2xl font-black text-sm bg-white hover:bg-cyan-50 text-cyan-700 border-2 border-cyan-200 active:scale-95 transition">📚 看全部圖鑑</button>
-          <button type="button" onclick="closeFishCatchModal()" class="py-2.5 rounded-2xl font-black text-sm bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow active:scale-95 transition">🎣 繼續釣魚！</button>
+        <div class="p-3 bg-cyan-50/70 border-t border-cyan-100 space-y-2">
+          <button type="button" id="btn-grill-from-card" onclick="openGrillFishFromCard()"
+            class="w-full py-2.5 rounded-2xl font-black text-sm bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white shadow-md active:scale-95 transition">
+            🔥 拿去烤來吃！（+5% 飽食度）
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="openFishDexFromCatch()" class="py-2 rounded-2xl font-black text-xs sm:text-sm bg-white hover:bg-cyan-50 text-cyan-700 border-2 border-cyan-200 active:scale-95 transition">📚 看全部圖鑑</button>
+            <button type="button" onclick="closeFishCatchModal()" class="py-2 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow active:scale-95 transition">🎣 繼續釣魚</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 精緻互動烤魚架小遊戲彈窗 -->
+    <div id="grill-fish-modal" onclick="closeGrillFishModal()" class="hidden fixed inset-0 z-[59] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+      <div onclick="event.stopPropagation()" class="bg-amber-50 w-full max-w-md max-h-[92vh] rounded-3xl shadow-2xl border-4 border-orange-400 flex flex-col overflow-hidden">
+        <div class="bg-gradient-to-r from-orange-500 via-amber-500 to-rose-500 px-4 py-3 flex items-center justify-between text-white">
+          <div class="font-black text-base sm:text-lg" id="grill-modal-title">🔥 炭火烤魚小廚師</div>
+          <button type="button" onclick="closeGrillFishModal()" class="bg-white/25 hover:bg-white/40 text-white font-black px-3 py-1 rounded-xl text-sm">✕ 取消</button>
+        </div>
+
+        <div class="p-4 space-y-3 overflow-y-auto">
+          <!-- 炭火烤肉架動態舞台 -->
+          <div class="relative w-full h-56 rounded-3xl overflow-hidden border-2 border-orange-300 bg-gradient-to-b from-slate-900 via-amber-950/90 to-orange-950 select-none flex flex-col items-center justify-end shadow-inner">
+            <!-- 提示氣泡 -->
+            <div id="grill-status-badge" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-30 bg-white/95 text-orange-800 text-xs font-black px-3 py-1 rounded-full shadow-md whitespace-nowrap">
+              🔥 滋滋作響中～記得適時翻面才不會烤焦喔！
+            </div>
+
+            <!-- 冒煙與火星粒子層 -->
+            <div id="grill-fx-layer" class="absolute inset-0 pointer-events-none z-20 overflow-hidden"></div>
+
+            <!-- 竹籤串起的小魚（點擊魚也能翻面！） -->
+            <div id="grill-skewer-wrap" onclick="flipGrilledFish()" title="點我翻面旋轉！"
+                 class="relative z-20 mb-2 cursor-pointer active:scale-95 transition flex items-center justify-center w-full" style="perspective: 600px;">
+              <!-- 橫穿魚身的長竹籤 -->
+              <div class="absolute left-[10%] right-[10%] h-2 rounded-full bg-gradient-to-r from-amber-200 via-amber-400 to-amber-600 shadow border border-amber-700/40 pointer-events-none"></div>
+              <!-- 左側旋轉木手把 -->
+              <div class="absolute left-[6%] w-6 h-4 rounded-md bg-amber-800 border border-amber-400 shadow pointer-events-none"></div>
+              <!-- 魚本體（隨熟度變金黃烤色＋旋轉動畫） -->
+              <div id="grill-fish-sprite" class="relative z-10 transition-all duration-300"></div>
+              <!-- 目前烤哪一面小標籤 -->
+              <div id="grill-side-tag" class="absolute -bottom-3 right-[12%] bg-orange-500/95 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow">
+                🔥 正在烤：正面
+              </div>
+            </div>
+
+            <!-- 立體金屬烤肉網架 + 紅通通木炭 + 跳動火焰 SVG -->
+            <svg viewBox="0 0 320 96" class="w-full h-24 z-10 pointer-events-none" preserveAspectRatio="none">
+              <!-- 火焰層（三組搖曳火焰） -->
+              <g class="grill-flame" style="animation-delay: -0.1s;">
+                <path d="M72,74 C60,52 72,30 82,16 C92,32 104,50 92,74 Z" fill="#F97316" opacity="0.92"/>
+                <path d="M76,74 C68,58 76,42 82,30 C88,42 96,56 88,74 Z" fill="#FDE047"/>
+              </g>
+              <g class="grill-flame" style="animation-delay: -0.35s;">
+                <path d="M142,76 C126,48 144,22 160,6 C176,24 194,48 178,76 Z" fill="#EF4444" opacity="0.95"/>
+                <path d="M149,76 C138,56 150,36 160,22 C170,36 182,56 171,76 Z" fill="#FB923C"/>
+                <path d="M154,76 C148,62 155,48 160,38 C165,48 172,62 166,76 Z" fill="#FEF08A"/>
+              </g>
+              <g class="grill-flame" style="animation-delay: -0.55s;">
+                <path d="M226,74 C214,52 226,30 238,16 C248,32 260,50 248,74 Z" fill="#F97316" opacity="0.92"/>
+                <path d="M232,74 C224,58 232,42 238,30 C244,42 252,56 244,74 Z" fill="#FDE047"/>
+              </g>
+
+              <!-- 紅通通發光木炭盆 -->
+              <rect x="24" y="68" width="272" height="24" rx="10" fill="#292524" stroke="#57534E" stroke-width="2"/>
+              <g class="grill-ember">
+                <ellipse cx="75" cy="76" rx="22" ry="7" fill="#DC2626"/>
+                <ellipse cx="122" cy="78" rx="24" ry="7" fill="#EA580C"/>
+                <ellipse cx="166" cy="75" rx="26" ry="8" fill="#EF4444"/>
+                <ellipse cx="212" cy="78" rx="22" ry="7" fill="#EA580C"/>
+                <ellipse cx="252" cy="76" rx="20" ry="7" fill="#DC2626"/>
+              </g>
+
+              <!-- 金屬烤肉網架 -->
+              <rect x="20" y="42" width="280" height="7" rx="3.5" fill="#94A3B8" stroke="#334155" stroke-width="1.5"/>
+              <line x1="48" y1="42" x2="48" y2="68" stroke="#64748B" stroke-width="4"/>
+              <line x1="272" y1="42" x2="272" y2="68" stroke="#64748B" stroke-width="4"/>
+              <line x1="78" y1="43" x2="78" y2="48" stroke="#475569" stroke-width="2"/>
+              <line x1="112" y1="43" x2="112" y2="48" stroke="#475569" stroke-width="2"/>
+              <line x1="146" y1="43" x2="146" y2="48" stroke="#475569" stroke-width="2"/>
+              <line x1="180" y1="43" x2="180" y2="48" stroke="#475569" stroke-width="2"/>
+              <line x1="214" y1="43" x2="214" y2="48" stroke="#475569" stroke-width="2"/>
+              <line x1="248" y1="43" x2="248" y2="48" stroke="#475569" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <!-- 雙面熟度儀表板 -->
+          <div class="bg-white rounded-2xl p-3 border-2 border-orange-200 space-y-2.5">
+            <div>
+              <div class="flex justify-between text-xs font-black mb-1">
+                <span class="text-slate-700" id="grill-label-a">🔥 正面熟度（烤著火）</span>
+                <span id="grill-pct-a" class="text-orange-600">0%</span>
+              </div>
+              <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+                <div id="grill-bar-a" class="bg-amber-400 h-full transition-all duration-150" style="width:0%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-black mb-1">
+                <span class="text-slate-500" id="grill-label-b">❄️ 背面熟度</span>
+                <span id="grill-pct-b" class="text-slate-500">0%</span>
+              </div>
+              <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+                <div id="grill-bar-b" class="bg-amber-400 h-full transition-all duration-150" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="text-[11px] font-bold text-slate-400 text-center">
+              💡 兩面都烤到 <span class="text-emerald-600 font-black">65%～100%</span> 最香噴噴，超過 100% 會微焦喔！
+            </div>
+          </div>
+
+          <!-- 操作按鈕 -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="flipGrilledFish()"
+              class="py-3 rounded-2xl font-black text-sm bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white shadow-md active:scale-95 transition">
+              🔄 翻面旋轉！
+            </button>
+            <button type="button" id="btn-finish-grill" onclick="finishGrillAndFeed()"
+              class="py-3 rounded-2xl font-black text-sm bg-slate-200 text-slate-500 shadow-sm active:scale-95 transition">
+              ⏳ 再烤一下下...
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1935,6 +2108,10 @@
         playSlideTone(420, 220, 0.12, "triangle", 0.12, 0);
         playSlideTone(260, 520, 0.12, "triangle", 0.12, 0.11);
         playSlideTone(480, 260, 0.12, "triangle", 0.11, 0.22);
+      },
+      sizzle: () => {
+        // 模擬烤魚油滋滋翻面聲
+        [1200, 1680, 980, 1450, 1850].forEach((f, i) => playSlideTone(f, f * 0.72, 0.055, "sawtooth", 0.035, i * 0.035));
       }
     };
 
@@ -6108,7 +6285,7 @@
           <div class="absolute top-2.5 right-3 text-[11px] font-black bg-white/90 text-amber-600 px-2 py-0.5 rounded-full shadow-sm">${stars} ${fish.rarityLabel}</div>
           <div class="my-3 transform hover:scale-105 transition">${getFishSvgMarkup(fish, 148)}</div>
           <div class="text-xl font-black text-slate-800">${fish.name}</div>
-          <div class="text-xs font-bold text-slate-500 mt-0.5">📏 ${opts.fromCatch ? `本次身長 ${displayCm} 公分` : `最大紀錄 ${displayCm} 公分`}・已釣過 ${rec.count || 1} 次</div>
+          <div class="text-xs font-bold text-slate-500 mt-0.5">📏 ${opts.fromCatch ? `本次身長 ${displayCm} 公分` : `最大紀錄 ${displayCm} 公分`}・目前擁有 ${Number(rec.count ?? 1)} 隻</div>
           ${badges.length ? `<div class="flex flex-wrap justify-center gap-1.5 mt-2">${badges.join("")}</div>` : ""}
         </div>
 
@@ -6124,7 +6301,264 @@
         </div>
       `;
 
+      const grillBtn = document.getElementById("btn-grill-from-card");
+      const stockQty = Math.max(0, Number(rec.count ?? 1));
+      if (grillBtn) {
+        if (stockQty > 0) {
+          grillBtn.disabled = false;
+          grillBtn.textContent = `🔥 烤一隻來吃！（目前有 ${stockQty} 隻・+5% 飽食度）`;
+          grillBtn.className = "w-full py-2.5 rounded-2xl font-black text-sm bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white shadow-md active:scale-95 transition";
+        } else {
+          grillBtn.disabled = true;
+          grillBtn.textContent = "🎣 這種魚已經吃光囉，再去池塘釣吧！";
+          grillBtn.className = "w-full py-2.5 rounded-2xl font-black text-sm bg-slate-200 text-slate-500 cursor-not-allowed";
+        }
+      }
+
       document.getElementById("fish-catch-modal").classList.remove("hidden");
+    };
+
+    // ================= 炭火互動烤魚小遊戲（冒煙、火焰、竹籤翻面旋轉、扣 1 隻加 5% 飽食） =================
+    let grillState = null;
+
+    window.openGrillFishFromCard = () => {
+      if (!currentShowingFish) return;
+      const kid = state.kids[currentKid];
+      const rec = kid?.fishRecords?.[currentShowingFish.id];
+      const qty = Math.max(0, Number(rec?.count ?? 1));
+      if (qty <= 0) {
+        playTone(360, 0.08);
+        speak("這種魚已經全部烤來吃光囉，快再去池塘釣新的吧！");
+        return;
+      }
+      window.closeFishCatchModal();
+      window.closeFishDex();
+      startGrillMiniGame(currentShowingFish);
+    };
+
+    function spawnGrillFX(isBurnt = false) {
+      const layer = document.getElementById("grill-fx-layer");
+      if (!layer) return;
+      // 冒煙泡泡
+      const puff = document.createElement("div");
+      puff.className = "grill-smoke-puff";
+      const sz = 16 + Math.random() * 18;
+      puff.style.width = `${sz}px`;
+      puff.style.height = `${sz}px`;
+      puff.style.left = `${36 + Math.random() * 28}%`;
+      puff.style.bottom = "44%";
+      puff.style.background = isBurnt
+        ? "radial-gradient(circle, rgba(51,65,85,0.75), rgba(30,41,59,0.05))"
+        : "radial-gradient(circle, rgba(255,255,255,0.72), rgba(254,243,199,0.05))";
+      puff.style.setProperty("--sx", `${Math.round((Math.random() - 0.5) * 44)}px`);
+      layer.appendChild(puff);
+      setTimeout(() => puff.remove(), 1700);
+
+      // 偶爾往上飄的橘黃小火星
+      if (Math.random() < 0.65) {
+        const spark = document.createElement("div");
+        spark.className = "grill-spark";
+        spark.style.left = `${26 + Math.random() * 48}%`;
+        spark.style.bottom = "26%";
+        spark.style.setProperty("--dx", `${Math.round((Math.random() - 0.5) * 40)}px`);
+        layer.appendChild(spark);
+        setTimeout(() => spark.remove(), 1150);
+      }
+    }
+
+    function updateGrillVisuals() {
+      if (!grillState) return;
+      const { side, sideA, sideB } = grillState;
+      const curCook = side === "A" ? sideA : sideB;
+      const sprite = document.getElementById("grill-fish-sprite");
+      if (sprite) {
+        // 依目前朝向與熟度即時渲染擬真金黃焦糖烤色（翻面時水平翻轉表示另一面）
+        let filterStr = "";
+        if (curCook < 40) {
+          filterStr = `sepia(${(curCook * 0.006).toFixed(2)}) saturate(1.05)`;
+        } else if (curCook <= 100) {
+          const p = (curCook - 40) / 60;
+          filterStr = `sepia(${(0.24 + p * 0.42).toFixed(2)}) saturate(${(1.1 + p * 0.45).toFixed(2)}) brightness(${(1 - p * 0.14).toFixed(2)})`;
+        } else {
+          const over = Math.min(1, (curCook - 100) / 35);
+          filterStr = `sepia(0.85) brightness(${(0.84 - over * 0.42).toFixed(2)}) contrast(${(1.15 + over * 0.35).toFixed(2)})`;
+        }
+        sprite.style.filter = filterStr;
+        sprite.style.transform = side === "B" ? "scaleY(-1)" : "scaleY(1)";
+      }
+
+      const sideTag = document.getElementById("grill-side-tag");
+      if (sideTag) sideTag.textContent = side === "A" ? "🔥 正在烤：正面" : "🔥 正在烤：背面";
+
+      const setBar = (idBar, idPct, idLbl, val, isActive, name) => {
+        const bar = document.getElementById(idBar);
+        const pct = document.getElementById(idPct);
+        const lbl = document.getElementById(idLbl);
+        const shown = Math.min(130, Math.round(val));
+        let barCls = "bg-amber-400";
+        let stateTxt = "還生生的";
+        if (shown >= 105) { barCls = "bg-slate-700"; stateTxt = "⚠️ 有點焦啦！"; }
+        else if (shown >= 65) { barCls = "bg-emerald-500"; stateTxt = "✨ 香噴噴金黃！"; }
+        else if (shown >= 30) { barCls = "bg-orange-400"; stateTxt = "正在變香..."; }
+
+        if (bar) {
+          bar.style.width = `${Math.min(100, shown)}%`;
+          bar.className = `${barCls} h-full transition-all duration-150`;
+        }
+        if (pct) pct.textContent = `${Math.min(100, shown)}% (${stateTxt})`;
+        if (lbl) {
+          lbl.textContent = isActive ? `🔥 ${name}（烤著火）` : `❄️ ${name}`;
+          lbl.className = isActive ? "text-orange-600" : "text-slate-400";
+        }
+      };
+
+      setBar("grill-bar-a", "grill-pct-a", "grill-label-a", sideA, side === "A", "正面熟度");
+      setBar("grill-bar-b", "grill-pct-b", "grill-label-b", sideB, side === "B", "背面熟度");
+
+      const statusBadge = document.getElementById("grill-status-badge");
+      if (statusBadge) {
+        if (curCook >= 102) {
+          statusBadge.textContent = "🚨 哎呀快烤焦啦！趕快點『翻面旋轉』！";
+          statusBadge.className = "absolute top-2.5 left-1/2 -translate-x-1/2 z-30 bg-rose-500 text-white text-xs font-black px-3 py-1 rounded-full shadow-md whitespace-nowrap animate-bounce";
+        } else if (curCook >= 82) {
+          statusBadge.textContent = "⚠️ 這一面快熟透囉！準備翻面吧！";
+          statusBadge.className = "absolute top-2.5 left-1/2 -translate-x-1/2 z-30 bg-amber-400 text-amber-950 text-xs font-black px-3 py-1 rounded-full shadow-md whitespace-nowrap";
+        } else if (sideA >= 65 && sideB >= 65) {
+          statusBadge.textContent = "✨ 兩面都金黃香噴噴囉！快端給寶貝吃！";
+          statusBadge.className = "absolute top-2.5 left-1/2 -translate-x-1/2 z-30 bg-emerald-500 text-white text-xs font-black px-3 py-1 rounded-full shadow-md whitespace-nowrap";
+        } else {
+          statusBadge.textContent = "🔥 滋滋作響中～記得適時翻面才不會烤焦喔！";
+          statusBadge.className = "absolute top-2.5 left-1/2 -translate-x-1/2 z-30 bg-white/95 text-orange-800 text-xs font-black px-3 py-1 rounded-full shadow-md whitespace-nowrap";
+        }
+      }
+
+      const finishBtn = document.getElementById("btn-finish-grill");
+      const ready = sideA >= 55 && sideB >= 55;
+      if (finishBtn) {
+        if (ready) {
+          finishBtn.disabled = false;
+          finishBtn.textContent = "🍽️ 烤好了！給寶貝吃";
+          finishBtn.className = "py-3 rounded-2xl font-black text-sm bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg active:scale-95 transition animate-pulse";
+        } else {
+          finishBtn.disabled = true;
+          finishBtn.textContent = "⏳ 兩面再烤熟一點...";
+          finishBtn.className = "py-3 rounded-2xl font-black text-sm bg-slate-200 text-slate-400 cursor-not-allowed";
+        }
+      }
+    }
+
+    function startGrillMiniGame(fish) {
+      if (grillState && grillState.timer) clearInterval(grillState.timer);
+      grillState = { fish, side: "A", sideA: 0, sideB: 0, timer: null, fxTick: 0 };
+
+      document.getElementById("grill-modal-title").textContent = `🔥 炭火烤 ${fish.name}`;
+      document.getElementById("grill-fish-sprite").innerHTML = getFishSvgMarkup(fish, 128);
+      document.getElementById("grill-fx-layer").innerHTML = "";
+      document.getElementById("grill-fish-modal").classList.remove("hidden");
+      updateGrillVisuals();
+      SFX.sizzle();
+      speak(`開始炭火烤${fish.name}囉！記得幫我翻面才不會烤焦喔！`);
+
+      grillState.timer = setInterval(() => {
+        if (!grillState) return;
+        if (grillState.side === "A") {
+          grillState.sideA = Math.min(130, grillState.sideA + 3.2);
+        } else {
+          grillState.sideB = Math.min(130, grillState.sideB + 3.2);
+        }
+        grillState.fxTick++;
+        const curCook = grillState.side === "A" ? grillState.sideA : grillState.sideB;
+        if (grillState.fxTick % 2 === 0) spawnGrillFX(curCook >= 105);
+        updateGrillVisuals();
+      }, 180);
+    }
+
+    window.flipGrilledFish = () => {
+      if (!grillState) return;
+      grillState.side = grillState.side === "A" ? "B" : "A";
+      SFX.sizzle();
+      playTone(620, 0.06);
+      const wrap = document.getElementById("grill-skewer-wrap");
+      if (wrap) {
+        wrap.classList.remove("skewer-flipping");
+        void wrap.offsetWidth;
+        wrap.classList.add("skewer-flipping");
+      }
+      spawnGrillFX(false);
+      spawnGrillFX(false);
+      updateGrillVisuals();
+    };
+
+    window.closeGrillFishModal = () => {
+      if (grillState && grillState.timer) clearInterval(grillState.timer);
+      grillState = null;
+      document.getElementById("grill-fish-modal").classList.add("hidden");
+    };
+
+    window.finishGrillAndFeed = () => {
+      if (!grillState) return;
+      const { fish, sideA, sideB } = grillState;
+      if (sideA < 55 || sideB < 55) return;
+
+      const isPerfect = sideA >= 65 && sideA <= 102 && sideB >= 65 && sideB <= 102;
+      const isBurnt = sideA > 108 || sideB > 108;
+      window.closeGrillFishModal();
+
+      const kid = state.kids[currentKid];
+      if (!kid) return;
+      if (!kid.fishRecords || typeof kid.fishRecords !== "object") kid.fishRecords = {};
+      const rec = kid.fishRecords[fish.id] || { count: 1, maxCm: fish.minCm };
+      rec.count = Math.max(0, Number(rec.count ?? 1) - 1);
+      kid.fishRecords[fish.id] = rec;
+
+      // 扣一隻、加 5% 飽食度與一點經驗值！
+      grantOutdoorReward(isPerfect ? 6 : 4, 0, 5);
+
+      const av = document.getElementById("pet-avatar");
+      if (av) {
+        av.classList.remove("pet-pop");
+        void av.offsetWidth;
+        av.classList.add("pet-pop");
+      }
+      const fx = document.getElementById("pet-eat-fx");
+      if (fx) {
+        fx.textContent = "🍢";
+        fx.classList.remove("hidden", "eat-fx-anim");
+        void fx.offsetWidth;
+        fx.classList.add("eat-fx-anim");
+        setTimeout(() => fx.classList.add("hidden"), 1150);
+      }
+
+      const isBunny = isBunnyKid(currentKid);
+      if (isPerfect) {
+        SFX.sparkle();
+        confetti({ particleCount: 55, spread: 60, origin: { y: 0.55 } });
+        spawnRoomPuff(petX, petY - 10, ["🍢", "✨", "💖", "😋"], 7, 52);
+        speak(
+          isBunny
+            ? `哇啊～炭火烤${fish.name}金黃酥脆超級香！小肚肚加了飽食度好幸福喔！🍢💖`
+            : `滿分大廚！！炭火烤${fish.name}外酥內嫩超好吃，飽食度加五趴能量滿滿！🍢🔥`,
+          true
+        );
+      } else if (isBurnt) {
+        SFX.boing();
+        spawnRoomPuff(petX, petY - 10, ["🍢", "💨", "😆", "💛"], 6, 48);
+        speak(
+          isBunny
+            ? `噗哧～烤${fish.name}邊邊有點黑黑脆脆的，但小主人親手烤的還是很好吃喔！🍢😆`
+            : `哈哈！這隻烤${fish.name}帶點焦香味超特別，我全部吃光光啦！🍢😂`,
+          true
+        );
+      } else {
+        SFX.dress();
+        spawnRoomPuff(petX, petY - 10, ["🍢", "😋", "✨"], 6, 48);
+        speak(
+          isBunny
+            ? `啊姆啊姆～現烤的${fish.name}暖呼呼真好吃，飽食度增加囉！🍢✨`
+            : `好香喔！現烤${fish.name}一口吃光光，謝謝小主人的大餐！🍢⚡`,
+          true
+        );
+      }
     };
 
     window.speakFishFact = () => {
@@ -6156,10 +6590,10 @@
       const caughtSet = new Set(caughtIds);
       const pct = Math.round((caughtIds.length / catalog.length) * 100);
 
-      const totalCaughtFishCount = caughtIds.reduce((sum, id) => sum + Math.max(1, Number(kid.fishRecords?.[id]?.count || 1)), 0);
+      const totalCaughtFishCount = caughtIds.reduce((sum, id) => sum + Math.max(0, Number(kid.fishRecords?.[id]?.count ?? 1)), 0);
       const progText = document.getElementById("fish-dex-progress-text");
       const progBar = document.getElementById("fish-dex-progress-bar");
-      if (progText) progText.textContent = `🏆 已收集 ${caughtIds.length} / ${catalog.length} 種 (${pct}%)・共釣過 ${totalCaughtFishCount} 隻`;
+      if (progText) progText.textContent = `🏆 已收集 ${caughtIds.length} / ${catalog.length} 種 (${pct}%)・目前有 ${totalCaughtFishCount} 隻可烤`;
       if (progBar) progBar.style.width = `${pct}%`;
 
       const tabs = [{ id: "all", icon: "🌟", name: "全部" }, ...(Array.isArray(window.FISH_CATEGORIES) ? window.FISH_CATEGORIES : [])];
@@ -6196,7 +6630,8 @@
             </div>
           `;
         }
-        const caughtQty = Math.max(1, Number(rec?.count || 1));
+        const caughtQty = Math.max(0, Number(rec?.count ?? 1));
+        const qtyBadgeCls = caughtQty > 0 ? "bg-cyan-500 text-white" : "bg-slate-300 text-slate-600";
         return `
           <button type="button" onclick="openFishCardModal('${fish.id}')"
             class="relative rounded-2xl p-2.5 border-2 bg-white hover:bg-cyan-50/60 border-cyan-200 hover:border-cyan-400 shadow-sm active:scale-95 transition flex flex-col items-center text-center">
@@ -6206,10 +6641,10 @@
             </div>
             <div class="relative my-1">
               ${getFishSvgMarkup(fish, 72)}
-              <span class="absolute -bottom-1 -right-2 bg-cyan-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full shadow">×${caughtQty} 隻</span>
+              <span class="absolute -bottom-1 -right-2 ${qtyBadgeCls} text-[10px] font-black px-1.5 py-0.5 rounded-full shadow">×${caughtQty} 隻</span>
             </div>
             <div class="font-black text-xs text-slate-800 truncate w-full mt-0.5">${fish.name}</div>
-            <div class="text-[10px] font-bold text-cyan-600">${rec?.maxCm ? `最大 ${rec.maxCm}cm・` : ""}點我看介紹</div>
+            <div class="text-[10px] font-bold ${caughtQty > 0 ? "text-orange-500" : "text-slate-400"}">${caughtQty > 0 ? "🔥 點擊看介紹／烤來吃" : "點我看科普介紹"}</div>
           </button>
         `;
       }).join("");
