@@ -6091,7 +6091,11 @@
       }
 
       const badges = [];
-      if (opts.isNew) badges.push(`<span class="bg-rose-500 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full shadow-sm">✨ 首次捕獲</span>`);
+      if (opts.isNew) {
+        badges.push(`<span class="bg-rose-500 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full shadow-sm">✨ 首次捕獲</span>`);
+      } else if (opts.fromCatch) {
+        badges.push(`<span class="bg-cyan-500 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full shadow-sm">🐟 累計第 ${rec.count || 1} 隻！</span>`);
+      }
       if (opts.isNewRecord) badges.push(`<span class="bg-amber-400 text-amber-950 text-[11px] font-black px-2.5 py-0.5 rounded-full shadow-sm">🏆 破最大紀錄！</span>`);
       if (opts.fromCatch) {
         badges.push(`<span class="bg-indigo-100 text-indigo-700 text-[11px] font-black px-2.5 py-0.5 rounded-full">+${fish.exp} EXP</span>`);
@@ -6152,9 +6156,10 @@
       const caughtSet = new Set(caughtIds);
       const pct = Math.round((caughtIds.length / catalog.length) * 100);
 
+      const totalCaughtFishCount = caughtIds.reduce((sum, id) => sum + Math.max(1, Number(kid.fishRecords?.[id]?.count || 1)), 0);
       const progText = document.getElementById("fish-dex-progress-text");
       const progBar = document.getElementById("fish-dex-progress-bar");
-      if (progText) progText.textContent = `🏆 已收集 ${caughtIds.length} / ${catalog.length} 種 (${pct}%)`;
+      if (progText) progText.textContent = `🏆 已收集 ${caughtIds.length} / ${catalog.length} 種 (${pct}%)・共釣過 ${totalCaughtFishCount} 隻`;
       if (progBar) progBar.style.width = `${pct}%`;
 
       const tabs = [{ id: "all", icon: "🌟", name: "全部" }, ...(Array.isArray(window.FISH_CATEGORIES) ? window.FISH_CATEGORIES : [])];
@@ -6191,15 +6196,19 @@
             </div>
           `;
         }
+        const caughtQty = Math.max(1, Number(rec?.count || 1));
         return `
           <button type="button" onclick="openFishCardModal('${fish.id}')"
-            class="rounded-2xl p-2.5 border-2 bg-white hover:bg-cyan-50/60 border-cyan-200 hover:border-cyan-400 shadow-sm active:scale-95 transition flex flex-col items-center text-center">
+            class="relative rounded-2xl p-2.5 border-2 bg-white hover:bg-cyan-50/60 border-cyan-200 hover:border-cyan-400 shadow-sm active:scale-95 transition flex flex-col items-center text-center">
             <div class="w-full flex items-center justify-between text-[10px] font-black">
               <span class="text-cyan-600">${fish.code}</span>
               <span>${"⭐".repeat(fish.rarity)}</span>
             </div>
-            <div class="my-1">${getFishSvgMarkup(fish, 72)}</div>
-            <div class="font-black text-xs text-slate-800 truncate w-full">${fish.name}</div>
+            <div class="relative my-1">
+              ${getFishSvgMarkup(fish, 72)}
+              <span class="absolute -bottom-1 -right-2 bg-cyan-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full shadow">×${caughtQty} 隻</span>
+            </div>
+            <div class="font-black text-xs text-slate-800 truncate w-full mt-0.5">${fish.name}</div>
             <div class="text-[10px] font-bold text-cyan-600">${rec?.maxCm ? `最大 ${rec.maxCm}cm・` : ""}點我看介紹</div>
           </button>
         `;
