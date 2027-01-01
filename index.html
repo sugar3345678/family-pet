@@ -532,15 +532,15 @@
     }
     .furniture-snow-cap {
       position: absolute;
-      top: -4px;
+      top: 2%;
       left: 50%;
       transform: translateX(-50%);
-      width: 82%;
+      width: 84%;
       pointer-events: none;
       z-index: 25;
       transform-origin: center bottom;
-      filter: drop-shadow(0 1px 2px rgba(125, 211, 252, 0.4));
-      transition: opacity 0.8s ease, transform 0.8s ease;
+      filter: drop-shadow(0 2px 3px rgba(14, 165, 233, 0.42));
+      transition: opacity 0.35s ease, transform 0.35s ease;
     }
     .broom-active .furniture-item.has-snow {
       outline: 2.5px dashed rgba(56, 189, 248, 0.9);
@@ -5538,17 +5538,17 @@
         }
 
         layer.innerHTML = `
-          <button type="button" onclick="event.stopPropagation(); playParkSlide()"
+          <button type="button" data-spot-key="park_slide" onclick="event.stopPropagation(); playParkSlide()"
             class="outdoor-hotspot pointer-events-auto absolute bg-white/95 hover:bg-pink-50 text-pink-700 border-2 border-pink-300 px-3 py-1 rounded-full text-xs font-black shadow-lg active:scale-95 transition flex items-center gap-1"
             style="left: 25%; top: 44%;">
             ${spotSnowHtml("park_slide")}🎢 玩溜滑梯
           </button>
-          <button type="button" onclick="event.stopPropagation(); playParkSwing()"
+          <button type="button" data-spot-key="park_swing" onclick="event.stopPropagation(); playParkSwing()"
             class="outdoor-hotspot pointer-events-auto absolute bg-white/95 hover:bg-emerald-50 text-emerald-700 border-2 border-emerald-300 px-3 py-1 rounded-full text-xs font-black shadow-lg active:scale-95 transition flex items-center gap-1"
             style="left: 78%; top: 42%; animation-delay: -0.8s;">
             ${spotSnowHtml("park_swing")}🎠 盪鞦韆
           </button>
-          <button type="button" onclick="event.stopPropagation(); playParkButterfly()"
+          <button type="button" data-spot-key="park_butterfly" onclick="event.stopPropagation(); playParkButterfly()"
             class="outdoor-hotspot pointer-events-auto absolute bg-white/95 hover:bg-amber-50 text-amber-700 border-2 border-amber-300 px-3 py-1 rounded-full text-xs font-black shadow-lg active:scale-95 transition flex items-center gap-1"
             style="left: 53%; top: 61%; animation-delay: -1.5s;">
             ${spotSnowHtml("park_butterfly")}🦋 抓蝴蝶遊戲
@@ -5567,7 +5567,7 @@
 
         if (!fishingState) {
           actionBtn = `
-            <button type="button" onclick="event.stopPropagation(); startFishingCast()"
+            <button type="button" data-spot-key="fishing_cast" onclick="event.stopPropagation(); startFishingCast()"
               class="outdoor-hotspot pointer-events-auto absolute bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white border-2 border-white px-4 py-1.5 rounded-full text-sm font-black shadow-xl active:scale-95 transition"
               style="left: 63%; top: 56%;">
               ${spotSnowHtml("fishing_cast")}🎣 甩竿釣魚！
@@ -5666,17 +5666,17 @@
         }
 
         layer.innerHTML = `
-          <button type="button" onclick="event.stopPropagation(); playAmusementFerris()"
+          <button type="button" data-spot-key="amusement_ferris" onclick="event.stopPropagation(); playAmusementFerris()"
             class="outdoor-hotspot pointer-events-auto absolute bg-white/95 hover:bg-purple-50 text-purple-700 border-2 border-purple-300 px-3 py-1 rounded-full text-xs font-black shadow-lg active:scale-95 transition flex items-center gap-1"
             style="left: 35%; top: 38%;">
             ${spotSnowHtml("amusement_ferris")}🎡 搭摩天輪
           </button>
-          <button type="button" onclick="event.stopPropagation(); playAmusementCarousel()"
+          <button type="button" data-spot-key="amusement_carousel" onclick="event.stopPropagation(); playAmusementCarousel()"
             class="outdoor-hotspot pointer-events-auto absolute bg-white/95 hover:bg-pink-50 text-pink-700 border-2 border-pink-300 px-3 py-1 rounded-full text-xs font-black shadow-lg active:scale-95 transition flex items-center gap-1"
             style="left: 77%; top: 46%; animation-delay: -0.9s;">
             ${spotSnowHtml("amusement_carousel")}🎠 坐旋轉木馬
           </button>
-          <button type="button" onclick="event.stopPropagation(); playAmusementCottonCandy()"
+          <button type="button" data-spot-key="amusement_candy" onclick="event.stopPropagation(); playAmusementCottonCandy()"
             class="outdoor-hotspot pointer-events-auto absolute bg-white/95 hover:bg-amber-50 text-amber-700 border-2 border-amber-300 px-3 py-1 rounded-full text-xs font-black shadow-lg active:scale-95 transition flex items-center gap-1"
             style="left: 16%; top: 60%; animation-delay: -1.6s;">
             ${spotSnowHtml("amusement_candy")}🍭 手作棉花糖
@@ -6142,14 +6142,14 @@
 
     function buildSnowCapSVG(level01, compact = false) {
       const lv = Math.max(0.05, Math.min(1, Number(level01) || 0.1));
-      const h = compact ? (5 + lv * 5) : (7 + lv * 10);
-      const yTop = 18 - lv * 10;
+      const h = compact ? (7 + lv * 6) : (10 + lv * 12);
+      const yTop = 18 - lv * 11;
       return `
-        <svg viewBox="0 0 120 26" class="w-full overflow-visible" style="height:${h.toFixed(1)}px;" preserveAspectRatio="none">
-          <path d="M4,20 C14,${yTop + 2} 30,${yTop} 46,${yTop + 2} C60,${yTop - 2} 76,${yTop} 92,${yTop + 2} C104,${yTop + 1} 112,${yTop + 5} 116,20 C110,24 98,22 88,24 C76,26 64,22 52,24 C38,26 24,22 14,24 C9,25 6,23 4,20 Z"
-                fill="rgba(255,255,255,0.96)" stroke="rgba(224,242,254,0.95)" stroke-width="1.5" />
-          <path d="M22,${yTop + 5} C42,${yTop + 2} 74,${yTop + 2} 98,${yTop + 5}"
-                fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="1.8" stroke-linecap="round" />
+        <svg viewBox="0 0 120 28" class="w-full overflow-visible" style="height:${h.toFixed(1)}px;" preserveAspectRatio="none">
+          <path d="M4,21 C14,${yTop + 2} 30,${yTop} 46,${yTop + 2} C60,${yTop - 2} 76,${yTop} 92,${yTop + 2} C104,${yTop + 1} 112,${yTop + 5} 116,21 C110,26 98,23 88,26 C76,28 64,23 52,26 C38,28 24,23 14,26 C9,27 6,24 4,21 Z"
+                fill="#FFFFFF" stroke="#7DD3FC" stroke-width="2" />
+          <path d="M20,${yTop + 6} C42,${yTop + 2} 74,${yTop + 2} 98,${yTop + 6}"
+                fill="none" stroke="#E0F2FE" stroke-width="2.2" stroke-linecap="round" />
         </svg>
       `;
     }
@@ -6192,6 +6192,102 @@
       });
     }
 
+    let snowLandingFlashes = [];
+    let cachedSnowTargets = [];
+
+    function refreshSnowCollisionTargets(canvasRect) {
+      const targets = [];
+      if (!canvasRect || canvasRect.width <= 0) return targets;
+
+      // 1. 寵物頭頂（非拖曳與非互動時可接雪）
+      if (!isDraggingPet && !activeInteraction && !outdoorBusy) {
+        const av = document.getElementById("pet-avatar");
+        if (av) {
+          const r = av.getBoundingClientRect();
+          if (r.width > 10 && r.height > 10) {
+            targets.push({
+              type: "pet",
+              x1: (r.left - canvasRect.left) + r.width * 0.16,
+              x2: (r.right - canvasRect.left) - r.width * 0.16,
+              topY: (r.top - canvasRect.top) + r.height * 0.12
+            });
+          }
+        }
+      }
+
+      // 2. 家裡擺放的家具頂端
+      if (currentMap === "home" && !draggingFurniture) {
+        document.querySelectorAll("#room-furniture-layer .furniture-item").forEach(el => {
+          const fid = el.dataset.fid;
+          if (!fid) return;
+          const r = el.getBoundingClientRect();
+          if (r.width > 10 && r.height > 10) {
+            targets.push({
+              type: "furniture",
+              id: fid,
+              x1: (r.left - canvasRect.left) + r.width * 0.1,
+              x2: (r.right - canvasRect.left) - r.width * 0.1,
+              topY: (r.top - canvasRect.top) + r.height * 0.14
+            });
+          }
+        });
+      }
+
+      // 3. 戶外場景的互動按鈕頂端
+      if (currentMap !== "home" && !fishingState && !outdoorMiniGame) {
+        document.querySelectorAll("#room-outdoor-layer .outdoor-hotspot[data-spot-key]").forEach(el => {
+          const key = el.dataset.spotKey;
+          if (!key) return;
+          const r = el.getBoundingClientRect();
+          if (r.width > 10 && r.height > 10) {
+            targets.push({
+              type: "outdoor",
+              id: key,
+              x1: (r.left - canvasRect.left) + 6,
+              x2: (r.right - canvasRect.left) - 6,
+              topY: (r.top - canvasRect.top) + 2
+            });
+          }
+        });
+      }
+      return targets;
+    }
+
+    function onSnowflakeLanded(target, x, y) {
+      snowLandingFlashes.push({ x, y, life: 1.0, r: 2.2 });
+
+      if (target.type === "pet") {
+        if (petSnowLevel < 1) {
+          petSnowLevel = Math.min(1, petSnowLevel + 0.055);
+          updatePetSnowCapUI();
+        }
+      } else if (target.type === "furniture") {
+        const cur = furnitureSnow[target.id] || 0;
+        if (cur < 1) {
+          const wasZero = cur <= 0.04;
+          furnitureSnow[target.id] = Math.min(1, cur + 0.075);
+          updateFurnitureSnowCapDOM(target.id);
+          if (wasZero) updateBroomButtonUI();
+        }
+      } else if (target.type === "outdoor") {
+        const cur = outdoorSnow[target.id] || 0;
+        if (cur < 1) {
+          outdoorSnow[target.id] = Math.min(1, cur + 0.08);
+          const btn = document.querySelector(`#room-outdoor-layer [data-spot-key="${target.id}"]`);
+          if (btn) {
+            let cap = btn.querySelector(".hotspot-snow-cap");
+            if (!cap) {
+              cap = document.createElement("span");
+              cap.className = "hotspot-snow-cap";
+              btn.prepend(cap);
+            }
+            cap.style.opacity = Math.min(0.96, 0.45 + outdoorSnow[target.id] * 0.55).toFixed(2);
+            cap.innerHTML = buildSnowCapSVG(outdoorSnow[target.id], true);
+          }
+        }
+      }
+    }
+
     function renderSnowflakes() {
       const canvas = document.getElementById("room-snow-canvas");
       if (!canvas) return;
@@ -6202,10 +6298,11 @@
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
+      let canvasRect = canvas.getBoundingClientRect();
       const syncSize = () => {
-        const rect = canvas.getBoundingClientRect();
-        const w = Math.max(300, Math.round(rect.width));
-        const h = Math.max(200, Math.round(rect.height));
+        canvasRect = canvas.getBoundingClientRect();
+        const w = Math.max(300, Math.round(canvasRect.width));
+        const h = Math.max(200, Math.round(canvasRect.height));
         if (canvas.width !== w || canvas.height !== h) {
           canvas.width = w;
           canvas.height = h;
@@ -6220,6 +6317,7 @@
       }
 
       if (snowParticles.length === 0) initSnowCanvasParticles(canvas.width, canvas.height);
+      cachedSnowTargets = refreshSnowCollisionTargets(canvasRect);
 
       let frameTick = 0;
       const drawLoop = () => {
@@ -6228,15 +6326,39 @@
           return;
         }
         frameTick++;
-        if (frameTick % 60 === 0) syncSize();
+        if (frameTick % 24 === 0) {
+          syncSize();
+          const kidView = document.getElementById("kid-view");
+          if (kidView && !kidView.classList.contains("hidden")) {
+            cachedSnowTargets = refreshSnowCollisionTargets(canvasRect);
+          } else {
+            cachedSnowTargets = [];
+          }
+        }
         const w = canvas.width, h = canvas.height;
         ctx.clearRect(0, 0, w, h);
 
         for (let i = 0; i < snowParticles.length; i++) {
           const p = snowParticles[i];
+          const prevY = p.y;
           p.phase += 0.014;
           p.x += p.vx + Math.sin(p.phase) * p.sway;
           p.y += p.vy;
+
+          // 真實碰撞偵測：雪花飄落碰到家具／寵物／戶外按鈕頂端時停住並累積！
+          let landed = false;
+          for (let tIdx = 0; tIdx < cachedSnowTargets.length; tIdx++) {
+            const t = cachedSnowTargets[tIdx];
+            if (p.x >= t.x1 && p.x <= t.x2 && prevY <= t.topY + 2 && p.y >= t.topY - 1) {
+              onSnowflakeLanded(t, p.x, t.topY);
+              p.y = -4 - Math.random() * 12;
+              p.x = Math.random() * w;
+              landed = true;
+              break;
+            }
+          }
+          if (landed) continue;
+
           if (p.y > h + 4) {
             p.y = -4;
             p.x = Math.random() * w;
@@ -6249,6 +6371,21 @@
           ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha.toFixed(2)})`;
           ctx.fill();
         }
+
+        // 繪製雪花落地融進物品表面的微小閃光點
+        for (let i = snowLandingFlashes.length - 1; i >= 0; i--) {
+          const f = snowLandingFlashes[i];
+          f.life -= 0.08;
+          if (f.life <= 0) {
+            snowLandingFlashes.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r * (1.2 - f.life * 0.3), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${(f.life * 0.9).toFixed(2)})`;
+          ctx.fill();
+        }
+
         snowRafId = requestAnimationFrame(drawLoop);
       };
       snowRafId = requestAnimationFrame(drawLoop);
@@ -6300,7 +6437,7 @@
         return;
       }
       cap.classList.remove("hidden");
-      cap.style.opacity = Math.min(0.96, 0.25 + petSnowLevel * 0.75).toFixed(2);
+      cap.style.opacity = Math.min(0.98, 0.55 + petSnowLevel * 0.45).toFixed(2);
       cap.innerHTML = buildSnowCapSVG(petSnowLevel, false);
     }
 
@@ -6499,8 +6636,8 @@
         cap.innerHTML = "";
       } else {
         cap.classList.remove("hidden");
-        cap.style.opacity = Math.min(0.98, 0.25 + lv * 0.75).toFixed(2);
-        cap.style.transform = `translateX(-50%) scaleY(${(0.35 + lv * 0.75).toFixed(2)})`;
+        cap.style.opacity = Math.min(0.98, 0.55 + lv * 0.45).toFixed(2);
+        cap.style.transform = `translateX(-50%) scaleY(${(0.5 + lv * 0.55).toFixed(2)})`;
         cap.innerHTML = buildSnowCapSVG(lv, false);
       }
     }
