@@ -156,8 +156,27 @@
     };
   });
 
-  // 12 種專屬可愛插畫 SVG 產生器（依顏色、斑紋、皇冠/發光自動客製，100 種各具特色！）
+  // 真實生態魚類照片呈現器（載入 ./fish_img/fXXX.webp，若圖片載入失敗自動退回 SVG 備援）
   function renderFishIllustrationSVG(fish, sizePx = 96) {
+    if (!fish) return "";
+    const w = Math.round(sizePx);
+    const h = Math.round(sizePx * 0.76);
+    const radius = sizePx >= 110 ? "rounded-2xl" : "rounded-xl";
+    const border = sizePx >= 110 ? "border-4 border-white shadow-lg" : "border-2 border-white shadow-sm";
+    return `
+      <div class="inline-flex items-center justify-center overflow-hidden bg-sky-100 ${radius} ${border} select-none"
+           style="width:${w}px; height:${h}px;">
+        <img src="./fish_img/${fish.id}.webp"
+             alt="${fish.name}"
+             loading="lazy"
+             decoding="async"
+             draggable="false"
+             class="w-full h-full object-cover pointer-events-none" />
+      </div>
+    `;
+  }
+
+  function renderFishFallbackSVG(fish, sizePx = 96) {
     if (!fish) return "";
     const { shape, c1, c2, pattern, id } = fish;
     const gid = `fg_${id}_${Math.floor(Math.random() * 9999)}`;

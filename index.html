@@ -1030,7 +1030,7 @@
     <div id="fish-dex-modal" onclick="closeFishDex()" class="hidden fixed inset-0 z-[55] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3">
       <div onclick="event.stopPropagation()" class="bg-cyan-50 w-full max-w-2xl max-h-[88vh] rounded-3xl shadow-2xl border-4 border-cyan-300 flex flex-col overflow-hidden">
         <div class="bg-gradient-to-r from-cyan-500 to-blue-500 px-4 py-3 flex items-center justify-between text-white">
-          <div class="font-black text-lg">📚 100 種海洋與溪流魚類圖鑑</div>
+          <div class="font-black text-lg" id="fish-dex-title">📚 100 種海洋與溪流魚類圖鑑</div>
           <button onclick="closeFishDex()" class="bg-white/25 hover:bg-white/40 text-white font-black px-3 py-1 rounded-xl text-sm">✕ 關閉</button>
         </div>
         <div class="bg-white px-4 py-2.5 border-b border-cyan-100 space-y-2">
@@ -1572,6 +1572,14 @@
       { id: "b_h11", slot: "hat", name: "櫻桃緞帶草帽", icon: "🍒", cost: 30, style: "beret", c1: "#EF4444", c2: "#FCA5A5", ready3d: true, adj: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 } },
       { id: "b_h12", slot: "hat", name: "雲朵天使光環髮箍", icon: "😇", cost: 55, style: "halo", c1: "#FACC15", c2: "#FEF08A", ready3d: true, adj: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 } },
       { id: "b_h13", slot: "hat", name: "草莓奶油貝雷帽", icon: "🍓", cost: 40, style: "beret", c1: "#F472B6", c2: "#FFFBEB", ready3d: true, adj: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 } },
+      { id: "b_h14", slot: "hat", name: "貝殼珍珠人魚髮箍", icon: "🐚", cost: 45, style: "crown", c1: "#2DD4BF", c2: "#E9D5FF", ready3d: true, adj: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 } },
+      { id: "b_h15", slot: "hat", name: "櫻花蝴蝶結髮飾", icon: "🌸", cost: 42, style: "bow", c1: "#F472B6", c2: "#FFF1F2", ready3d: true, adj: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 } },
+      { id: "b_h16", slot: "hat", name: "冬日毛球絨毛帽", icon: "❄️", cost: 42, style: "beret", c1: "#38BDF8", c2: "#F8FAFC", ready3d: true, adj: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 } },
+      { id: "b_h17", slot: "hat", name: "小蜜蜂觸角帽", icon: "🐝", cost: 40, style: "beret", c1: "#FACC15", c2: "#78350F", ready3d: true, adj: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 } },
+      { id: "b_h18", slot: "hat", name: "甜點小廚師高帽", icon: "👩‍🍳", cost: 42, style: "beret", c1: "#FFFBEB", c2: "#F472B6", ready3d: true, adj: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 } },
+      { id: "b_h19", slot: "hat", name: "彩虹獨角獸花環", icon: "🦄", cost: 48, style: "crown", c1: "#F472B6", c2: "#FDE047", ready3d: true, adj: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 } },
+      { id: "b_h20", slot: "hat", name: "蝴蝶仙子花冠", icon: "🦋", cost: 46, style: "crown", c1: "#C084FC", c2: "#FDE047", ready3d: true, adj: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 } },
+      { id: "b_h21", slot: "hat", name: "泰迪小熊毛絨髮箍", icon: "🐻", cost: 40, style: "bow", c1: "#D97706", c2: "#FEF3C7", ready3d: true, adj: { left: 50, top: 32, width: 88, height: 74.5, rotate: 0 } },
       { id: "b_f1", slot: "face", name: "粉紅珍珠愛心眼鏡", icon: "🩷", cost: 25, style: "heartg", c1: "#EC4899", c2: "#FBCFE8", ready3d: true },
       { id: "b_f2", slot: "face", name: "奶油雛菊圓框墨鏡", icon: "⭐", cost: 25, style: "roundg", c1: "#F59E0B", c2: "#FEF08A", ready3d: true },
       { id: "b_f3", slot: "face", name: "紫羅蘭夢幻眼鏡", icon: "👓", cost: 20, style: "roundg", c1: "#A855F7", c2: "#F3E8FF", ready3d: true },
@@ -1593,6 +1601,14 @@
       { id: "b_o11", slot: "outfit", name: "向日葵洋裝", icon: "🌻", cost: 35, style: "dress", c1: "#F59E0B", c2: "#FEF3C7", ready3d: true },
       { id: "b_o12", slot: "outfit", name: "星空夢幻禮服", icon: "🌌", cost: 60, style: "dress", c1: "#4F46E5", c2: "#FDE047", ready3d: true },
       { id: "b_o13", slot: "outfit", name: "草莓奶油蓬蓬洋裝", icon: "🍓", cost: 55, style: "dress", c1: "#F472B6", c2: "#FFFBEB", ready3d: true },
+      { id: "b_o14", slot: "outfit", name: "夢幻人魚珍珠禮服", icon: "🧜‍♀️", cost: 60, style: "dress", c1: "#2DD4BF", c2: "#E9D5FF", ready3d: true },
+      { id: "b_o15", slot: "outfit", name: "粉櫻和服洋裝", icon: "🌸", cost: 58, style: "dress", c1: "#FB7185", c2: "#FFF1F2", ready3d: true },
+      { id: "b_o16", slot: "outfit", name: "冬日雪花毛絨斗篷裙", icon: "❄️", cost: 55, style: "dress", c1: "#38BDF8", c2: "#F8FAFC", ready3d: true, sharedDressed: true },
+      { id: "b_o17", slot: "outfit", name: "軟萌小蜜蜂澎澎裙", icon: "🐝", cost: 52, style: "dress", c1: "#FACC15", c2: "#78350F", ready3d: true, sharedDressed: true },
+      { id: "b_o18", slot: "outfit", name: "甜點小廚師圍裙裙", icon: "🧁", cost: 55, style: "dress", c1: "#F472B6", c2: "#FFFBEB", ready3d: true, sharedDressed: true },
+      { id: "b_o19", slot: "outfit", name: "彩虹獨角獸公主洋裝", icon: "🦄", cost: 65, style: "dress", c1: "#F472B6", c2: "#38BDF8", ready3d: true, sharedDressed: true },
+      { id: "b_o20", slot: "outfit", name: "蝴蝶仙子花瓣裙", icon: "🦋", cost: 60, style: "dress", c1: "#C084FC", c2: "#F5D0FE", ready3d: true, sharedDressed: true },
+      { id: "b_o21", slot: "outfit", name: "泰迪小熊睡衣裙", icon: "🐻", cost: 52, style: "dress", c1: "#D97706", c2: "#FEF3C7", ready3d: true, sharedDressed: true },
       { id: "b_x1", slot: "hand", name: "愛心魔法棒", icon: "🪄", cost: 35, style: "wand", c1: "#F472B6", c2: "#FACC15", ready3d: true },
       { id: "b_x2", slot: "hand", name: "粉紅仙女翅膀", icon: "🧚‍♀️", cost: 50, style: "wings", c1: "#F9A8D4", c2: "#FDE047", ready3d: true },
       { id: "b_x3", slot: "hand", name: "天使純白翅膀", icon: "🪽", cost: 55, style: "wings", c1: "#FFFFFF", c2: "#BAE6FD", ready3d: true },
@@ -1603,7 +1619,15 @@
       { id: "b_x8", slot: "hand", name: "玫瑰花束", icon: "💐", cost: 30, style: "flower", c1: "#E11D48", c2: "#22C55E", ready3d: true },
       { id: "b_x9", slot: "hand", name: "冰雪魔法杖", icon: "❄️", cost: 45, style: "wand", c1: "#38BDF8", c2: "#E0F2FE", ready3d: true },
       { id: "b_x10", slot: "hand", name: "甜心小提包", icon: "👜", cost: 30, style: "bag", c1: "#EC4899", c2: "#FACC15", ready3d: true },
-      { id: "b_x11", slot: "hand", name: "草莓奶油小提籃", icon: "🍰", cost: 38, style: "bag", c1: "#FB7185", c2: "#FEF3C7", ready3d: true }
+      { id: "b_x11", slot: "hand", name: "草莓奶油小提籃", icon: "🍰", cost: 38, style: "bag", c1: "#FB7185", c2: "#FEF3C7", ready3d: true },
+      { id: "b_x12", slot: "hand", name: "珍珠海星魔杖", icon: "⭐", cost: 42, style: "wand", c1: "#38BDF8", c2: "#FDE047", ready3d: true },
+      { id: "b_x13", slot: "hand", name: "櫻花和風團扇", icon: "🪭", cost: 36, style: "flower", c1: "#F472B6", c2: "#FEF3C7", ready3d: true },
+      { id: "b_x14", slot: "hand", name: "暖呼呼熱可可杯", icon: "☕", cost: 35, style: "bag", c1: "#38BDF8", c2: "#FEF3C7", ready3d: true },
+      { id: "b_x15", slot: "hand", name: "甜蜜蜂蜜罐", icon: "🍯", cost: 36, style: "bag", c1: "#F59E0B", c2: "#FEF08A", ready3d: true },
+      { id: "b_x16", slot: "hand", name: "夢幻彩虹杯子蛋糕", icon: "🧁", cost: 36, style: "bag", c1: "#F472B6", c2: "#FEF08A", ready3d: true },
+      { id: "b_x17", slot: "hand", name: "彩虹雲朵魔杖", icon: "🌈", cost: 45, style: "wand", c1: "#38BDF8", c2: "#F472B6", ready3d: true },
+      { id: "b_x18", slot: "hand", name: "仙子花朵燈籠", icon: "🏮", cost: 42, style: "wand", c1: "#C084FC", c2: "#FEF08A", ready3d: true },
+      { id: "b_x19", slot: "hand", name: "軟萌泰迪小熊玩偶", icon: "🧸", cost: 38, style: "bag", c1: "#B45309", c2: "#FBCFE8", ready3d: true }
     ];
 
     // ================= 甜心兔 全互動可移動家具 19 款 =================
@@ -4408,7 +4432,9 @@
       const headClip = CLOTHES_TUNE[petType]?.[stage]?.headClip ?? 50;
 
       const canUseDressed = Boolean(!hideClothes && outfitItem && outfitItem.ready3d);
-      const dressedKey = canUseDressed ? `${prefix}_${stage}_${outfitItem.id}` : "";
+      const dressedKey = canUseDressed
+        ? (outfitItem.sharedDressed ? `${prefix}_shared_${outfitItem.id}` : `${prefix}_${stage}_${outfitItem.id}`)
+        : "";
       const webpSrc = dressedKey ? `./pets_dressed/${dressedKey}.webp` : "";
       const pngSrc = dressedKey ? `./pets_dressed/${dressedKey}.png` : "";
       const cached = dressedKey ? window._dressedCache[dressedKey] : undefined;
@@ -5176,6 +5202,9 @@
       stopInteraction(false);
       resetOutdoorActivity();
       if (broomMode) setBroomMode(false);
+      if (typeof window.closeFishDex === "function") window.closeFishDex();
+      if (typeof window.closeFishCatchModal === "function") window.closeFishCatchModal();
+      if (typeof window.closeGrillFishModal === "function") window.closeGrillFishModal();
       petSnowLevel = 0;
       updatePetSnowCapUI();
       currentMap = "home";
@@ -6594,6 +6623,8 @@
       const pct = Math.round((caughtIds.length / catalog.length) * 100);
 
       const totalCaughtFishCount = caughtIds.reduce((sum, id) => sum + Math.max(0, Number(kid.fishRecords?.[id]?.count ?? 1)), 0);
+      const dexTitle = document.getElementById("fish-dex-title");
+      if (dexTitle) dexTitle.textContent = `📚 ${kid.name}的 100 種魚類圖鑑`;
       const progText = document.getElementById("fish-dex-progress-text");
       const progBar = document.getElementById("fish-dex-progress-bar");
       if (progText) progText.textContent = `🏆 已收集 ${caughtIds.length} / ${catalog.length} 種 (${pct}%)・目前有 ${totalCaughtFishCount} 隻可烤`;
@@ -6627,8 +6658,8 @@
                 <span>${fish.code}</span>
                 <span>${"⭐".repeat(fish.rarity)}</span>
               </div>
-              <div class="my-1 opacity-20 grayscale brightness-0">${getFishSvgMarkup(fish, 68)}</div>
-              <div class="font-black text-xs text-slate-400">？？？</div>
+              <div class="my-1.5 w-[72px] h-[54px] rounded-xl bg-slate-200/80 border-2 border-dashed border-slate-300 flex items-center justify-center text-2xl text-slate-400">❓</div>
+              <div class="font-black text-xs text-slate-400">尚未發現</div>
               <div class="text-[10px] font-bold text-slate-400">${catInfo.icon} ${catInfo.name}</div>
             </div>
           `;
