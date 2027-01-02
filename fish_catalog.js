@@ -164,14 +164,14 @@
     const radius = sizePx >= 110 ? "rounded-2xl" : "rounded-xl";
     const border = sizePx >= 110 ? "border-4 border-white shadow-lg" : "border-2 border-white shadow-sm";
     return `
-      <div class="inline-flex items-center justify-center overflow-hidden bg-sky-100 ${radius} ${border} select-none"
+      <div class="inline-flex items-center justify-center overflow-hidden bg-gradient-to-b from-sky-100 to-cyan-50 ${radius} ${border} select-none"
            style="width:${w}px; height:${h}px;">
         <img src="./fish_img/${fish.id}.webp"
              alt="${fish.name}"
              loading="lazy"
              decoding="async"
              draggable="false"
-             class="w-full h-full object-cover pointer-events-none" />
+             class="w-full h-full object-contain pointer-events-none" />
       </div>
     `;
   }
@@ -330,4 +330,5 @@
   global.FISH_CATEGORIES = FISH_CATEGORIES;
   global.FISH_CATALOG = FISH_CATALOG;
   global.renderFishIllustrationSVG = renderFishIllustrationSVG;
+  global.renderFishCartoonSVG = renderFishFallbackSVG;
 })(window);

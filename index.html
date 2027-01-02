@@ -1184,6 +1184,27 @@
       </div>
     </div>
 
+    <!-- 魚類大圖放大檢視彈窗 -->
+    <div id="fish-zoom-modal" onclick="closeFishZoom()" class="hidden fixed inset-0 z-[65] bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-4">
+      <div onclick="event.stopPropagation()" class="relative max-w-xl w-full flex flex-col items-center gap-3">
+        <div class="w-full flex items-center justify-between text-white px-1">
+          <div id="fish-zoom-title" class="font-black text-base sm:text-lg">🐟 魚類大圖</div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-zoom-toggle-style" onclick="toggleFishZoomStyle()"
+              class="bg-white/20 hover:bg-white/30 text-white text-xs font-black px-3 py-1.5 rounded-full transition">
+              🎨 看 Q 版
+            </button>
+            <button type="button" onclick="closeFishZoom()"
+              class="bg-white/20 hover:bg-white/35 text-white text-xs font-black px-3 py-1.5 rounded-full transition">
+              ✕ 關閉
+            </button>
+          </div>
+        </div>
+        <div id="fish-zoom-stage" onclick="closeFishZoom()" class="w-full max-h-[72vh] rounded-3xl bg-gradient-to-b from-sky-900/70 to-cyan-950/80 border-4 border-white/85 shadow-2xl p-3 flex items-center justify-center overflow-hidden cursor-zoom-out"></div>
+        <div class="text-white/75 text-xs font-bold">點擊圖片或空白處即可關閉放大</div>
+      </div>
+    </div>
+
     <!-- 購買確認＋直式減法教學彈窗 -->
     <div id="buy-confirm-modal" onclick="resolveBuyConfirm(false)" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
       <div onclick="event.stopPropagation()" class="bg-amber-50 w-full max-w-md max-h-[90vh] rounded-3xl shadow-2xl border-4 border-amber-300 flex flex-col overflow-hidden">
@@ -6277,11 +6298,77 @@
       );
     };
 
+    let fishCardShowCartoon = false;
+
+    function getFishCartoonMarkup(fish, sizePx = 96) {
+      if (typeof window.renderFishCartoonSVG === "function") {
+        return window.renderFishCartoonSVG(fish, sizePx);
+      }
+      return getFishSvgMarkup(fish, sizePx);
+    }
+
+    function renderFishCardHero() {
+      const fish = currentShowingFish;
+      if (!fish) return;
+      const box = document.getElementById("fish-card-hero-box");
+      const toggleBtn = document.getElementById("btn-card-toggle-style");
+      if (box) {
+        box.innerHTML = fishCardShowCartoon
+          ? `<div class="p-2">${getFishCartoonMarkup(fish, 152)}</div>`
+          : getFishSvgMarkup(fish, 210);
+      }
+      if (toggleBtn) {
+        toggleBtn.textContent = fishCardShowCartoon ? "📸 看真實照" : "🎨 看 Q 版";
+      }
+    }
+
+    window.toggleFishCardStyle = () => {
+      fishCardShowCartoon = !fishCardShowCartoon;
+      playTone(620, 0.06);
+      renderFishCardHero();
+    };
+
+    window.openFishZoom = () => {
+      const fish = currentShowingFish;
+      if (!fish) return;
+      playTone(680, 0.07);
+      const titleEl = document.getElementById("fish-zoom-title");
+      if (titleEl) titleEl.textContent = `${fish.code} ${fish.name}`;
+      renderFishZoomStage();
+      document.getElementById("fish-zoom-modal").classList.remove("hidden");
+    };
+
+    function renderFishZoomStage() {
+      const fish = currentShowingFish;
+      if (!fish) return;
+      const stage = document.getElementById("fish-zoom-stage");
+      const btn = document.getElementById("btn-zoom-toggle-style");
+      if (btn) btn.textContent = fishCardShowCartoon ? "📸 看真實照" : "🎨 看 Q 版";
+      if (!stage) return;
+      if (fishCardShowCartoon) {
+        stage.innerHTML = `<div class="py-6">${getFishCartoonMarkup(fish, 260)}</div>`;
+      } else {
+        stage.innerHTML = `<img src="./fish_img/${fish.id}.webp" alt="${fish.name}" class="max-w-full max-h-[66vh] object-contain rounded-2xl shadow-lg" />`;
+      }
+    }
+
+    window.toggleFishZoomStyle = () => {
+      fishCardShowCartoon = !fishCardShowCartoon;
+      playTone(620, 0.06);
+      renderFishZoomStage();
+      renderFishCardHero();
+    };
+
+    window.closeFishZoom = () => {
+      document.getElementById("fish-zoom-modal").classList.add("hidden");
+    };
+
     window.openFishCardModal = (fishOrId, opts = {}) => {
       const catalog = getFishCatalogList();
       const fish = typeof fishOrId === "string" ? catalog.find(f => f.id === fishOrId) : fishOrId;
       if (!fish) return;
       currentShowingFish = fish;
+      fishCardShowCartoon = false;
 
       const kid = state.kids[currentKid];
       const rec = kid?.fishRecords?.[fish.id] || { count: 1, maxCm: fish.minCm };
@@ -6317,7 +6404,20 @@
         <div class="relative rounded-3xl bg-gradient-to-b ${catInfo.bg} border-2 border-cyan-200 p-4 flex flex-col items-center">
           <div class="absolute top-2.5 left-3 text-[11px] font-black px-2 py-0.5 rounded-full ${catInfo.badge}">${catInfo.icon} ${catInfo.name}</div>
           <div class="absolute top-2.5 right-3 text-[11px] font-black bg-white/90 text-amber-600 px-2 py-0.5 rounded-full shadow-sm">${stars} ${fish.rarityLabel}</div>
-          <div class="my-3 transform hover:scale-105 transition">${getFishSvgMarkup(fish, 148)}</div>
+          <div class="mt-6 mb-2 relative group flex flex-col items-center">
+            <div id="fish-card-hero-box" onclick="openFishZoom()" title="點擊放大看大圖"
+                 class="cursor-zoom-in transform hover:scale-[1.03] active:scale-95 transition"></div>
+            <div class="flex items-center gap-2 mt-2">
+              <button type="button" onclick="openFishZoom()"
+                class="bg-white/95 hover:bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-black px-2.5 py-0.5 rounded-full shadow-sm active:scale-95 transition">
+                🔍 點圖放大
+              </button>
+              <button type="button" id="btn-card-toggle-style" onclick="toggleFishCardStyle()"
+                class="bg-white/95 hover:bg-pink-50 text-pink-600 border border-pink-200 text-[11px] font-black px-2.5 py-0.5 rounded-full shadow-sm active:scale-95 transition">
+                🎨 看 Q 版
+              </button>
+            </div>
+          </div>
           <div class="text-xl font-black text-slate-800">${fish.name}</div>
           <div class="text-xs font-bold text-slate-500 mt-0.5">📏 ${opts.fromCatch ? `本次身長 ${displayCm} 公分` : `最大紀錄 ${displayCm} 公分`}・目前擁有 ${Number(rec.count ?? 1)} 隻</div>
           ${badges.length ? `<div class="flex flex-wrap justify-center gap-1.5 mt-2">${badges.join("")}</div>` : ""}
@@ -6334,6 +6434,7 @@
           <p class="text-sm font-bold text-slate-700 leading-relaxed">${fish.fact}</p>
         </div>
       `;
+      renderFishCardHero();
 
       const grillBtn = document.getElementById("btn-grill-from-card");
       const stockQty = Math.max(0, Number(rec.count ?? 1));
@@ -6486,7 +6587,8 @@
       grillState = { fish, side: "A", sideA: 0, sideB: 0, timer: null, fxTick: 0 };
 
       document.getElementById("grill-modal-title").textContent = `🔥 炭火烤 ${fish.name}`;
-      document.getElementById("grill-fish-sprite").innerHTML = getFishSvgMarkup(fish, 128);
+      // 炭火烤魚架上使用可愛無框 Q 版小魚串在竹籤上烤，視覺最萌最自然！
+      document.getElementById("grill-fish-sprite").innerHTML = getFishCartoonMarkup(fish, 134);
       document.getElementById("grill-fx-layer").innerHTML = "";
       document.getElementById("grill-fish-modal").classList.remove("hidden");
       updateGrillVisuals();
